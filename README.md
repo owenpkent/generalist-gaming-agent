@@ -19,7 +19,7 @@ Working folder for the Kaggle competition
 
 - `submission/agent.py`: the organisers' template. Its docstring is the full agent contract.
 - `games.json`: the four sample games, their controls and their reference scores.
-- `gga/runner.py`: runs an agent locally. Local runs are unscored: the dataset ships no score readers.
+- `gga/runner.py`: runs an agent locally. The dataset ships no score readers, so ours are in [readers/](readers/).
 
 ## Running games locally
 
@@ -29,11 +29,30 @@ sudo and keeps the runner, browser and libraries in `~/gga` inside WSL.
 1. Once, from Git Bash in this folder, fetch the Linux build of uv:
    `uv pip install --target tools/uv-linux --python-platform x86_64-manylinux_2_28 --python-version 3.13 --only-binary :all: uv`
 2. Once, inside WSL: `bash scripts/wsl_setup.sh`
-3. Per run, inside WSL:
-   `bash scripts/run_local.sh data/generalist-gaming-agent/submission/agent.py smoke --game off_line --minutes 1`
+3. Per run, inside WSL: `bash scripts/run_local.sh AGENT.py RUN_NAME MINUTES [GAME ...]`, for example
+   `bash scripts/run_local.sh agents/probe.py try1 1`. With no game named it plays all four.
+   `FRAMES=1` also saves what the agent saw.
 
-Results go to `runs/<name>/` (gitignored). Checked 2026-12-24: the template agent played Off Line for
-one minute at full speed, 299 decisions, none refused or dropped. The other three games are not yet tried.
+Results go to `runs/RUN_NAME/` (gitignored), with a summary table at the end.
+
+**Two games at a time** is the default (`JOBS=2`). Rendering is done on the CPU: in pairs the games ran at
+0.96 to 1.00 of real time, but with all four at once Blarglike fell to 0.73. Blarglike also stalls for
+about a second when it starts or changes floor, so very short runs understate its speed.
+
+## Local scores
+
+[readers/](readers/) reads each game's own score variable and applies the reference in `games.json`.
+Checked 2026-12-24 against the number on screen, three moments per game: all nine matched.
+
+| Game | Local score |
+|---|---|
+| Off Line | the number shown. That the 781 reference uses the same unit is an assumption |
+| Asteroid Capitalist | the dollars shown |
+| Blarglike | the score shown (floor x nutrients); checked only up to 2 |
+| Cavebots | none yet: compiled WebAssembly |
+
+These are estimates. The evaluation also applies game fixes and secret seeds that the download lacks.
+[agents/probe.py](agents/probe.py) only exercises the games for these checks; it is not a real agent.
 
 See [PLAN.md](PLAN.md) for the approach and dates.
 

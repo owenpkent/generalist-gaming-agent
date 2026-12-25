@@ -54,7 +54,7 @@ The download has no score readers, but the harness accepts ones we write.
 
 | By | Outcome | Stop if |
 |---|---|---|
-| Jan 4 | Rules confirmed. Score readers working for three games. All four games run here. | the rules block our approach |
+| Jan 4 | Rules confirmed (open). Score readers working for three games, all four games run here (done 2026-12-24). | the rules block our approach |
 | Jan 11 | No-model base plays every practice game without getting stuck. First Kaggle submission. | |
 | Jan 24 | Small vision model and reflex layer running locally, beating the base on untouched games. | |
 | Jan 31 | Large model submitted on Kaggle. **Go/no-go.** | public score under 0.30 |
