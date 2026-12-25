@@ -14,8 +14,9 @@ looks reachable. A prize looks unlikely.
 | Best public notebook, 2026-12-08 | 0.43 | search summary; the repo is now gone |
 | Leader, same date | 0.59 | search summary; the repo is now gone |
 
-A score of 1 on a game is the optimal score in 10 minutes. A human player averages 0.701
-([organisers' FAQ](https://generalistgaming.org/faq/), read 2026-12-25).
+A score of 1 on a game means matching its human reference, and 0 is doing nothing. The organisers'
+benchmark site uses another scale, where 1 is the optimal score and a human gets 0.701, so its numbers
+may not compare directly with Kaggle's.
 
 ## What decides the result
 
@@ -47,26 +48,10 @@ The download has no score readers, but the harness accepts ones we write.
 
 - **Off Line, Asteroid Capitalist, Blarglike:** the score is a plain variable in the game code.
 - **Cavebots:** compiled code, so we would time survival from the screen.
-- **Practice games:** add 12 openly licensed browser games in other genres, split before any tuning
-  and spread across genres:
-
-| Set | Games | Used for |
-|---|---|---|
-| Tune | 6 | Anything: debugging, prompts, thresholds. |
-| Choose | 3 | Deciding whether to keep a change. Never debugged on or watched for ideas. |
-| Final check | 3 | Played once, by the frozen final version and the no-model base. |
-
-  With fewer than 12 games, shrink the tune set first. Each game needs a score reader and an
-  estimate of the best score possible in 10 minutes, set before tuning, so that 1 means the same as
-  it does on Kaggle.
-
-**Comparing versions**
-
-- Play 10 seeds per game, the same seeds for both versions, with `JOBS=1`.
-- Keep a change only if the mean score on the choose games rises by at least 0.03 and the 90%
-  bootstrap interval of the paired difference is above zero.
-- Both numbers are starting guesses. Once the no-model base runs, measure how much its score varies
-  between seeds, then fix them before the first comparison and leave them alone.
+- **Practice games:** add 8 openly licensed browser games in other genres: 2 for tuning, along with the
+  four sample games, and 6 for comparing versions, never debugged on or watched for ideas. Each needs
+  a score reader, its do-nothing score as zero and a human reference score as one.
+- **Comparing versions:** see [experiments/README.md](experiments/README.md).
 
 ## Working rules
 
@@ -78,10 +63,10 @@ Carried over from earlier research projects. None has been tested on these games
 2. **Report every game separately,** with its range across seeds. An average can hide a game that fails.
 3. **The score decides.** Smarter-looking play may explain a result but never justifies keeping a
    change by itself.
-4. **Test games wear out.** Log each use of the choose games and each Kaggle submission. Do not
-   tune to the public board.
-5. **Every layer must earn its place.** The vision model must beat the no-model base. The coach must
-   beat both no coach and a coach giving random advice.
+4. **Test games wear out.** Log each use of the comparing games and each Kaggle submission. Submit
+   whole versions, not small tweaks to climb the public board.
+5. **Every layer must earn its place.** The vision model must beat the no-model base, and the coach must
+   beat no coach.
 6. **Test the scoring code with planted mistakes.** Break a copy of each reader on purpose (wrong
    variable, score kept after a restart, wrong reference) and confirm the checks catch it.
 
@@ -91,12 +76,14 @@ Carried over from earlier research projects. None has been tested on these games
 |---|---|---|
 | Jan 4 | Rules confirmed (open). Score readers working for three games, all four games run here (done 2026-12-24). | the rules block our approach |
 | Jan 11 | No-model base plays every tune game without getting stuck. First Kaggle submission. | |
-| Jan 24 | Small vision model and reflex layer running locally, beating the base on the choose games. | |
-| Jan 31 | Large model submitted on Kaggle. **Go/no-go.** | public score under 0.30 |
-| Feb 21 | Coach added, best version picked on the choose games and frozen. Entry confirmed. | |
-| Mar 1 | Final check played once, then final submission. | the frozen version does not beat the base there: submit the base |
+| Jan 24 | Small vision model and reflex layer running locally, beating the base on the comparing games. | |
+| Jan 31 | Large model submitted on Kaggle. **Go/no-go.** | best version without sample-game scripts scores less than 0.05 above the no-model base |
+| Feb 21 | Coach added, best version picked and frozen. Entry confirmed. | |
+| Mar 1 | Final submission: up to two versions selected. | |
 
-The 0.30 bar is a judgement call: below it, a month is probably too short to catch the pack.
+The 0.05 bar is a judgement call: below it, a month is probably too short to catch the pack. It replaced
+"public score under 0.30" on 2026-12-25, because scripts for the four sample games can reach about 0.196
+alone (a participant's report).
 
 ## Confirm on the Kaggle rules page
 

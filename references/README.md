@@ -27,7 +27,8 @@ papers have not been read in full, and their results are the authors' own claims
 leaderboard dated 2026-11-21:
 
 - Each game runs 10 minutes and scores from 0 (doing nothing) to 1 (the optimal score in that time).
-- A human player scores 0.701. The best listed model scores 0.332 (GPT-6.2 Astra, medium reasoning).
+- This is not Kaggle's scale: there, a human baseline scores 1.
+- A human player scores 0.701 here. The best listed model scores 0.332 (GPT-6.2 Astra, medium reasoning).
 - The agent gets a short description of each game and keeps its memory from one game to the next.
 - Their paper, "Evaluating Real-Time Generalist Gaming Agents Across a Massive Number of Games", was
   listed as "arXiv soon", so it is not here yet.
