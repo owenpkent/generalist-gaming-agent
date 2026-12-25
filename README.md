@@ -36,3 +36,7 @@ Results go to `runs/<name>/` (gitignored). Checked 2026-12-24: the template agen
 one minute at full speed, 299 decisions, none refused or dropped. The other three games are not yet tried.
 
 See [PLAN.md](PLAN.md) for the approach and dates.
+
+## Licence
+
+[MIT](LICENSE). The competition files are not included and keep their own terms.
