@@ -7,7 +7,7 @@ import json
 import sys
 from pathlib import Path
 
-MIN_SPEED = 0.95      # measured 0.96 to 1.00 with two games at once, 0.73 with four
+MIN_SPEED = 0.95      # measured 0.93 to 1.00 with two games at once, as low as 0.73 with four
 ok = True
 print(f"{'game':<22}{'status':<14}{'steps':>6}{'raw':>9}{'score':>8}{'speed':>7}  problems")
 for log in sorted(Path(sys.argv[1]).glob("*.log")):

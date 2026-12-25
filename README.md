@@ -35,9 +35,11 @@ sudo and keeps the runner, browser and libraries in `~/gga` inside WSL.
 
 Results go to `runs/RUN_NAME/` (gitignored), with a summary table at the end.
 
-**Two games at a time** is the default (`JOBS=2`). Rendering is done on the CPU: in pairs the games ran at
-0.96 to 1.00 of real time, but with all four at once Blarglike fell to 0.73. Blarglike also stalls for
-about a second when it starts or changes floor, so very short runs understate its speed.
+**Two games at a time** is the default (`JOBS=2`). Rendering is done on the CPU. In pairs the games ran at
+0.93 to 1.00 of real time (Cavebots once lost 3 s partway through); with all four at once Blarglike fell to
+0.73. Alone, Cavebots ran at 1.00. Use `JOBS=1` when a score will be compared with another; the summary
+exits with an error below 0.95. Blarglike also stalls for about a second when it starts or changes floor,
+so very short runs understate its speed.
 
 ## Local scores
 
