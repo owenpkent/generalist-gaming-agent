@@ -14,7 +14,8 @@ looks reachable. A prize looks unlikely.
 | Best public notebook, 2026-12-08 | 0.43 | search summary; the repo is now gone |
 | Leader, same date | 0.59 | search summary; the repo is now gone |
 
-A score of 1 on a game means matching its human reference.
+A score of 1 on a game is the optimal score in 10 minutes. A human player averages 0.701
+([organisers' FAQ](https://generalistgaming.org/faq/), read 2026-12-25).
 
 ## What decides the result
 
@@ -46,20 +47,54 @@ The download has no score readers, but the harness accepts ones we write.
 
 - **Off Line, Asteroid Capitalist, Blarglike:** the score is a plain variable in the game code.
 - **Cavebots:** compiled code, so we would time survival from the screen.
-- **Practice games:** add 8 to 12 openly licensed browser games in other genres. Tune on half, and
-  keep the other half untouched as the check on whether a change generalises.
-- Compare versions over several seeds per game, never on one run.
+- **Practice games:** add 12 openly licensed browser games in other genres, split before any tuning
+  and spread across genres:
+
+| Set | Games | Used for |
+|---|---|---|
+| Tune | 6 | Anything: debugging, prompts, thresholds. |
+| Choose | 3 | Deciding whether to keep a change. Never debugged on or watched for ideas. |
+| Final check | 3 | Played once, by the frozen final version and the no-model base. |
+
+  With fewer than 12 games, shrink the tune set first. Each game needs a score reader and an
+  estimate of the best score possible in 10 minutes, set before tuning, so that 1 means the same as
+  it does on Kaggle.
+
+**Comparing versions**
+
+- Play 10 seeds per game, the same seeds for both versions, with `JOBS=1`.
+- Keep a change only if the mean score on the choose games rises by at least 0.03 and the 90%
+  bootstrap interval of the paired difference is above zero.
+- Both numbers are starting guesses. Once the no-model base runs, measure how much its score varies
+  between seeds, then fix them before the first comparison and leave them alone.
+
+## Working rules
+
+Carried over from earlier research projects. None has been tested on these games yet.
+
+1. **The model chooses, scripts act.** The model picks short, named actions; the reflex layer carries
+   them out. In the StarCraft II papers we reviewed, every agent that beat the built-in AI used
+   macro actions or a hierarchy.
+2. **Report every game separately,** with its range across seeds. An average can hide a game that fails.
+3. **The score decides.** Smarter-looking play may explain a result but never justifies keeping a
+   change by itself.
+4. **Test games wear out.** Log each use of the choose games and each Kaggle submission. Do not
+   tune to the public board.
+5. **Every layer must earn its place.** The vision model must beat the no-model base. The coach must
+   beat both no coach and a coach giving random advice.
+6. **Test the scoring code with planted mistakes.** Break a copy of each reader on purpose (wrong
+   variable, score kept after a restart, wrong reference) and confirm the checks catch it.
 
 ## Steps
 
 | By | Outcome | Stop if |
 |---|---|---|
 | Jan 4 | Rules confirmed (open). Score readers working for three games, all four games run here (done 2026-12-24). | the rules block our approach |
-| Jan 11 | No-model base plays every practice game without getting stuck. First Kaggle submission. | |
-| Jan 24 | Small vision model and reflex layer running locally, beating the base on untouched games. | |
+| Jan 11 | No-model base plays every tune game without getting stuck. First Kaggle submission. | |
+| Jan 24 | Small vision model and reflex layer running locally, beating the base on the choose games. | |
 | Jan 31 | Large model submitted on Kaggle. **Go/no-go.** | public score under 0.30 |
-| Feb 21 | Coach added, best version chosen on untouched games. Entry confirmed. | |
-| Mar 1 | Final submission. | |
+| Feb 21 | Coach added, best version picked on the choose games and frozen. Entry confirmed. | |
+| Mar 1 | Final check played once, then final submission. | the frozen version does not beat the base there: submit the base |
 
 The 0.30 bar is a judgement call: below it, a month is probably too short to catch the pack.
 
