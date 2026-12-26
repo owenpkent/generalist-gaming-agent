@@ -1,116 +1,103 @@
 # Experiments
 
-**DRAFT 2, 2026-12-25. Not frozen, nothing run.** Revised after two independent reviews (see the end).
-Each experiment is frozen by a commit before its first scored run; later changes go in a dated note.
+**DRAFT 4, 2026-12-25.** E0 is partly run. E1 to E4 are not frozen and not run. Each is frozen by a commit
+before its first scored submission; later changes go in a dated note.
 
 ## How we decide
 
-We submit whichever version has the **higher average score**. We do not wait for proof: adopting a useless
-change costs about nothing, while missing a real gain costs its full size.
+- **Kaggle decides between versions.** We submit whichever scores higher. Local games only catch crashes and
+  stuck games. One participant's scores on 24 local games did not track their Kaggle scores across nine
+  versions (correlation -0.22), and the model we would submit does not fit our own GPU.
+- **Every submission carries the same two parts:** the no-model base starts playing at once and hands over
+  when the model has loaded, and the base plays the four sample games. Differences then come only from the 12
+  hidden public games, so a gain there is 16/12 of the public gain.
+- **Failed loads:** a model version within 0.01 of the base is treated as a failed load. Check the log, fix it
+  and resubmit; it is not a result. One participant's model took 44 minutes to load, against a 15 minute limit.
+- **Close calls:** repeats of one notebook scored 0.374, 0.388 and 0.365. If two versions are within 0.02,
+  submit each once more and compare the averages. If they are still within 0.01, take the simpler one.
+- **Whole versions only, no small tweaks.** The 12 hidden public games are not the 16 that decide the ranking.
+  Log every submission here with its reason.
+- **Claims are stricter.** Write "X scored higher", not "X helps": one average per submission cannot support
+  more. [power.py](power.py) shows how little even 12 games can prove.
 
-[power.py](power.py) shows the trade. Chance of choosing the better version when its true gain is 0.05, with
-3 runs per game:
+## E0. Can we trust the local setup? (partly done)
 
-| Rule | 6 games | 12 games |
-|---|---|---|
-| Higher average | 72 to 87% | 82 to 95% |
-| t test at 5% | 4 to 13% | 11 to 35% |
+| Step | Result, 2026-12-25 |
+|---|---|
+| 1. Same script, same `--salt`, twice | **Pass.** All 599 frames and the final score identical in all three games |
+| 2. Doing nothing scores 0 | **Pass** in all three games |
+| 3. Reader matches the screen at the end | **Match:** Asteroid Capitalist 240 and Blarglike 2 exactly. Off Line last read 42, and the screen showed 45 two steps later |
+| 4. Planted reader mistakes are caught | **Not run.** There is no automatic check to test yet |
 
-The ranges cover two estimates of how much a gain varies between games: 0.18 (the organisers' own per-game
-results) and 0.10 (a published browser-game agent).
-
-- **Near ties** (under 0.01 apart): take the version with fewer crashes, then the simpler one.
-- **Claims are stricter.** Writing "X helps" needs the t test, with games as the unit. Otherwise write
-  "X scored higher".
-- **Two scoreboards.** Local practice games first. Then Kaggle, which is the better test: real hidden games,
-  real GPU, and a repeat of the same notebook moves only 0.001 to 0.01 according to the data page.
-- **Kaggle is for whole versions, not small tweaks.** Its 12 hidden public games are not the 16 that decide
-  the ranking. Log every submission here with its reason.
-- **Local runs:** 10 minutes each, `JOBS=1`, versions interleaved, same `--salt`. Use at least three
-  salts. The GPU is shared: a batch starts only in a time window Owen gives.
-
-## E0. Can we trust the local scores? (no model, first)
-
-1. Play one fixed key script twice with the same `--salt`. The scores should match: the data page says the
-   games are repeatable.
-2. Measure the do-nothing score of every practice game and use it as that game's zero.
-3. Plant mistakes in one copy of each reader (wrong variable, score kept after a restart). The checks must
-   catch them.
-
-**Gate:** a game that fails is fixed or dropped. Nothing is compared on it before then.
+- Runs were 2 minutes, not 10, on a Linux desktop (GTX 1070, Intel graphics doing the drawing, half the
+  cores). Agents: `agents/probe.py` and `agents/nothing.py`. Cavebots was left out: it has no reader.
+- **Blarglike ran at 0.59 to 0.68 of real time on this machine.** Do not use it here for anything that depends
+  on speed. The other two ran at 0.96 or better.
+- Off Line's score reading varied slightly mid-run between identical runs; the final score did not.
+- A different salt changed Asteroid Capitalist (990 to 1050), but not Blarglike's frames.
 
 ## E1. What is the floor? (1 submission, by mid January)
 
-Submit the no-model base (starts a game, restarts it, notices when it is stuck) with no scripts for the sample
-games. Every later version is measured against it.
+The no-model base on all 32 games: starts a game, restarts it, notices when it is stuck. One participant
+reports 0.02 for a no-model entry.
 
-## E2. Which model? (the biggest choice)
+## E2. Which brain plays best? (one submission each, January to mid February)
 
-The same simple loop, with no coach and no sample-game scripts, for each candidate that fits the 96 GB card:
-Gemma 4 31B (the official starter) and Qwen3.8-Flash-Next (used by several teams near 0.38). Decision models
-are left out: the eight on the organisers' leaderboard all score 0.06 or less.
+Tryout, Experimenter, Skill library, One fast model, Watchers. Same body and same rules for all of them, so
+only the brain differs. See [PLAN.md](../PLAN.md) for what each one is.
 
-- One submission each. Record reply time and refused actions as well as the score.
-- **Decides:** the model everything else is built on.
-- **Go/no-go for Jan 31:** go if the best one beats the E1 base by at least 0.05. This replaced
-  "public score under 0.30" (Owen, 2026-12-25), which sample-game scripts distort: a participant reports 0.196 from scripts
-  alone. The 0.05 is a judgement call.
+- **Decides:** which two become the final submissions, and what the results page says.
+- **Also report:** replays of the same four games for every brain, including the bad runs.
+- **Fair comparison:** the two model-based brains use the same model on the same GPU.
+- **Prediction:** Watchers do best in fast games, and the Experimenter beats Tryout everywhere.
+- **Go/no-go on Jan 31:** 0.05 above the base, as agreed.
 
-## E3. Do a coach and watchers help? (by mid February)
+## E3. Does the pieces-together version beat the best single brain? (1 submission, if time allows)
 
-| Version | Fast model | Slow coach |
-|---|---|---|
-| A | called constantly | none |
-| B | called constantly | latest plan only, marked with its age |
-| C | called when a watcher fires; constantly in self-paced games | as B, and it writes the watchers |
+Combine the parts that worked, for example the Experimenter's opening with Watchers afterwards. Built only
+from parts that did well in E2.
 
-- 6 practice games x 3 runs x 3 versions: 54 runs, 9 hours of game time. Then submit all three.
-- Build B first. Build C only if B is at least as good as A.
-- Average the per-game results over the local games and Kaggle's result (counted as 12 games), and keep the
-  best version.
-- **Prediction:** C beats A by 0.05 to 0.10, mostly in live games. Games are labelled live or self-paced
-  before any run.
+## E4. Does memory between games help? (2 submissions, if time allows)
 
-## E4. Does memory between games help? (2 submissions, only if time allows)
+The best version with memory kept, and with memory cleared between games. Same close-call rule.
 
-The best version with memory kept, and with memory cleared between games. Keep it by default, with a size cap.
-Only a full 32-game session shows this properly, so it runs on Kaggle.
+## Final choice, before Mar 1
+
+Two submissions can be selected and the better private score counts. Pick the best version, and the strongest
+one that works differently from it.
 
 ## Practice games
 
-8 new ones: 2 for tuning, with the four sample games, and 6 for comparing. The 6 are never used for debugging
-or ideas. There is no separate final set: Kaggle's hidden games do that job better than a few of our own.
-
-## Dropped after review
-
-- The wrong-plan version of E3: it explains why a coach works, but changes no decision.
-- Rollback to the best plan: expected gain about 0.03, and it needs a progress signal we do not have.
-- The local-versus-Kaggle model check: E2 and E3 now run on Kaggle directly.
-
-## Order
-
-E0 and E1 by mid January, E2 before Jan 31, E3 by mid February, E4 if time allows. Final versions are frozen
-before the Mar 1 deadline; two can be selected.
+The four sample games, plus a few open-licensed ones for finding crashes and stuck states. They need no human
+reference scores. Add a score reader only where it helps debugging.
 
 ## Still unknown
 
-Kaggle's weekly GPU quota, whether submissions count against it, and the daily submission limit (a participant
-says 5). Check these on the rules page before E1.
+Kaggle's weekly GPU quota, whether submissions count against it, the daily submission limit (a participant
+says 5), and whether reusing a published agent is allowed. Check these on the rules page before E1.
 
 ## Review record, 2026-12-25
 
-Two reviewers worked separately on draft 1, without the author's reasoning. They are AI models of the same
-family as the author, so shared blind spots are possible.
+Two reviewers worked separately on draft 1 and a third (Fable) on draft 2, without the author's reasoning.
+They are AI models from the same company as the author, so shared blind spots are possible. Drafts 3 and 4 have
+not been reviewed.
 
 - **Design: Fix first.** Defaulting to the simpler version throws away score; the go/no-go sum could not be
   computed; the January schedule was impossible; the power table was too optimistic; no experiment chose the
   model. All five are addressed above.
 - **Facts:** the runner does take a seed (`--salt`), and a Kaggle score of 1 is the human baseline. Both were
   wrong in our files and are corrected.
+- **Fable, on draft 2: Fix first.** Local games cannot rank agents that only run on Kaggle; a public agent
+  should be reproduced first; nothing handled a failed model load; the 0.05 bar was too easy; C was blocked by
+  B's result. Draft 4 keeps our own agent and the 0.05 bar: both
+  are Owen's choices, because this is a project to show.
 
 ## Sources
 
 - Kaggle's data page, read through [a participant's copy](https://github.com/LeowBrandon/Generalist-Gaming-Agent):
   scoring, repeat variation, the public and private split, two final submissions.
 - The 0.196 figure: the same participant's README, second-hand.
+- The 24-game comparison: Fable's calculation from [cyber-winner](https://github.com/cyber-winner/generalist-gaming-agent)'s
+  version table. Load time and repeat scores: [Nurlybay](https://github.com/Nurlybay/Kaggle-GGA). No-model 0.02:
+  [priyanshuanubis](https://github.com/priyanshuanubis/Generalist-Gaming-Agent).
 - Per-game leaderboard results: [generalistgaming.org](https://generalistgaming.org/), dated 2026-11-21.

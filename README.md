@@ -21,10 +21,16 @@ Working folder for the Kaggle competition
 - `games.json`: the four sample games, their controls and their reference scores.
 - `gga/runner.py`: runs an agent locally. The dataset ships no score readers, so ours are in [readers/](readers/).
 
+## Our agent
+
+One body that starts and restarts any game ([gga_agent/body.py](gga_agent/body.py)), and swappable brains that
+play it ([gga_agent/brains/](gga_agent/brains/)). Entry points are in [agents/](agents/), results in
+[experiments/log.md](experiments/log.md). Check the controls reader with `python3 tests/test_controls.py`.
+
 ## Running games locally
 
-The organisers' runner is Linux-only, so it runs in WSL Ubuntu with a hidden browser. Setup needs no
-sudo and keeps the runner, browser and libraries in `~/gga` inside WSL.
+The organisers' runner is Linux-only, so it runs on Linux, or in WSL Ubuntu on Windows, with a hidden browser. Setup needs no
+sudo and keeps the runner, browser and libraries in `~/gga`. On Linux with uv installed, skip step 1.
 
 1. Once, from Git Bash in this folder, fetch the Linux build of uv:
    `uv pip install --target tools/uv-linux --python-platform x86_64-manylinux_2_28 --python-version 3.13 --only-binary :all: uv`

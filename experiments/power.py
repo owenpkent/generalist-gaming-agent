@@ -1,4 +1,4 @@
-"""How many practice games and runs does a comparison need? Standard library only.
+"""How much can a comparison over 3 to 12 games show? Standard library only.
 
     python3 experiments/power.py
 

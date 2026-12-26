@@ -4,8 +4,9 @@ Written 2026-12-24. Enter by 2027-02-22, final submission by 2027-03-01.
 
 ## Recommendation
 
-Enter as a time-boxed learning project, with a go/no-go on 2027-01-31. Matching the public pack
-looks reachable. A prize looks unlikely.
+**Direction (Owen, 2026-12-25):** this is a project to show. We build our own agent, try four different ideas
+for how it should think, and compare them openly with replays. Score matters, but it comes second. A prize
+looks unlikely.
 
 | Marker | Public score | Source |
 |---|---|---|
@@ -28,15 +29,19 @@ may not compare directly with Kaggle's.
 
 ## Agent to build
 
-The two teams whose code notes we could read both use this shape:
+**One body, four brains.** The body ([gga_agent/body.py](gga_agent/body.py)) starts a game, notices when it
+has stopped, and starts it again. It is never told which game it is playing. The brain decides what to do in
+between, and brains can be swapped:
 
-1. **Reflex layer** (no model, under 200 ms): tracks motion, steers, dodges, holds keys.
-2. **Fast vision model** (about 0.25 s): reads the screen and picks the next short action.
-3. **Slow coach** (6 to 12 s, in the background): works out the rules and rewrites the plan.
+| Brain | Idea | Needs a model |
+|---|---|---|
+| Tryout | Presses the listed controls at random. The floor to beat. Built | no |
+| 1. Experimenter | Tests what each control does, then plays from what it learned | no |
+| 2. Skill library | General skills (dodge, aim, steer, explore), and something picks between them | small |
+| 3. One fast model | A vision model looks and acts as quickly as it can | yes |
+| 4. Watchers | A slow model writes small programs that watch every frame and react | yes, two roles |
 
-Plus a no-model base that every game needs: start the game, notice a game over and restart, and
-notice when nothing on screen is changing. The template fails here: it died within seconds on Off
-Line and sat on the menu for the rest of the minute.
+This order needs the least hardware first, and later brains can reuse earlier parts.
 
 **Hardware catch:** both teams run a 125B model. At 4 bits that is roughly 62 GB of weights, which
 fits Kaggle's 96 GB card but not our 32 GB RTX 5090. We would develop here with a smaller model and
@@ -74,12 +79,13 @@ Carried over from earlier research projects. None has been tested on these games
 
 | By | Outcome | Stop if |
 |---|---|---|
-| Jan 4 | Rules confirmed (open). Score readers working for three games, all four games run here (done 2026-12-24). | the rules block our approach |
-| Jan 11 | No-model base plays every tune game without getting stuck. First Kaggle submission. | |
-| Jan 24 | Small vision model and reflex layer running locally, beating the base on the comparing games. | |
-| Jan 31 | Large model submitted on Kaggle. **Go/no-go.** | best version without sample-game scripts scores less than 0.05 above the no-model base |
-| Feb 21 | Coach added, best version picked and frozen. Entry confirmed. | |
-| Mar 1 | Final submission: up to two versions selected. | |
+| Jan 4 | Rules page read. Body starts and restarts all four sample games (done 2026-12-25). | the rules block our approach |
+| Jan 11 | Experimenter beats Tryout. First Kaggle submission. | |
+| Jan 24 | Skill library and fast model playing locally. | |
+| Jan 31 | Fast model on Kaggle. **Go/no-go.** | best version without sample-game scripts scores less than 0.05 above the no-model base |
+| Feb 14 | Watchers playing. All four compared, with replays. | |
+| Feb 22 | Entry confirmed. Best two versions picked. | |
+| Mar 1 | Final submission, and a results page with replays. | |
 
 The 0.05 bar is a judgement call: below it, a month is probably too short to catch the pack. It replaced
 "public score under 0.30" on 2026-12-25, because scripts for the four sample games can reach about 0.196
