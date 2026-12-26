@@ -1,6 +1,6 @@
 # Plan: Generalist Gaming Agent
 
-Written 2026-12-24. Enter by 2027-02-22, final submission by 2027-03-01.
+Written 2026-12-24. Reasons and rejected options are in [DECISIONS.md](DECISIONS.md). Enter by 2027-02-22, final submission by 2027-03-01.
 
 ## Recommendation
 
@@ -53,9 +53,8 @@ The download has no score readers, but the harness accepts ones we write.
 
 - **Off Line, Asteroid Capitalist, Blarglike:** the score is a plain variable in the game code.
 - **Cavebots:** compiled code, so we would time survival from the screen.
-- **Practice games:** add 8 openly licensed browser games in other genres: 2 for tuning, along with the
-  four sample games, and 6 for comparing versions, never debugged on or watched for ideas. Each needs
-  a score reader, its do-nothing score as zero and a human reference score as one.
+- **Our own games:** four small ones with awkward menus and endings, for building only, never for ranking. See
+  [experiments/games.md](experiments/games.md).
 - **Comparing versions:** see [experiments/README.md](experiments/README.md).
 
 ## Working rules
@@ -68,7 +67,7 @@ Carried over from earlier research projects. None has been tested on these games
 2. **Report every game separately,** with its range across seeds. An average can hide a game that fails.
 3. **The score decides.** Smarter-looking play may explain a result but never justifies keeping a
    change by itself.
-4. **Test games wear out.** Log each use of the comparing games and each Kaggle submission. Submit
+4. **Test games wear out.** Log each comparison and each Kaggle submission. Submit
    whole versions, not small tweaks to climb the public board.
 5. **Every layer must earn its place.** The vision model must beat the no-model base, and the coach must
    beat no coach.
@@ -80,7 +79,7 @@ Carried over from earlier research projects. None has been tested on these games
 | By | Outcome | Stop if |
 |---|---|---|
 | Jan 4 | Rules page read. Body starts and restarts all four sample games (done 2026-12-25). | the rules block our approach |
-| Jan 11 | Experimenter beats Tryout. First Kaggle submission. | |
+| Jan 11 | Four practice games built and played. Experimenter beats Tryout. First Kaggle submission. | |
 | Jan 24 | Skill library and fast model playing locally. | |
 | Jan 31 | Fast model on Kaggle. **Go/no-go.** | best version without sample-game scripts scores less than 0.05 above the no-model base |
 | Feb 14 | Watchers playing. All four compared, with replays. | |

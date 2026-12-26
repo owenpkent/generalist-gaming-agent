@@ -5,8 +5,8 @@ before its first scored submission; later changes go in a dated note.
 
 ## How we decide
 
-- **Kaggle decides between versions.** We submit whichever scores higher. Local games only catch crashes and
-  stuck games. One participant's scores on 24 local games did not track their Kaggle scores across nine
+- **Kaggle decides between versions that need a model.** We submit whichever scores higher. For those, local games
+  only catch crashes and stuck games. Brains without a model run here in full, so we compare them locally first. One participant's scores on 24 local games did not track their Kaggle scores across nine
   versions (correlation -0.22), and the model we would submit does not fit our own GPU.
 - **Every submission carries the same two parts:** the no-model base starts playing at once and hands over
   when the model has loaded, and the base plays the four sample games. Differences then come only from the 12
@@ -68,8 +68,8 @@ one that works differently from it.
 
 ## Practice games
 
-The four sample games, plus a few open-licensed ones for finding crashes and stuck states. They need no human
-reference scores. Add a score reader only where it helps debugging.
+The four sample games, plus four of our own for finding crashes and stuck states ([games.md](games.md)). Our own are
+never used to rank versions.
 
 ## Still unknown
 
@@ -78,8 +78,8 @@ says 5), and whether reusing a published agent is allowed. Check these on the ru
 
 ## Review record, 2026-12-25
 
-Two reviewers worked separately on draft 1 and a third (Fable) on draft 2, without the author's reasoning.
-They are AI models from the same company as the author, so shared blind spots are possible. Drafts 3 and 4 have
+Two reviewers worked separately on draft 1 and a third on draft 2, from the files alone. All three were automated
+reviews, so shared blind spots are possible. Drafts 3 and 4 have
 not been reviewed.
 
 - **Design: Fix first.** Defaulting to the simpler version throws away score; the go/no-go sum could not be
@@ -87,17 +87,17 @@ not been reviewed.
   model. All five are addressed above.
 - **Facts:** the runner does take a seed (`--salt`), and a Kaggle score of 1 is the human baseline. Both were
   wrong in our files and are corrected.
-- **Fable, on draft 2: Fix first.** Local games cannot rank agents that only run on Kaggle; a public agent
+- **Draft 2: Fix first.** Local games cannot rank agents that only run on Kaggle; a public agent
   should be reproduced first; nothing handled a failed model load; the 0.05 bar was too easy; C was blocked by
-  B's result. Draft 4 keeps our own agent and the 0.05 bar: both
-  are Owen's choices, because this is a project to show.
+  B's result. Draft 4 keeps our own agent (Owen's choice) and
+  the 0.05 bar (kept by default). See [DECISIONS.md](../DECISIONS.md).
 
 ## Sources
 
 - Kaggle's data page, read through [a participant's copy](https://github.com/LeowBrandon/Generalist-Gaming-Agent):
   scoring, repeat variation, the public and private split, two final submissions.
 - The 0.196 figure: the same participant's README, second-hand.
-- The 24-game comparison: Fable's calculation from [cyber-winner](https://github.com/cyber-winner/generalist-gaming-agent)'s
+- The 24-game comparison: the third reviewer's calculation from [cyber-winner](https://github.com/cyber-winner/generalist-gaming-agent)'s
   version table. Load time and repeat scores: [Nurlybay](https://github.com/Nurlybay/Kaggle-GGA). No-model 0.02:
   [priyanshuanubis](https://github.com/priyanshuanubis/Generalist-Gaming-Agent).
 - Per-game leaderboard results: [generalistgaming.org](https://generalistgaming.org/), dated 2026-11-21.

@@ -1,0 +1,69 @@
+# Working on the gaming agent
+
+An agent for the Kaggle Generalist Gaming Agent contest, and first of all a project to show (D5). Read
+[DECISIONS.md](DECISIONS.md) before changing how something works: what looks odd is probably a recorded decision,
+cited by number (D1, D2, ...). The plan and dates are in [PLAN.md](PLAN.md).
+
+## Layout
+
+Update this section when the layout changes.
+
+- `gga_agent/body.py`: starts a game, notices when it has stopped, starts it again (D6, D14). Its thresholds are
+  the constants at the top of the file, never literals in the code.
+- `gga_agent/controls.py`: turns a game's controls text into keys. The only place that reads that text.
+- `gga_agent/brains/`: one file per brain, all with the methods of `Brain` in `__init__.py`.
+- `agents/`: small entry files for the runner, one per brain, plus `probe.py` and `nothing.py` for checking the set-up.
+- `readers/`: our score readers for the sample games. Local runs only, never part of a submission.
+- `games/`: our own practice games. `kit.js` holds menus, endings, input, look and score; each HTML file holds one game.
+- `scripts/`: `run_local.sh` plays games, `summarize.py` prints the table, `add_our_games.py` puts `games/` into the
+  runner (called by the others), `play_ours.sh` runs `scripted_play.py`, which plays our own games with sight of their
+  inner state, for reference scores (D10, D18).
+- `experiments/`: `README.md` (how we compare), `log.md` (what happened), `games.md` (our own games).
+- `data/`, `runs/` and the papers in `references/` are gitignored.
+
+## Rules that must not break
+
+- **The agent never learns which game it is playing.** No game names, ids or per-game rules in `gga_agent/` (D6).
+- **The agent sees only what a player sees.** Nothing in `gga_agent/` may read a score, a reader or a game's state.
+- **Our own games never rank versions** (D11).
+- **Write the prediction and the rule for deciding in `experiments/log.md` before a comparison starts.** Never edit
+  them afterwards; add the result above them.
+- **A comparison uses new seeds,** not the ones used while building.
+- **While a batch runs, do not touch `agents/`, `gga_agent/`, `readers/`, `scripts/run_local.sh` or `~/gga`.** Each game
+  loads them fresh, so an edit changes half of the comparison.
+- **This repo is public.** No contest files, no personal details, nothing from private projects.
+
+## Checks
+
+Run one at a time, and only the one that covers the change until the end.
+
+| Changed | Run |
+|---|---|
+| `controls.py` | `python3 tests/test_controls.py` |
+| `body.py`, a brain | `~/gga/venv/bin/python tests/test_body.py`, then 2 minutes on all four sample games |
+| `games/` | `node tests/test_games.mjs` |
+| Documents only | check that local links open; no test run |
+
+- **Keep the machine responsive:** heavy runs have frozen it. One game at a time, half the cores: `JOBS=1 LP_NUM_THREADS=4 nice -n 5 taskset -c 0-3 bash scripts/run_local.sh ...`
+- Runs on the 5090 machine only in a time window Owen has given.
+
+## Before calling a change ready
+
+Tests check the code as it runs. These check what tests miss.
+
+- **Look at the run, not only the score.** Count the time spent in menus, at game over and in play. The first
+  comparison was won by a brain that wasted 79% of its decisions in one game (D9).
+- **Every threshold, tripped.** For each new limit: what happens when it fires wrongly, what that costs, and which
+  test shows it.
+- **An unfamiliar game.** What does the change do in a turn-based game, a mouse-only game, and one whose menu moves?
+- **Many games in a row.** One agent plays all 32, so what does it carry over from the last game, on purpose or not?
+- **A review the author did not do,** from the files alone, before a result is relied on.
+
+## Documents and commits
+
+- When behaviour changes, update DECISIONS.md, the plan and the log in the same change. A choice made by default is
+  still a decision: record it, and mark who made it.
+- Record measured results, with the number of runs. Say what was not tested.
+- Test a new check by planting a mistake it should catch.
+- Search with `rg`. No em dashes. No AI authorship lines or session links in commits, pull requests or documents.
+- Pushing needs Owen's yes, each time.

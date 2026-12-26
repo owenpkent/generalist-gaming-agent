@@ -2,6 +2,204 @@
 
 Newest first. Replays and raw runs stay on the machine that made them (`runs/` is gitignored).
 
+## 2026-12-26: After fixing the restarts, less time is lost, but scores hardly move
+
+**Result: the fixes stay.** All 30 games ran to the end. Both brains now start all four of our games, and nothing got clearly
+worse in the sample games. Playing well is now the problem, not starting.
+
+**Our four games,** two seeds each (`ours-2`, `ours-3`). "Before" is one run on `ours-1`.
+
+| Game | Tryout, before | Tryout, now | Experimenter, before | Experimenter, now |
+|---|---|---|---|---|
+| Rooftop Run, raw | 4 | 3, 3 | 2 | 3, 2 |
+| Rooftop Run, seconds per restart | 4.3 | 2.1, 1.7 | 2.5 | 1.9, 1.8 |
+| Gem Swap, raw | never started | 0, 30 | never started | 90, 30 |
+| Ice Burrow, raw | 2 | 2, 5 | 2 | 2, 5 |
+| Ice Burrow, seconds per restart | 16.5 | 7.9, 6.7 | 14.7 | 9.1, 6.0 |
+| Cargo Sort, raw | 0 | 0, 0 | 0 | 0, 0 |
+
+**Sample games,** two seeds each (`cmp-7`, `cmp-8`). Average score: Tryout 0.075, Experimenter 0.074 (last time 0.069 and
+0.071). Still too close to separate.
+
+| Game | Tryout, raw | Experimenter, raw | Tryout, score | Experimenter, score |
+|---|---|---|---|---|
+| Off Line | 37, 39 | 94, 53 | 0.049 | 0.094 |
+| Asteroid Capitalist | 710, 1290 | 700, 740 | 0.174 | 0.125 |
+| Blarglike (0.63 to 0.65 speed) | 4, 2 | 3, 2 | 0.002 | 0.002 |
+
+**Predictions:**
+
+- **Rooftop Run, wrong on time:** 86 and 67 seconds at game over (Tryout), 76 and 77 (Experimenter), not under 60. Rounds
+  last about 4 seconds, so quicker restarts also mean more of them. Seconds per restart would have been the better measure.
+- **Ice Burrow, mostly wrong on time:** 71 and 60, 73 and 54. Only one of four is under 60. Seeing that a still, turn-based
+  game has ended is now the slow part.
+- **Gem Swap, right:** started after 13 to 74 seconds. Leaving TIME UP took 9 to 36 seconds, and once 1 second.
+- **Scores in our games, right:** all below 10 in Rooftop Run and Ice Burrow, 0 in Cargo Sort.
+- **Sample scores, right:** no clear change. Asteroid Capitalist varies a lot (710 and 1290 for the same brain).
+- **Blarglike, right:** 8% of decisions spent starting, down from 17 to 20%.
+- **Time at game over in the sample games, wrong:** Off Line got slightly worse, 61 and 62 seconds for Tryout (was 49 to 58)
+  and 40 and 49 for the Experimenter (was 35 to 46). The first restart of each run takes about 7 seconds, because the
+  body looks once for a better start button (the known cost in D19).
+
+**Speed:** several of our games ran at 0.89 to 0.95, below the 0.95 bar, Gem Swap in every run. These games never rank versions, so
+the runs stand.
+
+Written before the runs. 4 minutes per game, both brains, new salts: `ours-2` and `ours-3` for our four games, `cmp-7` and
+`cmp-8` for the three sample games we can score, plus Cavebots once each. Agent seed as the salt number. One at a time.
+
+**Changed in the body** (D19):
+
+- What worked last is tried first, then the keys the brief names. The rule that demoted "quiet" starts is gone.
+- A still screen counts against the game after any tap or click, not only while a key is held.
+- When checking for life, it skips keys the brain has just tried.
+- A mouse-only game is called over only after 20 clicks without any change.
+- If a start led to a screen that hardly ever changed, the next visit to that menu tries the other ways first.
+- A restart that changes very little is now recognised, if the screen was still before.
+
+**An idea the recordings ruled out:** telling a live game from a dead one by watching whether the screen changes more
+after an input than without one. In 10 recorded runs it changed about as often either way (Gem Swap's menu: 72% and 71%).
+
+**Tests:** seven made-up games instead of two. 15 of 19 planted mistakes are caught. Not caught: a much coarser
+`CELL_CHANGED`, ignoring that Escape only backs out, tapping already-tried keys, and one list kept between games.
+
+**Predictions:**
+
+- **Rooftop Run:** under 60 of 240 seconds at game over (was 118 and 92). Scores stay below 10.
+- **Gem Swap:** every run starts the game within 2 minutes. After TIME UP it is still slow to press AGAIN.
+- **Ice Burrow:** under 60 seconds at game over (was 108 and 103). Scores stay below 10.
+- **Cargo Sort:** still 0 or 1.
+- **Sample games:** no clear change in score, and no more time at game over than last time. Blarglike spends less than
+  17% of decisions starting.
+- **If a sample game gets clearly worse,** the fixes are not kept as they are.
+
+## 2026-12-26: First run of our own four games: the agent does badly, for reasons we can fix
+
+Best raw score in 4 minutes, one run each, same seed. Nothing has been fixed since.
+
+| Game | Scripted player | Tryout | Experimenter | Doing nothing |
+|---|---|---|---|---|
+| Rooftop Run | 117 | 4 | 2 | 0 |
+| Gem Swap | 4,100 | never started | never started | 0 |
+| Ice Burrow | 201 | 2 | 2 | 0 |
+| Cargo Sort | 128 | 0 | 0 | 0 |
+
+**Corrected by an independent review the same day** (checked in the run records):
+
+- **Rooftop Run and Ice Burrow restart slowly for one shared reason,** missed below. The body demotes a way to start
+  when less than half the steps after it showed movement, which is normal in short rounds and turn-based games. So the
+  key that had just worked goes behind Escape, BACK and most of the clicks: Enter came eighth, N as late as twelfth.
+- **Falls are noticed late** because a still screen only counts while a key is held, and the brains mostly tap.
+- **A mouse-only game has no keys to test,** so the check for "no key does anything" always says the game is over. Not yet
+  seen in a real run.
+- **The body tests are weak:** by the review's count, 3 of 12 planted mistakes were caught.
+
+**Faults found,** from the run records and, for Gem Swap, the frames:
+
+- **Gem Swap, the wrong button counts as a start.** The body clicks the middle of the screen, which is HOW TO PLAY.
+  The screen changes, so it believes the game has begun. Each time it is back at the menu it clicks the same button
+  again, because that "worked". Both brains spent all 4 minutes in the menus.
+- **Rooftop Run, slow to notice a fall.** 118 (Tryout) and 92 (Experimenter) of 240 seconds at game over. A frozen
+  scene is noticed only after about 4 seconds, and Enter then sometimes takes 7 more.
+- **Ice Burrow, slow restarts and wasted moves.** 108 and 103 seconds at game over, because N is tried last (about 10
+  seconds each time). Trying every key on a still screen also uses up moves, and a live game was twice declared over.
+- **Cargo Sort, no aim.** Rounds restart well, but neither brain can drag to a chosen place or right-click.
+
+**Predictions:** right for Rooftop Run, Cargo Sort and doing nothing. Wrong for Gem Swap (PLAY was never found, so its
+end screen is still untested) and for Ice Burrow (not the best of the four).
+
+**The games themselves:** all four run at 0.96 speed or better, scripted players repeat their score exactly on the same seed,
+and beat Tryout by far more than three times. One flaw: in Rooftop Run the restart line is dark text over dark
+buildings and hard to read.
+
+**A mistake caught by the replay page:** the scripted players first ignored the salt and played the public default seed
+(116, 3,890, 200, 128). They now read it, and the table shows the rerun on the agent's seed.
+
+Written before the runs. 4 minutes per game, salt `ours-1`, agent seed 1, one run each of the scripted player, Tryout and
+Experimenter, on the Linux desktop. Also 1 minute of doing nothing, and the scripted players twice on one seed. This
+is to find faults, not to rank the brains (D11). Nothing gets fixed until the result is written here.
+
+**Predictions:**
+
+- **Rooftop Run:** both brains start and restart it, and reach fewer than 10 rooftops.
+- **Gem Swap:** both find PLAY. Random clicks clear a few lines. The end screen is not recognised, so the agent
+  gets going again only when a click happens to land on AGAIN.
+- **Ice Burrow:** the best of the four for both, since random slides collect berries. N restarts it after a few tries.
+- **Cargo Sort:** 0 or 1 for both, because neither brain can drag to a chosen place or right-click.
+- **Doing nothing** scores 0 in all four.
+
+## 2026-12-25: After fixing the body, the two brains are about even
+
+**Result: Experimenter 0.071, Tryout 0.069** (average score over the three games). By seed, Experimenter was level on
+4 (0.0723 to 0.0722), behind on 5 (0.067 to 0.070) and ahead on 6 (0.075 to 0.065). Three runs each cannot separate
+them.
+
+| Game | Tryout, raw | Experimenter, raw | Tryout, score | Experimenter, score |
+|---|---|---|---|---|
+| Off Line | 39, 42, 26 | 94, 82, 53 | 0.046 | 0.098 |
+| Asteroid Capitalist | 960, 900, 930 | 550, 550, 900 | 0.161 | 0.116 |
+| Blarglike (0.61 to 0.64 speed) | 1, 2, 2 | 2, 2, 1 | 0.001 | 0.001 |
+
+- **The body fixes worked.** Off Line now fits 27 to 47 rounds into 4 minutes, up from 16 to 20, and sits at game over
+  for 35 to 58 seconds instead of 99 to 182. Asteroid Capitalist sits in its menu for 5 to 7 seconds instead of 43 to 121.
+- **Predictions, two right and one half right:** the Experimenter won Off Line and (barely) the average, and Blarglike
+  stayed below 0.01. But only Tryout improved in Off Line; the Experimenter went from 94 each time to 94, 82 and 53.
+- **Tryout gained more from the fixes,** in both games. The earlier lead was partly the old body's slow restarts.
+- **Still wasteful:** starting and restarting takes 17 to 20% of decisions in Blarglike. The body often takes the
+  restarted game for a start screen and needs 2 seconds to see it was wrong.
+- **Decision:** D17.
+
+Written before the runs. Same set-up as below: 4 minutes, the three games we can score, 3 new salts (`cmp-4` to
+`cmp-6`, agent seeds 4 to 6), 18 runs, one at a time.
+
+**Fixed first,** with a test that failed before and passes now (`tests/test_body.py`, two made-up games):
+
+- **Game over behind a moving background:** the body remembers the screens it started from and notices when the
+  screen looks like one again. A wrong guess costs about 1.6 seconds and is not repeated for that screen.
+- **Walls taken for game over:** before giving up on a still screen, it taps every listed key once.
+- **The Experimenter's loop:** a loss is blamed on the previous pattern once at most.
+
+**Predictions:** both brains score higher than last time in Off Line. The Experimenter still wins Off Line and the
+average. Asteroid Capitalist is open. Blarglike stays below 0.01 for both.
+
+**Known gap:** a game-over screen that looks nothing like the start screen, with a moving background, is still
+missed. None of the sample games does this.
+
+## 2026-12-25: Experimenter beats Tryout, but not everywhere
+
+**Result: Experimenter 0.068, Tryout 0.053** (average score over the three games). Experimenter was higher on all
+three seeds, though on seed 2 only by 0.0006. The whole lead comes from Off Line.
+
+**Not adopted yet.** An independent review the same evening found a bug behind the Blarglike row, confirmed in the runs:
+
+- **Blarglike loop:** walking into a wall leaves the screen still, so the body decides the game has ended. The
+  Experimenter then blames the wrong pattern and picks the same one again. 945 of 1,199 decisions (79%) in every
+  run went on trying to start a game that was already running.
+- **Asteroid Capitalist:** the body never notices game over. The game sat in its menu for 43 to 121 of 240 seconds,
+  for both brains, until a click happened to restart it.
+- **Off Line:** slow restarts. It sat at game over for 161 to 182 seconds (Tryout) and 99 to 102 (Experimenter).
+- **Next:** fix these three, then run the comparison again.
+
+| Game | Tryout, raw | Experimenter, raw | Tryout, score | Experimenter, score |
+|---|---|---|---|---|
+| Off Line | 19, 24, 23 | 94, 94, 94 | 0.028 | 0.120 |
+| Asteroid Capitalist | 770, 830, 640 | 530, 330, 590 | 0.130 | 0.084 |
+| Blarglike (0.63 to 0.66 speed) | 2, 2, 4 | 2, 1, 1 | 0.002 | 0.000 |
+
+- **Prediction half right:** Off Line was a clear win, but Asteroid Capitalist was a loss, not a tie.
+- **Likely cause, not tested:** time spent on weak patterns such as resting. Menu time was about the same for both
+  brains (75 and 78 seconds on average), so it does not explain the gap.
+- **Off Line gives 94 every time,** but its course never changes, so this is closer to one result than three.
+- **Speed:** Tryout's Off Line runs were just under our 0.95 bar (0.94).
+
+Written before the runs: 4 minutes per game, 3 fresh salts (`cmp-1` to `cmp-3`, with matching agent seeds), the
+three games we can score, on the Linux desktop. 18 runs, one at a time, versions interleaved.
+
+- **Prediction:** Experimenter wins Off Line clearly, and roughly ties in Asteroid Capitalist and Blarglike.
+- **It becomes the base for later brains** if its average score over the three games is higher.
+- **Known limits:** both were built on these games, and Blarglike runs slowly on this machine.
+- **Development run before this:** the first version reached 94 in Off Line but only 140 dollars in Asteroid
+  Capitalist in 3 minutes, because every pattern looked equally good to it. It now defaults to mixing all controls.
+
 ## 2026-12-25: the body starts and restarts all four games
 
 One minute per game, one run each, salt `e1-dev`. These are the games the body was built on, so this shows that

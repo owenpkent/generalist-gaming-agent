@@ -25,7 +25,10 @@ Working folder for the Kaggle competition
 
 One body that starts and restarts any game ([gga_agent/body.py](gga_agent/body.py)), and swappable brains that
 play it ([gga_agent/brains/](gga_agent/brains/)). Entry points are in [agents/](agents/), results in
-[experiments/log.md](experiments/log.md). Check the controls reader with `python3 tests/test_controls.py`.
+[experiments/log.md](experiments/log.md), and what was decided and why in [DECISIONS.md](DECISIONS.md).
+
+Checks: `python3 tests/test_controls.py`, `~/gga/venv/bin/python tests/test_body.py` and, for our own practice
+games in [games/](games/), `node tests/test_games.mjs`.
 
 ## Running games locally
 
