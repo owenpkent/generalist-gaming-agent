@@ -10,8 +10,13 @@ These are estimates of the official score, not copies of it:
   (781) is in the same unit is an assumption.
 - asteroid_capitalist: the dollars the game shows.
 - blarglike: the game's own floor x nutrients value, which it updates once per move.
+- our own games: the score the game shows, through kit.js.
 - cavebots: no reader. It is compiled WebAssembly, so its local score stays None.
 """
+import hashlib
+import json
+
+from ..spec import ASSETS
 from ..state import Hook, Reader, reader_js
 
 OFF_LINE = Reader(
@@ -54,4 +59,18 @@ BLARGLIKE = Reader(
     ),),
 )
 
-READERS = {r.game: r for r in (OFF_LINE, ASTEROID_CAPITALIST, BLARGLIKE)}
+# Our own games share kit.js. It is our file and changes as we build, so its hash is taken as found, not pinned.
+_KIT = "Ours/web_build/kit.js"
+OURS = tuple(Reader(
+    game=name,
+    hooks=(Hook(
+        path=_KIT,
+        sha256=hashlib.sha256((ASSETS / _KIT).read_bytes()).hexdigest(),
+        append=reader_js(
+            "const o = globalThis.__ours;"
+            "return o ? o.read() : {state: 'loading', value: 0};"),
+    ),),
+) for name, row in json.loads((ASSETS.parent / "games.json").read_text())["games"].items()
+    if row["entry"].startswith("Ours/"))
+
+READERS = {r.game: r for r in (OFF_LINE, ASTEROID_CAPITALIST, BLARGLIKE, *OURS)}

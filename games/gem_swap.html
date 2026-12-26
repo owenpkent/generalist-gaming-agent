@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Gem Swap</title>
+<body><script src="kit.js"></script>
+<script>
+'use strict';
+// Puzzle against the clock. Score: 10 per gem cleared. PLAY is not the first button, and the end screen is all new.
+Kit.run({
+  title: 'Gem Swap',
+  menu: {
+    say: '', button: {x: 400, y: 305, label: 'PLAY'},
+    others: [
+      {x: 400, y: 240, label: 'HOW TO PLAY', lines: ['Click a gem, then a gem next to it, to swap them.', 'Three or more in a line are cleared.']},
+      {x: 400, y: 370, label: 'SETTINGS', lines: ['Sound: off', 'Music: off']}]
+  },
+  over: {panel: 'TIME UP', button: {x: 650, y: 420, label: 'AGAIN'}},
+  create(rng, look) {
+    const N = 8, C = 52, X0 = 192, Y0 = 60, KINDS = 6, LENGTH = 90;
+    const grid = Array.from({length: N}, () => Array(N).fill(0));
+    let left = LENGTH, chosen = null, wait = 0, undo = null;
+    const lines = () => {
+      const out = new Set();
+      for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) for (const [dr, dc] of [[0, 1], [1, 0]]) {
+        const run = [];
+        for (let i = 0; r + dr * i < N && c + dc * i < N && grid[r + dr * i][c + dc * i] === grid[r][c]; i++) run.push([r + dr * i, c + dc * i]);
+        if (run.length >= 3) run.forEach(([a, b]) => out.add(a * N + b));
+      }
+      return out;
+    };
+    const swap = (a, b) => { [grid[a.r][a.c], grid[b.r][b.c]] = [grid[b.r][b.c], grid[a.r][a.c]]; };
+    const moves = () => {
+      const out = [];
+      for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) for (const [dr, dc] of [[0, 1], [1, 0]]) {
+        const a = {r, c}, b = {r: r + dr, c: c + dc};
+        if (b.r >= N || b.c >= N) continue;
+        swap(a, b); const n = lines().size; swap(a, b);
+        if (n) out.push({a, b, n});
+      }
+      return out;
+    };
+    const fill = () => { do { for (const row of grid) for (let c = 0; c < N; c++) row[c] = rng.int(1, KINDS); } while (lines().size || !moves().length); };
+    const at = (r, c) => ({x: X0 + C * c + C / 2, y: Y0 + C * r + C / 2});
+    fill();
+    const world = {
+      score: 0, over: false,
+      update(dt, input) {
+        left -= dt; wait -= dt;
+        if (left <= 0) { world.over = true; return; }
+        if (wait <= 0) {
+          const gone = lines();
+          if (gone.size) {
+            world.score += 10 * gone.size; undo = null; wait = 0.25;
+            for (let c = 0; c < N; c++) {
+              const keep = []; for (let r = 0; r < N; r++) if (!gone.has(r * N + c)) keep.push(grid[r][c]);
+              while (keep.length < N) keep.unshift(rng.int(1, KINDS));
+              keep.forEach((k, r) => { grid[r][c] = k; });
+            }
+          } else if (undo) { swap(...undo); undo = null; }
+          else if (!moves().length) fill();
+        }
+        for (const d of input.downs) {
+          const c = Math.floor((d.x - X0) / C), r = Math.floor((d.y - Y0) / C);
+          if (d.button !== 0 || r < 0 || c < 0 || r >= N || c >= N || wait > 0) continue;
+          if (chosen && Math.abs(chosen.r - r) + Math.abs(chosen.c - c) === 1) { undo = [chosen, {r, c}]; swap(...undo); chosen = null; wait = 0.2; }
+          else chosen = {r, c};
+        }
+      },
+      draw(g) {
+        Kit.text('Time ' + Math.ceil(left), 786, 20, 20, look.ink, 'right');
+        for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+          const {x, y} = at(r, c), k = grid[r][c], s = 19;
+          Kit.box(x - 25, y - 25, 50, 50, chosen && chosen.r === r && chosen.c === c ? look.ink : look.far);
+          g.fillStyle = `hsl(${(look.hue + k * 60) % 360} 85% 55%)`; g.beginPath();       // a shape and a colour for each kind
+          const sides = [0, 3, 4, 5, 6, 8, 40][k];
+          for (let i = 0; i < sides; i++) g.lineTo(x + s * Math.sin(2 * Math.PI * i / sides), y - s * Math.cos(2 * Math.PI * i / sides));
+          g.fill();
+        }
+      },
+      state: () => ({left, wait, chosen, gems: grid.map((row, r) => row.map((k, c) => ({k, ...at(r, c)}))),
+                     moves: moves().sort((p, q) => q.n - p.n).slice(0, 3).map(m => ({n: m.n, a: at(m.a.r, m.a.c), b: at(m.b.r, m.b.c)}))})
+    };
+    return world;
+  }
+});
+</script></body></html>

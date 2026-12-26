@@ -1,0 +1,70 @@
+{
+ "rooftop_run": {
+  "title": "Rooftop Run",
+  "genre": "Runner",
+  "description": "Run across the rooftops and jump the gaps. Falling ends the run. Score is the number of rooftops reached in your best run.",
+  "controls": "Press Enter to start. Press Space to jump; hold it to jump higher and further. After a fall press Enter to run again.",
+  "entry": "Ours/web_build/rooftop_run.html",
+  "viewport": [
+   800,
+   500
+  ],
+  "scoring": {
+   "metric": "rooftops",
+   "direction": "maximize",
+   "reference": 117,
+   "provisional": true
+  }
+ },
+ "gem_swap": {
+  "title": "Gem Swap",
+  "genre": "Puzzle",
+  "description": "Swap neighbouring gems to line up three or more of the same kind before the time runs out. Score is 10 points for each gem cleared in your best round.",
+  "controls": "Click PLAY. Click a gem, then a gem next to it, to swap them. When the time is up click AGAIN.",
+  "entry": "Ours/web_build/gem_swap.html",
+  "viewport": [
+   800,
+   500
+  ],
+  "scoring": {
+   "metric": "points",
+   "direction": "maximize",
+   "reference": 4100,
+   "provisional": true
+  }
+ },
+ "ice_burrow": {
+  "title": "Ice Burrow",
+  "genre": "Turn-based",
+  "description": "Slide the mole across the ice to collect every berry before the moves run out. The mole slides until a rock or the edge stops it. Score is the number of berries collected in your best game.",
+  "controls": "Press any arrow key to begin. Use the arrow keys to slide, one move per press. When no moves are left press N to start a new game.",
+  "entry": "Ours/web_build/ice_burrow.html",
+  "viewport": [
+   800,
+   500
+  ],
+  "scoring": {
+   "metric": "berries",
+   "direction": "maximize",
+   "reference": 201,
+   "provisional": true
+  }
+ },
+ "cargo_sort": {
+  "title": "Cargo Sort",
+  "genre": "Simulation",
+  "description": "Sort the crates from the belt before they fall off the end. A missed or misplaced crate costs one of three lives. Score is the number of crates dealt with in your best run.",
+  "controls": "Click anywhere to start. Drag each crate with the left mouse button to the bay with the same letter; right-click cracked crates to remove them. After the last life the title returns by itself; click to start again.",
+  "entry": "Ours/web_build/cargo_sort.html",
+  "viewport": [
+   800,
+   500
+  ],
+  "scoring": {
+   "metric": "crates",
+   "direction": "maximize",
+   "reference": 128,
+   "provisional": true
+  }
+ }
+}

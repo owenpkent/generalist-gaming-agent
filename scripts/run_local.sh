@@ -2,7 +2,7 @@
 # Play sample games locally with a hidden browser. Run on Linux or inside WSL after wsl_setup.sh.
 #   scripts/run_local.sh AGENT.py RUN_NAME MINUTES [GAME ...]
 #   scripts/run_local.sh data/generalist-gaming-agent/submission/agent.py smoke 1 off_line
-# No GAME means all four sample games. JOBS games run at once (default 2).
+# No GAME means all four sample games. Our own games (games/games.json) can be named too. JOBS games run at once (default 2).
 # Results land in runs/RUN_NAME/GAME (gitignored). FRAMES=1 also saves what the agent saw.
 set -euo pipefail
 
@@ -23,6 +23,7 @@ JOBS=${JOBS:-2}
 # Software rendering: share the cores between the games instead of letting each take them all.
 export LP_NUM_THREADS=${LP_NUM_THREADS:-$(( $(nproc) / JOBS ))}
 PY=$HOME/gga/venv/bin/python
+"$PY" "$REPO/scripts/add_our_games.py"
 cp "$REPO"/readers/*.py "$HOME/gga/comp/gga/readers/"
 cd "$HOME/gga/comp"
 

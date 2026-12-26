@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Rooftop Run</title>
+<body><script src="kit.js"></script>
+<script>
+'use strict';
+// Runner. Score: rooftops reached. Starts with Enter; when it ends the scene freezes with one small line of text.
+Kit.run({
+  title: 'Rooftop Run',
+  menu: {key: 'Enter', say: 'Press ENTER to run'},
+  over: {key: 'Enter', say: 'You fell. Press ENTER to run again.'},
+  create(rng, look) {
+    const X = 160, SIZE = 30, G = 1500;
+    const roofs = [{x: 0, w: 760, y: 350}];
+    let t = 0, y = 350, vy = 0, ground = true, boost = 0, held = false, reached = 0, on = roofs[0], moved = 0;
+    const speed = () => Math.min(480, 230 + 4 * t);
+    const grow = () => {
+      while (roofs.at(-1).x < 1400) {
+        const p = roofs.at(-1), v = speed();
+        roofs.push({x: p.x + p.w + v * rng.range(0.34, 0.5), w: v * rng.range(1.1, 2.2), y: Math.max(230, Math.min(410, p.y + rng.range(-45, 45)))});
+      }
+    };
+    const world = {
+      score: 0, over: false,
+      update(dt, input) {
+        t += dt; const dx = speed() * dt; moved += dx;
+        for (const r of roofs) r.x -= dx;
+        while (roofs[1].x + roofs[1].w < -50) roofs.shift();
+        grow();
+        const down = input.held.has('Space');
+        if (down && !held && ground) { vy = -520; ground = false; boost = 0.2; }
+        held = down;
+        const before = y;
+        if (!ground) {
+          vy += (down && boost > 0 && vy < 0 ? 0.3 : 1) * G * dt; boost -= dt; y += vy * dt;
+        }
+        const under = roofs.find(r => X + SIZE / 2 > r.x && X - SIZE / 2 < r.x + r.w);
+        if (ground && !under) { ground = false; boost = 0; vy = 0; }
+        else if (!ground && under && vy >= 0 && before <= under.y + 1 && y >= under.y) {
+          y = under.y; vy = 0; ground = true;
+          if (under !== on) { on = under; world.score = ++reached; }
+        }
+        if (y > 540) world.over = true;
+      },
+      draw(g) {
+        for (let i = 0; i < 9; i++) Kit.box(((i * 110 - moved * 0.3) % 990 + 990) % 990 - 100, 180 + (i * 47) % 90, 80, 400, look.far, 0);
+        for (const r of roofs) Kit.box(r.x, r.y, r.w, 300, look.solid, 0);
+        Kit.box(X - SIZE / 2, y - SIZE, SIZE, SIZE, look.hero);
+      },
+      state: () => ({x: X, size: SIZE, y, vy, ground, speed: speed(), roofs: roofs.map(r => ({...r}))})
+    };
+    grow();
+    return world;
+  }
+});
+</script></body></html>
