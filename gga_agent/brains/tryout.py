@@ -1,13 +1,15 @@
 """The floor: try the controls the game lists, at random. No learning and no model."""
 from gga.protocol import Action
 
+from . import Brain
 
-class Tryout:
+
+class Tryout(Brain):
     def new_game(self, info, controls, rng):
         self.c, self.rng = controls, rng
         self.w, self.h = info["width"], info["height"]
 
-    def act(self, obs):
+    def act(self, obs, now, changed):
         if obs.program_left_s > 0.05:                     # let the last move finish
             return Action("skip")
         step = {"duration_ms": self.rng.choice([200, 400, 800])}
