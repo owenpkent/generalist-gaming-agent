@@ -44,6 +44,7 @@ Run one at a time, and only the one that covers the change until the end.
 | `controls.py` | `python3 tests/test_controls.py` |
 | `body.py`, a brain | `~/gga/venv/bin/python tests/test_body.py`, then 2 minutes on all four sample games |
 | `sight.py`, `skills.py` | `~/gga/venv/bin/python tests/test_skills.py`, then the line above |
+| `brains/thinker.py` | `~/gga/venv/bin/python tests/test_thinker.py` (about 100 s), then 2 minutes on all four sample games with a model |
 | `games/` | `node tests/test_games.mjs` |
 | `scripts/read_test.py` | `python3 tests/test_read_test.py` |
 | Documents only | check that local links open; no test run |

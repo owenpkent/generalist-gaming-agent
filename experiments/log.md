@@ -2,6 +2,65 @@
 
 Newest first. Replays and raw runs stay on the machine that made them (`runs/` is gitignored).
 
+## 2026-12-27: Brain 3, a first version: built and tested on made-up games. It has not played a real game
+
+**Not a result.** No score, no comparison, no prediction. This records what was built (D28) and what was checked.
+
+- **What it is:** the skill library, plus a small vision model that is asked for the score every 2 s, beside the play.
+  When the library's own pick earns nothing for a minute of play, plain free play gets 30 s, keeps the game while it
+  earns, and gives the library a slice every two minutes to show whether it now earns as much
+  ([gga_agent/brains/thinker.py](../gga_agent/brains/thinker.py)).
+- **Why it has not played a real game:** the games run in WSL and the model server in Windows. From WSL, 127.0.0.1
+  refuses and the Windows address times out. Where the model should run is Owen's call (open, in DECISIONS.md).
+
+**Checks,** all in [tests/test_thinker.py](../tests/test_thinker.py): about 100 s on one core, no browser, no GPU.
+
+- **Without a model, and with a score that keeps climbing:** the same decisions as the skill library, one for one, in
+  three made-up games (turn-based, mouse with a menu, short rounds with keys), 150 s each.
+- **A score that never moves:** free play gets 20 to 21% of the first 5 minutes in each of the three, and 15% of 10
+  minutes by the chooser alone. Each fruitless turn makes the next one come later.
+- **Free play that earns where the library earns nothing** keeps at least three quarters of the rest, in turns of four
+  slices, with one for the library between them. **A library that then earns more** takes the game back at its first
+  slice and keeps it.
+- **What must not count as earning:** one misreading; a number that comes and goes; a rise from just before a change
+  of way; ten minutes of menu between two decisions.
+- **One agent, game after game:** a second game is played exactly as a first game would be, after a game in which
+  free play had failed.
+- **The model's side, against a made-up server:** the question is the wording that was measured, the picture is
+  shrunk to 640, asking returns in under 0.1 s, one question is out at a time, an answer or a failure that arrives
+  after its game is dropped, a broken answer does not block the next question, and after three failures none is asked
+  for a while. With no server at all nothing is answered and nothing crashes.
+- **Planted mistakes, 23 in the final code, all caught.** 22 at once. One was not: a fall in the score counted as a
+  loss. It turned out to change the outcome only when a new round passes the old round's score within one look, and
+  a check for that case was added.
+- **Earlier, before the review:** of 14 planted mistakes two were not caught: readings carried into the next game, and
+  the library's view not reset after free play. Both tests were too weak and were replaced.
+
+**The list in AGENTS.md:**
+
+- **Look at the run:** not possible yet. No real game was played.
+- **Every threshold, tripped:** in D28, each with its cost.
+- **An unfamiliar game:** turn-based and mouse games are among the made-up ones. Free play there is the Experimenter
+  or random controls, as in brain 2. A menu that moves is the body's matter: the brain is not asked during it. **Not
+  tested:** a game played with the mouse alone, and a game where the score is shown only now and then.
+- **Many games in a row:** see above. The model class keeps nothing but its count of games.
+- **A review the author did not do:** one automated reviewer, from the files alone. It ran nothing. **Fix first.**
+  - **Free play could keep a game for good** on a trickle of points, with the library never asked again. Now the
+    library gets every fifth slice.
+  - **Misreadings that alternate counted as gains.** Now a rise counts only once it has held.
+  - **A broken answer from the server would have left a question out for ever,** silencing the model for every later
+    game. Now any failure ends the question.
+  - **A failure arriving after its game** could have silenced the next game. Now dropped.
+  - **A point scored just before a change of way was credited to the other way.** Now the numbers start afresh.
+  - **The Experimenter's running trial was left open** across free play and would have been scored as minutes
+    survived. Now dropped at the change.
+  - **Free play under which nothing could be read came back too often** (up to a third of a game). Now it backs off.
+  - **Not changed:** a pick that earns a little is never dropped, however much more free play would earn.
+  - **Not reviewed:** the code after these changes.
+
+**Not done:** a real game, with or without a model. The real model in the loop, and its speed while a game runs.
+Whether the contest's runner lets a brain start a thread (open, in DECISIONS.md).
+
 ## 2026-12-27: The small model reads the score at 640 pixels, but in Off Line it takes play for a menu
 
 **Result: by the rule written before the run, brain 3 is built on `qwen3.5:4b` with pictures of 640 pixels** (line 1 of

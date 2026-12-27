@@ -38,7 +38,7 @@ between, and brains can be swapped:
 | Tryout | Presses the listed controls at random. The floor to beat. Built | no |
 | 1. Experimenter | Tests what each control does, then plays from what it learned. Built | no |
 | 2. Skill library | General skills (dodge, aim, steer, explore), and something picks between them. Built with three skills: aim, explore, repeat. The base since 2026-12-26 (D21). A second version, built around finding the player, was dropped (D24) | no, so far |
-| 3. Thinker | A small vision model looks every few seconds and writes one line: which skill, where to point, the score it reads. The skill library does the pressing (D25). Not built. Until 2026-12-27 this was one fast model pressing the keys itself, which needs training (D26) | yes |
+| 3. Thinker | A small vision model looks every few seconds and writes one line: which skill, where to point, the score it reads. The skill library does the pressing (D25). A first version is built, in which the model reads only the score and a pick that earns nothing gives way to free play (D28). It has not played a real game. Until 2026-12-27 this was one fast model pressing the keys itself, which needs training (D26) | yes |
 | 4. Watchers | A slow model writes small programs that watch every frame and react | yes, two roles |
 
 This order needs the least hardware first, and later brains can reuse earlier parts.

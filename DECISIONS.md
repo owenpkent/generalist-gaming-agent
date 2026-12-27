@@ -15,8 +15,46 @@ overturn.
 | When can the 5090 machine be used? Owen names the time windows | January 24 |
 | May a brain run its model beside the play, in a thread of its own, inside the contest's runner? | brain 3 is built |
 | How is a model served inside a Kaggle submission, with no internet? Here we timed it through Ollama | January 31 |
+| Where does the model run for local games? They run in WSL, the model server in Windows, and WSL cannot reach it | brain 3 plays a real game |
 
 ## 2026-12-27
+
+### D28. Brain 3 starts with the score alone: the model reads it, and a pick that earns nothing gives way
+**Default,** after Owen chose to start building (option B of a proposal). Built and tested on made-up games
+([gga_agent/brains/thinker.py](gga_agent/brains/thinker.py)). It has not played a real game.
+- **What the first version does:** every 2 s the model is asked for the score, in a thread beside the play, so no
+  decision waits for it. When the library's own pick has earned nothing over two slices of 30 s of play, the plain play
+  underneath it (the Experimenter, or random controls with a mouse) gets one slice. If that earns, it keeps the game,
+  and after every four such slices the library gets one: it takes the game back if it earns three quarters of what
+  free play averaged. If free play earns nothing either, the library gets the game back at once, and the next turn of
+  free play comes later: after 4, then 8, then 16 dry slices.
+- **What counts as earning:** the score believed is the middle one of the last three numbers read. A rise counts once
+  the score has stayed above where it rose from. A fall is a new round and takes nothing back. After every change of
+  way the numbers start afresh, so each way is judged on what was read under it.
+- **Why only the score:** it is the one thing the model has been shown to read ([log](experiments/log.md)). Whether it
+  can pick a skill or point at something is untested, and in one game it takes play for a menu. One new thing at a
+  time, so that what it does to the score can be seen.
+- **Left out of D25 for now:** the model's own choice of skill, where to point, and the note to itself.
+- **With no model, no score on the screen or no answer,** it is the skill library, decision for decision.
+- **Each limit, when it fires wrongly:**
+  - **A score that never moves, a number that is not the score, or nothing readable under free play:** free play gets
+    15% of a 10-minute game at most.
+  - **One misreading, or a number that comes and goes:** nothing happens.
+  - **A misreading that lasts and looks like a rise:** under the library's pick, nothing is dropped, which is brain 2.
+    Under free play, free play keeps the game, but every fifth slice the library can take it back. If only free play
+    is misread, it can hold four fifths of a game, at the Experimenter's or Tryout's level.
+  - **A pick that earns a little, where free play would earn much more,** is never dropped.
+  - **Free play that truly is the better player** gives every fifth slice to the library: up to a fifth of its lead.
+  - **The three quarters:** the library's one slice starts blind for about 6 s, until three numbers are read, so it is
+    asked for less than the full average. Set by reasoning, not by a run.
+  - **No answer from the model's server:** three questions, then none until 60 s after the last one. A new game
+    starts counting afresh.
+- **Known from the reading test:** in Asteroid Capitalist "$ 0" is read as 50. After a round that ended below 50 this
+  is a false rise at the next start. It can make a dry slice look like an earning one, not the reverse.
+- **Turned down:** a turn of free play in every game whatever the score does (it costs every game where the library
+  is the better player, and the library won the comparison, D21). And letting the model choose the skill at once.
+- **What the rules ask of it:** the question names no game. The score comes from the picture alone. What was read in
+  one game is cleared for the next, and an answer or a failure still on its way is thrown away.
 
 ### D27. A key that only restarts waits until the screen has stood still for 6 s
 **Default,** after Owen chose to fix the restart found the same day (D23).
@@ -68,7 +106,7 @@ overturn.
 - **Steps and stops:** in [PLAN.md](PLAN.md).
 
 ### D25. Brain 3 is a thinker over the skill library, not a model that presses the keys
-**Owen** chose to record it (option B of a proposal). The details are **Default.** Not built. The shape is Lumine's
+**Owen** chose to record it (option B of a proposal). The details are **Default.** A first version is built (D28). The shape is Lumine's
 ([paper](https://arxiv.org/abs/2511.08892)), cut down to the part that needs no training.
 - **What it is:** the skill library keeps playing every 200 ms. Every few seconds a small vision model looks at one
   picture and the controls text and writes one short line: which skill to use, where to point, the score it reads, and
@@ -95,7 +133,7 @@ overturn.
 - **After the reading test, 2026-12-27:** by the rule written before the run, brain 3 is built on `qwen3.5:4b` with
   pictures of 640 pixels. The score was in range in 36 of 40 frames of Asteroid Capitalist and 22 of 25 of Off Line
   (one run, [log](experiments/log.md)). It took most of Off Line's play for a waiting screen, so brain 3 never asks
-  it whether the game is on: the body decides that (D14). Still not built.
+  it whether the game is on: the body decides that (D14).
 
 ### D24. One brain 2: the version built around finding the player is dropped
 **Owen,** after a review of both. Two versions of brain 2 were built on 2026-12-26 in separate sessions, neither aware
