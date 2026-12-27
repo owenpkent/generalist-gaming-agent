@@ -2,6 +2,107 @@
 
 Newest first. Replays and raw runs stay on the machine that made them (`runs/` is gitignored).
 
+## 2026-12-27: A reading test for the small model, before brain 3 is built. Written, not run
+
+**No result yet.** The test waits for a time window on the 5090 machine. When it has run, the result goes above this
+text, and this text stays as it is.
+
+**Written before the run.** Brain 3 is to be a thinker over the skill library (D25): a small vision model that looks
+every few seconds and says which skill to use and what the score is. The timing run of 2026-12-26 judged no answers.
+So first: can `qwen3.5:4b` read a game screen at all?
+
+- **The test:** [scripts/read_test.py](../scripts/read_test.py) shows the model one saved frame and asks for two words:
+  PLAYING or WAITING (a title, menu or game-over screen that waits to be started), and the score as a number. Each
+  answer is marked against what our reader logged at that step. Thinking off, at most 12 tokens.
+- **Frames:** from `probe_look_20261226`, `probe1`, `probe2` and `probe3`, the same ones every time: per game up to 20
+  waiting frames and up to 40 playing ones, at most 2 per score. A picture that occurs twice is asked about once
+  (`probe1` to `probe3` played Off Line alike, move for move). That gives 95 frames.
+
+| Game | Waiting | Playing | Different scores | Counts for the rule |
+|---|---|---|---|---|
+| Asteroid Capitalist | 20 | 40 | 34 | yes |
+| Off Line | 4 | 27 | 16 | yes |
+| Blarglike | 0 | 4 | 2 | no: its score is 0 or 1 in these runs |
+| Cavebots | | | | no reader, so nothing to mark against |
+
+- **Two picture sizes,** one run each: the longer side shrunk to 640 pixels, and as saved (1600 x 1000; Off Line is
+  640 x 640 either way).
+- **The frame is a little older than its reading.** In Off Line at step 106 the picture says 23, the reading 24 and
+  the reading before 18. So any number from the reading before to the reading after counts as the score, and next to
+  a start or an ending the score is not marked. Right after a loss the picture still shows play while the reading
+  already says menu (`probe1`, Off Line, step 41: the picture shows a score of 46). So a reading is used only when the
+  one before it says the same, playing or waiting. The exact share is printed too, and what one number for every
+  frame would get.
+- **The rule is about the score only.** The model reads well enough at a size if, in both games that count, the score
+  is in range in 80% or more of the marked frames. The first line that applies:
+  1. **Passes at 640:** brain 3 is built on this model with pictures of that size.
+  2. **Passes as saved:** brain 3 is built with full-size pictures. Its thought runs beside the play, so 300 ms a look
+     is affordable.
+  3. **Passes at neither:** brain 3 is not built on this model. The next larger one that fits the card takes the same
+     test first.
+- **Playing or waiting is reported, not part of the rule.** These frames hold too little to judge it: every waiting
+  frame of Asteroid Capitalist is its one title screen, and Off Line has four. The script's own bar for it (90%, in
+  two games with five frames of each kind) cannot be met here, and it will print "too few games". The body decides
+  this by its own rules today (D14), and brain 3 does not change that.
+- **Prediction, score at 640:** Off Line passes: large digits, and its pictures are not shrunk. Asteroid Capitalist
+  fails: shrunk to 640 x 400 its "$ 240" is about 7 pixels high, in an odd font. So the model fails at 640.
+- **Prediction, score as saved:** both pass, so line 2 applies and brain 3 gets full-size pictures.
+- **Prediction, playing or waiting:** 90% or more of each kind in Asteroid Capitalist at both sizes, and 4 of 4
+  waiting frames in Off Line. The title screens carry large words.
+- **Prediction, Blarglike:** its top line holds five numbers (battery, nutrients, floor, score, high score). In at
+  least one of the 4 frames the model gives one of the others.
+- **Prediction, speed:** median answer under 200 ms at 640 and about 300 ms as saved, as in the timing run.
+- **What it cannot show:**
+  - Whether the model would pick the right skill or point at the right thing. Nothing here says where the player is.
+  - Whether it tells progress from one look to the next. In Off Line the range that counts is up to 12 wide.
+  - Whether it makes up a score where none is shown, or gives the last round's score on a title screen as the
+    current one. Scores are marked on playing frames only.
+  - Menus and endings in general: see above. Cavebots. Any hidden game: this is two games.
+  - Speed while a game runs on the same machine. The script prints the tokens read per frame, which shows whether the
+    full-size picture reached the model at full size (1648 tokens in the timing run).
+- **A fault left in the marking:** a loss and restart inside one second, missed by the reader, would give a wide
+  range, which favours the model. None was looked for.
+- **The frames have not been shown to the model with this question.** The question was written without it. Seven
+  frames were looked at by the author, to check that the score is on the screen and what the reader's states mean.
+
+**To run it,** on the 5090 machine, in Windows, with Ollama up and nothing else running. Each line stops before asking
+anything if it does not find exactly the 95 frames, or if its result file is already there:
+
+```
+python scripts/read_test.py qwen3.5:4b runs/probe_look_20261226 runs/probe1 runs/probe2 runs/probe3 --expect 95 --side 640 --out runs/read_test_640.json
+python scripts/read_test.py qwen3.5:4b runs/probe_look_20261226 runs/probe1 runs/probe2 runs/probe3 --expect 95 --out runs/read_test_full.json
+```
+
+**Checks:**
+
+- **The marking,** on made-up answers ([tests/test_read_test.py](../tests/test_read_test.py)): right answers pass;
+  the same answer for every frame, the two words swapped, every score wrong and no answer all fail; with one game
+  left to mark, the rule says nothing.
+- **Planted mistakes, seven, each caught:** a frame used right after a change of state; a score marked next to an
+  ending; every score counted as read; any answer counted as "waiting named"; the rule answering with too few games;
+  the same picture counted twice; a missing run folder passed over.
+- **Not done:** a run against a model, so the call to Ollama in this script is untested (it is the one
+  `time_model.py` uses).
+
+**Review, before the run.** One automated reviewer, from the files alone, on the first draft of this entry, the
+script, D25, D26 and the plan. It ran the marking test and nothing else. **Fix first.** All of it was changed before
+this entry was first committed, so nothing above was edited after a run.
+
+- **Wrong labels, the main finding:** the first draft used every reading. Right after a loss the picture still shows
+  play, so by the reviewer's count about 8 of Off Line's 20 waiting frames were labelled wrongly, and a model that read
+  perfectly would have failed. One such frame was checked by the author (named above), then it was fixed as described. That left Off Line with four waiting frames,
+  which is why playing or waiting left the rule.
+- **The sample could shrink unseen:** a missing run folder was skipped. Now it stops the run, and so does a count
+  other than 95.
+- **Two lines of the rule covered one outcome.** The rule is now three lines, in order.
+- **The result file:** an earlier one would have been overwritten, and a missing folder would have lost the run at
+  the end. Both are now checked before the first question. If Ollama stops answering midway, nothing is saved and the
+  run is done again.
+- **Missing from "what it cannot show":** made-up scores, progress between looks, speed beside a game. Added.
+- **D26 and the plan:** the last step had no stop, "picks poor actions" had no measure, and the sample games were
+  both the sign to stop training and the final check. All three changed.
+- **Not reviewed:** this entry and the code as they stand after those changes.
+
 ## 2026-12-27: Two versions of brain 2 had been built apart; one stays, and the quicker frozen-game check joins it
 
 **Result: the skill library that won the comparison stays as brain 2 (D24, Owen).** The other version leaves the code.

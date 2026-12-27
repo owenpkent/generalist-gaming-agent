@@ -44,7 +44,7 @@ reports 0.02 for a no-model entry.
 
 ## E2. Which brain plays best? (one submission each, January to mid February)
 
-Tryout, Experimenter, Skill library, One fast model, Watchers. Same body and same rules for all of them, so
+Tryout, Experimenter, Skill library, Thinker (D25), Watchers. Same body and same rules for all of them, so
 only the brain differs. See [PLAN.md](../PLAN.md) for what each one is.
 
 - **Decides:** which two become the final submissions, and what the results page says.

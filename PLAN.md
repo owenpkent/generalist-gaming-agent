@@ -38,7 +38,7 @@ between, and brains can be swapped:
 | Tryout | Presses the listed controls at random. The floor to beat. Built | no |
 | 1. Experimenter | Tests what each control does, then plays from what it learned. Built | no |
 | 2. Skill library | General skills (dodge, aim, steer, explore), and something picks between them. Built with three skills: aim, explore, repeat. The base since 2026-12-26 (D21). A second version, built around finding the player, was dropped (D24) | no, so far |
-| 3. One fast model | A vision model looks and acts as quickly as it can | yes |
+| 3. Thinker | A small vision model looks every few seconds and writes one line: which skill, where to point, the score it reads. The skill library does the pressing (D25). Not built. Until 2026-12-27 this was one fast model pressing the keys itself, which needs training (D26) | yes |
 | 4. Watchers | A slow model writes small programs that watch every frame and react | yes, two roles |
 
 This order needs the least hardware first, and later brains can reuse earlier parts.
@@ -47,7 +47,21 @@ This order needs the least hardware first, and later brains can reuse earlier pa
 fits Kaggle's 96 GB card but not our 32 GB RTX 5090. We would develop here with a smaller model and
 test the large one on Kaggle's weekly GPU quota. A 4B vision model answers one screenshot here in about 130 ms
 at 640 pixels and 300 ms at 1600 ([log](experiments/log.md)), so a model can look about as often as the game
-asks (every 200 ms) only on small pictures. How well it plays is not measured.
+asks (every 200 ms) only on small pictures. How well it plays is not measured. Brain 3 does not depend on that speed:
+its thought runs beside the play (D25). Whether the model can read a screen is tested first ([log](experiments/log.md)).
+
+## If a model is trained
+
+Not now (D8). The plan is on record so that the choice, when it comes, is between known steps (D26).
+
+| Step | Stop if |
+|---|---|
+| 1. Brain 3 passes the reading test ([log](experiments/log.md)) and still scores no higher than the skill library on Kaggle | it scores higher (it picks well enough as it is), or it fails the reading test (training the keys would not help it see) |
+| 2. The rules page allows outside training data | it does not |
+| 3. Open models already trained to press keys (Lumine 2, NitroGen), tried as they are on our frames | one plays our kind of game: use it, train nothing |
+| 4. One hour recorded from the scripted players (`play_ours.sh GAME MINUTES --record DIR`), and one training pass timed on the 5090 | a useful amount would take longer than the weeks left |
+| 5. Train on three of our games. The fourth says when to stop training, and nothing else (D11). Then the sample games, never trained on, are the check | the sample games are played no better than by the skill library |
+| 6. More games with a changing look, more hours, then one Kaggle submission (D4) | it scores no higher than brain 3 untrained: the trained model is dropped |
 
 ## Scoring locally
 
@@ -82,8 +96,8 @@ Carried over from earlier research projects. None has been tested on these games
 |---|---|---|
 | Jan 4 | Rules page read. Body starts and restarts all four sample games (done 2026-12-25). | the rules block our approach |
 | Jan 11 | Four practice games built and played. Experimenter beats Tryout. First Kaggle submission. | |
-| Jan 24 | Skill library and fast model playing locally. | |
-| Jan 31 | Fast model on Kaggle. **Go/no-go.** | best version without sample-game scripts scores less than 0.05 above the no-model base |
+| Jan 24 | Skill library and thinker (brain 3) playing locally. | |
+| Jan 31 | Thinker on Kaggle. **Go/no-go.** | best version without sample-game scripts scores less than 0.05 above the no-model base |
 | Feb 14 | Watchers playing. All four compared, with replays. | |
 | Feb 22 | Entry confirmed. Best two versions picked. | |
 | Mar 1 | Final submission, and a results page with replays. | |
@@ -100,6 +114,8 @@ alone (a participant's report).
 - Team size limit: not found.
 
 ## Sources
+
+- Lumine ([arXiv 2511.08892](https://arxiv.org/abs/2511.08892)): the shape of brain 3 and of the training plan. Other papers: [references/README.md](references/README.md).
 
 - The supplied code: `games.json`, `gga/`, `kaggle_evaluation/gga_gateway.py`, `submission/agent.py`.
 - [Kaggle competition page](https://www.kaggle.com/competitions/generalist-gaming-agent) (read through

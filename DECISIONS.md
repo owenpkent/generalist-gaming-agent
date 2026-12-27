@@ -13,8 +13,61 @@ overturn.
 |---|---|
 | Do Kaggle's rules allow outside training data and reused agents? Rules page not read yet | first submission |
 | When can the 5090 machine be used? Owen names the time windows | January 24 |
+| May a brain run its model beside the play, in a thread of its own, inside the contest's runner? | brain 3 is built |
+| How is a model served inside a Kaggle submission, with no internet? Here we timed it through Ollama | January 31 |
 
 ## 2026-12-27
+
+### D26. If a model is trained, it is a small Lumine. A plan only: D8 still holds
+**Owen** asked for the plan (option B of a proposal). The details are **Default.** Nothing is built.
+- **When:** D8's condition, now with a measure: the thinker (D25) passes the reading test and still scores no higher
+  than the skill library on Kaggle. And the rules must allow outside training data (open, above).
+- **Before any training:** try the open models that were already trained to press keys, as they are. Lumine 2 and
+  NitroGen have open weights by their abstracts ([references](references/README.md)); neither paper has been read here,
+  and both learned from other kinds of game than ours.
+- **What would be trained:** small added weights (LoRA) on the same small vision model, so that it writes the action
+  itself, as Lumine does: one line of text per decision, where the pointer goes and then the keys held in each slice of
+  the next 200 ms. That line turns into the `sequence` action as it stands. The thought of D25 stays in front of it.
+- **Where the examples come from:** the scripted players, with `--record`. They act through the agent's own tools every
+  200 ms (D10), and that was done so their play could be copied. Only the picture and the action go into the examples,
+  never the game's inner state. Lumine drops 95% of the moments where nothing is pressed; so would we.
+- **The risk is D8's reason:** four games by one author teach those four games. Three answers, none tested: more of our
+  own games with a look that changes every round (colours, sizes, layout); one of our games, held back, says when to
+  stop training, not the training loss, and decides nothing else (D11); and the sample games are never trained on, so
+  they stay a fair check before Kaggle.
+  In the paper a 2B model got worse with more data while its loss kept falling (read off a chart, page 18).
+- **How much data and time:** not known. From the paper: 15 hours were enough for the thinking stage (64 GPU-hours on
+  H100 cards, for a 7B model with 20 frames a look), and 200 hours without the long first stage gave 79 to 90% on its
+  simple tasks, in the one game it was trained on. An hour of our play is 18,000 decisions before the idle ones go.
+- **Turned down:** recording human play, the paper's main source (70 paid players; nobody here plays for a baseline,
+  D18). Its first stage (19,008 GPU-hours). Training on the sample games, or on the agent's best rounds in them (D8).
+- **Steps and stops:** in [PLAN.md](PLAN.md).
+
+### D25. Brain 3 is a thinker over the skill library, not a model that presses the keys
+**Owen** chose to record it (option B of a proposal). The details are **Default.** Not built. The shape is Lumine's
+([paper](https://arxiv.org/abs/2511.08892)), cut down to the part that needs no training.
+- **What it is:** the skill library keeps playing every 200 ms. Every few seconds a small vision model looks at one
+  picture and the controls text and writes one short line: which skill to use, where to point, the score it reads, and
+  a note to itself. The note is all it remembers, and a new game clears it.
+- **What it adds to brain 2:** something better than fixed rules to pick a skill (D20 left that for later), and a sign
+  of progress, the score as a player reads it. With that, a skill that earns nothing can be dropped (D24, "worth taking
+  later").
+- **Why this cut,** in the paper's own numbers: thinking was its cheap part (15 hours of examples) and took a long
+  mission from 6.6% to 53.4% without any memory of frames. An untrained model pressing the keys was its weak case:
+  32.3% for the best one, with the game paused, against 87.0% trained.
+- **If the model says nothing,** or something that cannot be read, the library's own rules pick, as now.
+- **Speed:** the thought runs beside the play, so it need not fit in 200 ms and may use a full-size picture. Whether
+  the contest's runner lets a brain do that is open (above). If not, a thought costs a decision or two, with the keys
+  still held, which the paper accepts too (234 ms with a thought, 114 without).
+- **Rules that must hold:** nothing in the question names a game. The score comes from the picture alone, never from a
+  reader. A brain that waits for its model in a turn-based game only skips, so the body leaves the game alone (D23).
+- **Turned down:** the model pressing the keys itself every 200 ms, which was brain 3 until today. It comes back only
+  with training (D26). And 20 frames of memory: the paper did best with 10, a model trained with none scored 69.6%
+  against 71.7% on short tasks, and here every extra frame costs reading time.
+- **First, before it is built:** does the small model read a screen at all? Its timing run judged no answers, and it
+  said NONE on every Off Line frame shown. The test and its rule are in the [log](experiments/log.md); not run yet.
+- **Not decided:** how often it thinks (in the paper, about every 3 to 6 s), which model, and how it is served.
+- **How it is ranked:** with the 4B model it runs fully here, so local runs can filter it first (D4). Kaggle decides.
 
 ### D24. One brain 2: the version built around finding the player is dropped
 **Owen,** after a review of both. Two versions of brain 2 were built on 2026-12-26 in separate sessions, neither aware
@@ -165,6 +218,7 @@ in Blarglike, and one of the three wins was by 0.0006. Fix, rerun on new seeds, 
 screen well but picks poor actions.
 - **Why:** 28 of the 32 games are hidden, so a model trained on the four samples would mostly learn those four.
 - **Turned down:** training a vision model from scratch (far beyond one GPU).
+- **2026-12-27:** this entry still holds. What comes before training, and what it would look like, is in D26.
 
 ### D7. Order of the brains: Experimenter, skill library, fast model, watchers
 **Default.** Least hardware first. The first needs no GPU, and later ones can reuse earlier parts.
