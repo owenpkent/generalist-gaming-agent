@@ -2,7 +2,7 @@
 
 Newest first. Replays and raw runs stay on the machine that made them (`runs/` is gitignored).
 
-## 2026-12-27: The small model reads the score at 640 pixels, but does not tell play from a menu
+## 2026-12-27: The small model reads the score at 640 pixels, but in Off Line it takes play for a menu
 
 **Result: by the rule written before the run, brain 3 is built on `qwen3.5:4b` with pictures of 640 pixels** (line 1 of
 the rule). One run per size, 95 frames each, on the 5090 machine with no game running. The prediction and the rule are
@@ -28,9 +28,9 @@ the next entry, as they were committed before the run.
 - **Score as saved: right,** both pass. But line 1 of the rule applies, not line 2.
 - **Playing or waiting: right as far as it went** (Asteroid Capitalist, and Off Line's four waiting frames). Not
   foreseen: Off Line's play was named in only 10 of 27 frames.
-- **Blarglike: wrong.** At 640 it gave no number at all: WAITING NONE, four times. As saved it said 0 and 1 in two
-  frames and never one of the larger numbers. Several numbers on that line are 0 or 1, so this does not show it found
-  the right one.
+- **Blarglike: not shown either way.** At 640 it gave no number at all: WAITING NONE, four times. As saved it said 0
+  and 1 in two frames and never one of the larger numbers. Several numbers on that line are 0 or 1, so nobody can say
+  whether it found the right one.
 - **Speed: right.**
 
 **The answers, not only the shares:**
@@ -39,10 +39,14 @@ the next entry, as they were committed before the run.
   wide. But 20 of the 22 numbers it gave are the reading or one below it, and the other two are two below. In the one
   frame checked by eye (step 106) the picture says 23, and so did the model. So the low exact share is the picture
   being older than the reading, not misreading. Its three misses gave no number.
-- **It took Off Line's play for a waiting screen** in 17 of 27 frames, and still read the score in 14 of those.
+- **It took Off Line's play for a waiting screen** in 17 of 27 frames, and still gave the score in 14 of those: 13
+  could be marked and are all in range, and the 14th, next to an ending, shows 15 as answered. In Asteroid Capitalist
+  it named play in 38 of 40 frames, so this is one game's look and not a general failing. Off Line's 4 of 4 waiting
+  frames mean little, since it said WAITING there most of the time anyway.
 - **Asteroid Capitalist, the misses:** at 640, "50" twice where the score is 0, and WAITING NONE twice during play. As
-  saved, "50" twice again and "580" for 80. A guess, not checked on the frames: the "$" in front of the score is read
-  as a 5.
+  saved, "50" twice again and "580" for 80. The "$" in front of the score is read as a 5: the frames show "$ 0" and
+  "$ 80", and the sign is drawn like a barred 5 (seen by the reviewer). Both frames with a score of 0 were read as 50
+  at 640, so brain 3 will see a false 50 at the start of a round there, and then a drop.
 
 **What follows:**
 
@@ -56,8 +60,21 @@ the next entry, as they were committed before the run.
 - Everything under "What it cannot show" in the entry below. Above all: nothing here says the model would pick the
   right skill.
 - One model, one wording of the question, one run per size, two games that count.
-- **No review.** The script was changed after its review and not reviewed again, and nobody but the author has looked
-  at this result. The answers are in `runs/read_test_640.json` and `runs/read_test_full.json`.
+- The answers are in `runs/read_test_640.json` and `runs/read_test_full.json`.
+
+**Review, after the result.** One automated reviewer, from the files and the saved answers. It ran no test and no
+model, and looked at 5 frames. **Fix first, in the wording only: the decision holds.**
+
+- **Recounted by its own means:** every number in the table, the 20 of 22, the misses, and that line 1 of the rule
+  applies. All match. The commit with the result only adds lines above the prediction and the rule.
+- **Off Line, on the pictures:** the two answers that were two below the reading (steps 11 and 161) are exactly what
+  the picture shows. So all 22 numbers may well be right, which is more than this entry claimed.
+- **Changed after it:** the heading, which said the model does not tell play from a menu (true of Off Line only);
+  "14 of those", now 13 marked and one seen; the "$" guess, now confirmed; Blarglike, from "wrong" to "not shown".
+- **In the script, nothing that changed these results.** Two weak points stay: of an answer like "7/50" the first
+  number is taken, and of two identical pictures with different readings the first reading is kept (this happens in
+  Blarglike, which is not counted).
+- **It could not check** the speeds and the token counts: they are printed, not saved.
 
 ## 2026-12-27: A reading test for the small model, before brain 3 is built. Written, not run
 
