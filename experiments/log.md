@@ -76,6 +76,26 @@ default seeds, one at a time on 8 cores of the 5090 machine. A check that it run
   same runs on the old body on this machine, which were not made. Tryout played the same with and without it, decision
   for decision (2026-12-26, below). The Experimenter has not played the sample games on this body.
 
+**Result of the old-body runs: the body change (D23) alters no decision of the skill library in the sample games.**
+It stays, by the rule below.
+
+| Game | Old body against new body, 599 decisions each |
+|---|---|
+| Asteroid Capitalist, Cavebots, Off Line | the same: every action, every picture, every body event, every skill |
+| Blarglike, first new-body run (598 decisions) | differs from decision 393 on: 93 pictures, 76 actions |
+| Blarglike, second new-body run (`merged_body_blarglike2_20261227`) | the same as the old body in everything |
+
+- **Asteroid Capitalist, Cavebots: prediction right.** **Off Line:** it could have differed and did not. Raw 53 on both.
+- **Blarglike: prediction wrong for the first run, and the reason is not the change.** Up to decision 392 both runs
+  sent the same actions and saw the same pictures. At 393 one picture arrived a decision later in one run than in the
+  other. The new body then played it once more, as written below, and that run matches the old body exactly. So two
+  runs of the same code differed from each other, and the old and the new body did not.
+- **This brain does not always repeat on one seed in Blarglike.** One run of three went its own way. Raw 3 in all three.
+- **The body's false stops in Blarglike are older than D23:** on the old body too it twice found the screen still with
+  no key answering, and three times took the screen for a start screen.
+- **Cavebots ran at 0.93 and 0.94,** under the 0.95 bar both times, and still played out the same.
+- **Not tested:** other seeds, longer runs, the Experimenter by itself, and our own four games.
+
 **Written before the old-body runs.** The same four runs once more, with the body as it was before D23 and nothing
 else changed (`old_body_20261227`): the skill library, 2 minutes each, default seeds, one at a time on 8 cores of the
 5090 machine. Set against `merged_body_20261227` decision by decision: the action, the picture, the body's events.
