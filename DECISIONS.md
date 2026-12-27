@@ -68,6 +68,10 @@ overturn.
   said NONE on every Off Line frame shown. The test and its rule are in the [log](experiments/log.md); not run yet.
 - **Not decided:** how often it thinks (in the paper, about every 3 to 6 s), which model, and how it is served.
 - **How it is ranked:** with the 4B model it runs fully here, so local runs can filter it first (D4). Kaggle decides.
+- **After the reading test, 2026-12-27:** by the rule written before the run, brain 3 is built on `qwen3.5:4b` with
+  pictures of 640 pixels. The score was in range in 36 of 40 frames of Asteroid Capitalist and 22 of 25 of Off Line
+  (one run, [log](experiments/log.md)). It took most of Off Line's play for a waiting screen, so brain 3 never asks
+  it whether the game is on: the body decides that (D14). Still not built.
 
 ### D24. One brain 2: the version built around finding the player is dropped
 **Owen,** after a review of both. Two versions of brain 2 were built on 2026-12-26 in separate sessions, neither aware

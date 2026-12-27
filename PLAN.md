@@ -48,7 +48,8 @@ fits Kaggle's 96 GB card but not our 32 GB RTX 5090. We would develop here with 
 test the large one on Kaggle's weekly GPU quota. A 4B vision model answers one screenshot here in about 130 ms
 at 640 pixels and 300 ms at 1600 ([log](experiments/log.md)), so a model can look about as often as the game
 asks (every 200 ms) only on small pictures. How well it plays is not measured. Brain 3 does not depend on that speed:
-its thought runs beside the play (D25). Whether the model can read a screen is tested first ([log](experiments/log.md)).
+its thought runs beside the play (D25). In a first test the model read the score well enough at 640 pixels, in the two games
+that could be marked, and could not tell play from a waiting screen in one of them ([log](experiments/log.md)).
 
 ## If a model is trained
 
