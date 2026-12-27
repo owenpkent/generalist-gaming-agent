@@ -162,6 +162,75 @@ this entry was first committed, so nothing above was edited after a run.
 
 ## 2026-12-27: The body holds back a key that only restarts, so a still scene no longer costs the game
 
+**Result: the change passes its rule (D27), but covers less than it set out to.** In the made-up game a still scene of
+up to 6 s that looks like play no longer costs the game. A card that fills the screen still does (review, below). In
+the sample games the change costs Blarglike 3.2 s once, and changes nothing else. Whether it stays is Owen's choice.
+
+**Sample games** (`hold_restart_20261227` against `merged_body_20261227`), 599 decisions each:
+
+- **Asteroid Capitalist, Cavebots, Off Line: prediction right.** The same in every action, picture, body event and
+  skill. Raw 1,180 and 53 again; Cavebots at 0.93 speed again.
+- **Blarglike: prediction right.** The same up to the first game over. Then R came at 48.0 s in place of 44.8 s, with
+  Escape and three clicks in between, none of which changed the screen. The second game over was handled as before:
+  R at once, and back in play 0.8 s later. Raw 2 against 3, within what this game gives from run to run (2 to 4).
+- **One run each.** The first game over fell at the same moment in both, so the 3.2 s is a clean reading. What the
+  shift did to the rest of the run is one sample.
+
+**Made-up games.** Seeds 0 to 3, 4 cores, one test at a time.
+
+| Still scene in a running game (90 s) | Before | Now |
+|---|---|---|
+| up to 2.4 s | no game lost | no game lost |
+| 3.0 s | one Tryout seed lost 3 | no game lost |
+| 4.0 to 6.0 s | lost at 5 or 6 scenes of 6 or 7 (4.0 and 6.0 s were measured) | no game lost, under any of four brains |
+| 8.0 and 10.0 s | lost at 6 of 6 or 7 (10.0 s was measured) | lost at 6 of 6 |
+| a brain that only skips, any length | no game lost | no game lost |
+
+| A game over on a still screen that only R ends (120 s) | First restart | Later restarts, longest |
+|---|---|---|
+| Tryout, Experimenter, skill library | 6.0 to 7.0 s | 2.2 to 2.6 s |
+| For scale: the same game where Enter both starts and restarts | 2.4 to 3.0 s | |
+
+- **Every other made-up game printed the same numbers as before,** in the body tests and the skill tests.
+- **A first version failed, and the made-up game showed it.** With R held back, the body pressed Escape, the scene went
+  on by itself, and the body took that for a side page left behind. It went on looking for a start in the running
+  game and pressed R when the 6 s were up: 1 to 3 games lost per run at 4.0 to 5.6 s. Now, while a key is held back,
+  any change sends the body back to play.
+- **Planted mistakes, all four caught:** no wait at all; the body never learning that a game needs the key; the
+  side-page rule back as it was; and in controls.py, every start key counted as one that only restarts.
+- **Not tested:** a still scene in a real game, since no sample game has one. What Escape and the clicks do during
+  one. Other seeds. The Experimenter and Tryout in the sample games on this body.
+
+**Review after the commit: Fix first.** One automated reviewer, from the files alone. It ran nothing. I checked each
+finding before recording it.
+
+- **Reproduced, a card that fills the screen:** the made-up game again, but the still scene is the same full-screen
+  card each time. Tryout and the skill library, 2 seeds, 90 s.
+
+  | Card | Games lost before the change | Now |
+  |---|---|---|
+  | 3.0 s | 2 at 7 cards | 2 at 7 cards |
+  | 5.0 s | 4 at 6 cards | 1 at 6 cards |
+
+  The way in is older than this change and untouched by it. When a card ends by itself, the body credits the last
+  thing it tried and remembers the card as a start screen. It knows the next card after 0.8 s, and tries the start
+  keys it has not tried yet, the restart key among them.
+- **Reproduced, wording:** "Press Enter to start, R to restart." in one sentence leaves R unlisted, so it is pressed
+  as before. So does "Press R to start over." And "Press Space to play. Press Space to retry." lists Space, the
+  only start key, which then comes 6 s late once.
+- **Confirmed by reading, not run:** one scene longer than 6 s gets the key pressed, and that also tells the body the
+  game needs the key, so later scenes are unprotected (already in D27). And where a brief names a restart key and a
+  wrong click opens a still help page, Escape leaves the page but the body takes the menu for the game. It recovers
+  at the next still stop, or not at all if the menu moves. No test covers that.
+- **Not a fault:** a card with a blinking line. The body acts on flicker only after 8 s, which is past the 6 s anyway.
+- **A weak check:** at the long scene, the test allows a restart at every scene. It records the limit, it does not guard it.
+
+**No further patch for now.** The promise was: the body never presses a key that throws away progress while the game
+is running. It has now broken in two ways, once in the first version and once in review. The common cause: the body
+cannot see whether a game has ended. It guesses in three places (a still screen, a flickering one, a screen like a
+start screen), answers each guess by pressing start keys, and takes from the brief's wording which keys are costly.
+This change guards the first place only.
+
 **Written before the sample-game runs.** The change (D27): after a screen that stood quite still, the body does not
 press a key the brief names only for starting again (restart, again, retry) until the screen has stood still for 6 s.
 It tries the other ways meanwhile, and any change sends it back to play. Once such a key has got a game going after

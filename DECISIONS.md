@@ -18,6 +18,30 @@ overturn.
 
 ## 2026-12-27
 
+### D27. A key that only restarts waits until the screen has stood still for 6 s
+**Default,** after Owen chose to fix the restart found the same day (D23).
+- **What:** controls.py lists the keys a brief names only for starting again (restart, again, retry), not those it
+  also names for the first start. After a quite still screen the body tries its other ways first and holds those keys
+  back until the stillness has lasted 6 s. While it holds, any change sends it back to play.
+- **Why:** a running game that stood still for 4 s or more was restarted at nearly every such scene. Now none is, up
+  to 6.0 s, under any of four brains in the made-up game, where the still scene looks like play
+  ([log](experiments/log.md)).
+- **Cost when it fires wrongly:** a real game over on a still screen that needs such a key is restarted late, once.
+  After the key has worked at the end of a full wait, the body no longer holds it back in that game. Blarglike is
+  such a game: 3.2 s lost once, in 2 minutes. In the made-up game the first restart took 6.0 to 7.0 s, later ones
+  2.6 s or less.
+- **What it does not cover:** a scene that stands still for 8 s or more still costs the game. And once a game has
+  shown a real still game over, or lost one long scene, its later scenes are unprotected.
+- **Found in review, open:** a card that fills the screen is remembered as a start screen, and the next one gets the
+  restart key within a second (2 games lost at 7 cards of 3 s, before and after this change). A brief that names start
+  and restart in one sentence gets no protection, and one that says "play" and "retry" for the same key has that
+  key held back once. A still help page in a game with a restart key is left more slowly.
+- **Whether it stays is Owen's choice.** It passed the rule written before its runs, and the review says Fix first.
+- **The 6 s is a judgement.** No sample game has a still scene to measure.
+- **Turned down:** holding back every time (3 s at each game over in a game like Blarglike), holding back Escape as
+  well (it is needed to leave a still help page, and neither way is tested on a real game), and remembering what an
+  end screen looks like (one more threshold to get wrong).
+
 ### D26. If a model is trained, it is a small Lumine. A plan only: D8 still holds
 **Owen** asked for the plan (option B of a proposal). The details are **Default.** Nothing is built.
 - **When:** D8's condition, now with a measure: the thinker (D25) passes the reading test and still scores no higher
@@ -113,7 +137,7 @@ of the other. The one in D20 and D21 stays. The other leaves the code.
   The skill library then played the four sample games on this body and on the old one, 2 minutes each: the same,
   decision for decision, in all four ([log](experiments/log.md)). The comparison behind D21 was run without this
   change, on other seeds and for 4 minutes. That it would come out the same is likely, and was not run.
-- **A limit found on 2026-12-27, not fixed:** a running game that stands quite still, with no key answering, is taken
+- **A limit found on 2026-12-27, fixed for scenes of up to 6 s by D27:** a running game that stands quite still, with no key answering, is taken
   for a game over. Up to 2.4 s costs nothing. From 4 s on the body presses the restart key the brief names, and a
   made-up game lost its progress at 6 such scenes of 6 or 7, under every brain that sends anything. This is older than
   this change for brains that press keys (5 or 6 scenes under the old rule); the change adds brains that send empty
