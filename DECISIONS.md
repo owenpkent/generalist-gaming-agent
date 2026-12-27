@@ -53,8 +53,9 @@ of the other. The one in D20 and D21 stays. The other leaves the code.
   Run was outside play 31% of the time against 33%, one run each. The gain is real only in the made-up game so far.
 - **With the kept brain 2, 2026-12-27:** in the runner game its longest wait fell from as much as 4.4 s to 2.8 s, like
   the Experimenter's (seeds 0 to 7). Every other made-up game played out with the same numbers as before the change.
-  The four sample games have not been played on this body by the Experimenter or the skill library, so the comparison
-  behind D21 was run without this change.
+  The skill library then played the four sample games on this body without errors, 2 minutes each
+  ([log](experiments/log.md)). There is no run on the old body to set against it, and the comparison behind D21 was
+  run without this change.
 - **A limit found on 2026-12-27, not fixed:** a running game that stands quite still, with no key answering, is taken
   for a game over. Up to 2.4 s costs nothing. From 4 s on the body presses the restart key the brief names, and a
   made-up game lost its progress at 6 such scenes of 6 or 7, under every brain that sends anything. This is older than

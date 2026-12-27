@@ -53,10 +53,28 @@ to 3. Counted: how often the body pressed R in the running game.
   the still-scene check fails for all three brains. With a flag of the skill library left over from the game before,
   the check that one game leaves nothing behind fails. The old form of that check caught this one too, so the plant
   does not show that the stronger form is needed.
-- **Not tested:** the four sample games on this body. AGENTS.md asks for 2 minutes of each after a body change, and
-  runs on this machine wait for a time window. On 2026-12-26 Tryout played them the same, decision for decision, with
-  and without the change (below); the Experimenter and the skill library have not played them with it. Also not
-  tested: a still scene in a game that names no restart key, where the body would press Escape and click instead.
+- **Not tested:** a still scene in a game that names no restart key, where the body would press Escape and click
+  instead.
+
+**The four sample games on this body, run after the commit** (`merged_body_20261227`). The skill library, 2 minutes each,
+default seeds, one at a time on 8 cores of the 5090 machine. A check that it runs, not a comparison.
+
+| Game | Raw | Speed | Decisions spent starting | Skills while playing |
+|---|---|---|---|---|
+| Asteroid Capitalist | 1,180 | 1.00 | 3% | aim 99% |
+| Blarglike | 3 | 0.99 | 7% | explore 95% |
+| Cavebots | no reader | 0.94 | 1% | aim 98% |
+| Off Line | 53 | 1.00 | 15% | experiment 52%, repeat 35%, vary 10% |
+
+- **All four ran without errors.** No reply took over 0.08 s, against 26 to 27% in Blarglike on the Linux desktop.
+- **Blarglike:** the body was looking for a start in 9 of 120 score readings while the game was running. Twice it
+  found the screen still and no key answering, and three times it took the screen for a start screen and then called
+  a false alarm.
+- **Off Line:** in 17 of 120 readings the game was over and the body had not noticed yet. 16 rounds in 2 minutes.
+- **Cavebots ran at 0.94,** just under the 0.95 bar. Tryout reached 0.98 there yesterday.
+- **What it does not show:** whether the body change (D23) alters a single decision of this brain. That needs the
+  same runs on the old body on this machine, which were not made. Tryout played the same with and without it, decision
+  for decision (2026-12-26, below). The Experimenter has not played the sample games on this body.
 
 ## 2026-12-26: Three brains compared: the skill library wins on all three seeds
 
