@@ -53,6 +53,7 @@ class Body:
         self.past = [(t, g) for t, g in self.past if obs.elapsed_s - t < OPEN_WAIT_S + 0.3] + [(obs.elapsed_s, now)]
         action = self.opening(obs, now) if self.state == "opening" else self.playing(obs, now, changed)
         if self.state == "playing":                   # what we press, noted here: a short tap is over by the next look
+            self.trying |= action.tool != "skip"      # a program that holds nothing is still an attempt to play
             for s in action.params.get("steps", []):
                 self.pressed += bool(s.get("keys") or s.get("buttons"))
                 self.tapped |= set(s.get("keys", []))
@@ -133,6 +134,7 @@ class Body:
         self.at, self.quiet, self.probe_until, self.alike_since = obs.elapsed_s, 0.0, None, None
         self.recent, self.first, self.varied, self.unlike = [], now, 0.0, []
         self.pressed, self.tapped = 0, set()          # since the screen last changed: how many inputs, which keys
+        self.trying = False                           # ... and whether the brain sent anything but skip
         return self.brain.act(obs, now, np.zeros_like(now, bool))
 
     # --- playing ------------------------------------------------------------------------------
@@ -147,10 +149,11 @@ class Body:
             self.ended_at = self.alike_since
             self.start_opening(obs, "back at a start screen", front)
             return self.opening(obs, now)
-        # A still screen means nothing until we press something: a turn-based game is just waiting.
+        # A still screen means nothing while the brain only skips: a turn-based game is just waiting. Once the brain
+        # sends anything else, even a program that holds nothing, the stillness counts.
         if changed.any():
-            self.quiet, self.pressed, self.tapped = 0.0, 0, set()
-        elif self.pressed:
+            self.quiet, self.pressed, self.tapped, self.trying = 0.0, 0, set(), False
+        elif self.trying:
             self.quiet += obs.elapsed_s - self.at
         self.at = obs.elapsed_s
         if self.probe_until:

@@ -2,7 +2,7 @@
 import os
 import sys
 
-from made_up import Burrow, Grid, Menu, Runner, SidePage, Tiles, play
+from made_up import Burrow, Grid, Menu, Pause, Runner, SidePage, Tiles, play
 from gga.protocol import Action                                  # after made_up, which finds the contest files
 from gga_agent.body import Body
 from gga_agent.brains import Brain
@@ -16,6 +16,14 @@ class Idle(Brain):
         return Action("skip")
 
 
+class Waiter(Brain):
+    """Sends programs that hold nothing: it is trying to play, but presses no key."""
+
+    def act(self, obs, now, changed):
+        return Action("wait", {"duration_ms": 200, "release_inputs": True})
+
+
+SAFE_S, LONG_S = 2.4, 6.0     # a still scene every brain must sit through, and one that is too long for some
 failed = []
 
 
@@ -26,6 +34,35 @@ def check(ok, why):
 
 check(not any("still" in (m.get("event") or "") for m in play(Grid(), Idle(), 30)),
       "a turn-based game waiting for its player was checked for life")
+
+game = Grid()
+stills = sum("still" in (m.get("event") or "") for m in play(game, Waiter(), 60))
+print(f"grid Waiter: checked for life {stills} times in 60 s, {game.moves} moves made by the body")
+check(1 <= stills <= 6 and game.moves <= 24 and game.r_while_live == 0,
+      "a brain holding nothing in a turn-based game was checked for life too often, or never")
+
+
+def still_scene(name, brain):
+    """A scene that stands still in a running game, where no key answers. Short ones must cost nothing. A long one
+    may get the game restarted under a brain that is trying to play (D23), but never under one that only skips."""
+    lost = {}
+    for still in (SAFE_S, LONG_S):
+        games = []
+        for seed in "0123":
+            os.environ["GGA_AGENT_SEED"] = seed
+            games.append(Pause(still))
+            play(games[-1], brain(), 90)
+        del os.environ["GGA_AGENT_SEED"]
+        lost[still] = [g.restarts for g in games]
+        check(all(g.cards >= 4 for g in games) or sum(lost[still]), f"{name}: the still scenes never came up")
+        check(all(g.restarts <= g.cards + 1 for g in games), f"{name}: restarted more often than the scene stood still")
+    print(f"still scene {name}: restarted a running game {lost[SAFE_S]} times at {SAFE_S} s, {lost[LONG_S]} at {LONG_S} s")
+    check(not sum(lost[SAFE_S]), f"{name}: a scene standing still for {SAFE_S} s got the running game restarted")
+    return lost[LONG_S]
+
+
+check(not sum(still_scene("Idle", Idle)), "a brain that only skips had its game restarted during a long still scene")
+still_scene("Waiter", Waiter)
 
 for brain in (Tryout, Experimenter, Skills):
     name, game = brain.__name__, Grid()
@@ -55,6 +92,17 @@ for brain in (Tryout, Experimenter, Skills):
         print(f"runner {name}{', blinking' * blink}: {game.rounds} rounds, first waits {[round(w, 1) for w in game.waits[:4]]} s")
         check(game.rounds >= 12 and max(game.waits) <= (12 if blink else 5), f"{name}: slow to restart after a short round")
 
+    worst = []                                                  # brains differ in how often they press nothing
+    for seed in "0123":
+        os.environ["GGA_AGENT_SEED"], game = seed, Runner()
+        play(game, brain(), 120)
+        worst.append(round(max(game.waits), 1))
+    del os.environ["GGA_AGENT_SEED"]
+    print(f"runner {name}, seeds 0 to 3: longest wait {worst} s")
+    check(max(worst) <= 4, f"{name}: a frozen scene went unnoticed while the brain pressed nothing")
+
+    still_scene(name, brain)
+
     game = Tiles()
     meta = play(game, brain(), 120)
     opening = sum(m["state"] == "opening" for m in meta) / len(meta)
@@ -77,9 +125,10 @@ for brain in (Tryout, Experimenter, Skills):
         check(pages.count("game") >= 3, f"{name}: never got past the help page")
 
     body = Body(brain())                                        # one agent plays all games in a row
-    alone = [m.get("event") for m in play(Burrow(), None, 40, Body(brain()))]
+    told = lambda meta: [(m.get("event"), m.get("trying"), m.get("skill")) for m in meta]  # noqa: E731  what the brain chose, too
+    alone = told(play(Burrow(), None, 40, Body(brain())))
     play(Menu(), None, 40, body)
-    after = [m.get("event") for m in play(Burrow(), None, 40, body)]
+    after = told(play(Burrow(), None, 40, body))
     check(alone == after, f"{name}: the game before changed how this one was played")
 print("\n".join(failed) or "body ok")
 sys.exit(bool(failed))

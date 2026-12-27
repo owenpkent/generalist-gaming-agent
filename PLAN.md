@@ -37,7 +37,7 @@ between, and brains can be swapped:
 |---|---|---|
 | Tryout | Presses the listed controls at random. The floor to beat. Built | no |
 | 1. Experimenter | Tests what each control does, then plays from what it learned. Built | no |
-| 2. Skill library | General skills (dodge, aim, steer, explore), and something picks between them. Built with three skills: aim, explore, repeat. The base since 2026-12-26 (D21) | no, so far |
+| 2. Skill library | General skills (dodge, aim, steer, explore), and something picks between them. Built with three skills: aim, explore, repeat. The base since 2026-12-26 (D21). A second version, built around finding the player, was dropped (D24) | no, so far |
 | 3. One fast model | A vision model looks and acts as quickly as it can | yes |
 | 4. Watchers | A slow model writes small programs that watch every frame and react | yes, two roles |
 
@@ -45,7 +45,9 @@ This order needs the least hardware first, and later brains can reuse earlier pa
 
 **Hardware catch:** both teams run a 125B model. At 4 bits that is roughly 62 GB of weights, which
 fits Kaggle's 96 GB card but not our 32 GB RTX 5090. We would develop here with a smaller model and
-test the large one on Kaggle's weekly GPU quota.
+test the large one on Kaggle's weekly GPU quota. A 4B vision model answers one screenshot here in about 130 ms
+at 640 pixels and 300 ms at 1600 ([log](experiments/log.md)), so a model can look about as often as the game
+asks (every 200 ms) only on small pictures. How well it plays is not measured.
 
 ## Scoring locally
 

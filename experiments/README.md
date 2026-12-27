@@ -32,7 +32,8 @@ before its first scored submission; later changes go in a dated note.
 - Runs were 2 minutes, not 10, on a Linux desktop (GTX 1070, Intel graphics doing the drawing, half the
   cores). Agents: `agents/probe.py` and `agents/nothing.py`. Cavebots was left out: it has no reader.
 - **Blarglike ran at 0.59 to 0.68 of real time on this machine.** Do not use it here for anything that depends
-  on speed. The other two ran at 0.96 or better.
+  on speed. The other two ran at 0.96 or better. On the 5090 machine with 8 cores it ran at 0.98 (one 2-minute
+  run, [log](log.md)).
 - Off Line's score reading varied slightly mid-run between identical runs; the final score did not.
 - A different salt changed Asteroid Capitalist (990 to 1050), but not Blarglike's frames.
 

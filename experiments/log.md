@@ -2,6 +2,62 @@
 
 Newest first. Replays and raw runs stay on the machine that made them (`runs/` is gitignored).
 
+## 2026-12-27: Two versions of brain 2 had been built apart; one stays, and the quicker frozen-game check joins it
+
+**Result: the skill library that won the comparison stays as brain 2 (D24, Owen).** The other version leaves the code.
+The body change (D23), the 8 cores (D22) and the vision model timing from its session are kept.
+
+- **What happened:** on 2026-12-26 two sessions each built a brain 2 from the same starting point. One was pushed, with
+  the comparison. The other stayed on one machine. The clash was found the next day, before anything else was pushed.
+- **In this log:** the first three entries below are the pushed session's, the four after them the other's. In those
+  four, three decision numbers changed (D20 to D22, D22 to D23, D21 to D24), also in the text written before the runs
+  of the frozen-game entry. Nothing else in them changed, apart from two dated notes.
+- **Two automated reviewers, one per version, from the files alone. They ran nothing. Both: Fix first.**
+  - **Kept version:** all eight findings of the review of 2026-12-26 are still open. New ones: Explore leaves only when
+    the screen is restless, so a real-time game that stands still for a moment keeps it. A late reply leaves a gap in a
+    recorded round, and Repeat stops replaying there. A check by the body can be credited to Explore's own last key.
+    The check that one game leaves nothing behind for the next compared only the body's events.
+  - **Dropped version:** the probe's failure is the design (D24). A player position that had been rejected came back
+    after the next loss, and the probe then refused to look again.
+- **Fixed here:** only the last check of the kept version, which now also compares what the brain chose.
+
+**The body change on the kept brain, in made-up games.** 4 cores, one test at a time.
+
+| | Old rule | New rule (D23) |
+|---|---|---|
+| Runner, longest wait for a restart, seeds 0 to 7: Tryout | 2.4 to 7.4 s | 2.4 to 3.0 s |
+| The same: Experimenter, and the skill library (the same numbers as the Experimenter) | 2.8 to 4.4 s | 2.4 to 2.8 s |
+| Body tests, every other printed number, all three brains | | the same |
+| Skill tests (maze, ice, page, targets, course), every printed number | | the same |
+| Grid, a brain that sends empty programs, 60 s | never checked for life | checked 6 times, 8 moves made for it |
+
+**A new made-up game: a scene that stands still while the game runs.** A block crosses the screen; after every 10 s of
+play everything stands still and no key answers, then it goes on by itself. R starts again from nothing. 90 s, seeds 0
+to 3. Counted: how often the body pressed R in the running game.
+
+| Brain | 2.0 and 2.4 s still | 3.0 s | 4.0 s | 6.0 and 10.0 s |
+|---|---|---|---|---|
+| Only skips | 0 | 0 | 0 | 0 |
+| Sends empty programs | 0 | 0 | 5 of 6 scenes (old rule: 0) | 6 of 6 (old rule: 0) |
+| Tryout | 0 | 0, 0, 3, 0 (the same under the old rule) | 6 of 7 (the same) | 6 of 7 (the same) |
+| Experimenter | 0 | 0 | 6 of 7 (old rule: 5) | 6 of 7 (old rule: 6) |
+| Skill library | 0 | 0 | 6 of 7 (old rule: 5) | 6 of 7 (old rule: 6) |
+
+- **What it means:** the body takes a still scene of 4 s or more for a game over, and where the brief names a restart
+  key, it presses it. That is older than D23 for every brain that presses keys. D23 adds the brains that send empty
+  programs, and makes the others stop a little sooner (at 3.0 s the body now looks for a start under the Experimenter
+  and the skill library, without losing the game).
+- **Not fixed.** A level card or a cutscene of 4 s in a hidden game would cost that game its progress each time.
+- **Planted mistakes, both caught:** with the old rule back, four of the new checks fail (the empty programs in the grid,
+  and the runner wait for each of three brains). With the body calling a screen still after 0.4 s in place of 1.6 s,
+  the still-scene check fails for all three brains. With a flag of the skill library left over from the game before,
+  the check that one game leaves nothing behind fails. The old form of that check caught this one too, so the plant
+  does not show that the stronger form is needed.
+- **Not tested:** the four sample games on this body. AGENTS.md asks for 2 minutes of each after a body change, and
+  runs on this machine wait for a time window. On 2026-12-26 Tryout played them the same, decision for decision, with
+  and without the change (below); the Experimenter and the skill library have not played them with it. Also not
+  tested: a still scene in a game that names no restart key, where the body would press Escape and click instead.
+
 ## 2026-12-26: Three brains compared: the skill library wins on all three seeds
 
 **Result: the skill library becomes the base** (D21). It has the highest average, and beats both others on every seed. All 27
@@ -114,6 +170,161 @@ against 8. Repeat lasted 13.2 seconds against 5.4, and gives up when every round
 - **Blarglike:** above 4. **Ice Burrow:** above 5.
 - **Gem Swap, Cargo Sort, Rooftop Run:** no real change. None of the three skills fits them.
 
+## 2026-12-26: Why brain 2's probe fails in the sample games: mostly the view moves, not the player
+
+*Added 2026-12-27: brain 2 in this entry is the version built around finding the player, since dropped (D24). The body change is D23; it was numbered D22 when this was written.*
+
+**Result: the guess in the entry below, a grid too coarse, was wrong.** Brain 2 played one minute of each sample game
+with the frames saved (`probe_look_20261226`). Each probe now writes what it measured into the run record, and I drew
+the cells that answered over the frames for three games. 11 probes:
+
+| Game | Probes | What the numbers and frames show |
+|---|---|---|
+| Off Line | 3 lost | Steering shifts the track; the player stays where it is on the screen. On the plain background only 32 to 48 cells answer, 3 to 5% of the screen, strung along the track line. The probe refused because the line also moves a little by itself (3 to 6 cells kept changing at rest). |
+| Asteroid Capitalist | 3 lost | Rocks and ships drift all the time: 20 to 113 cells kept changing at rest, which is what a player looks like to the probe, so it refused as built. The ship itself answered with a cell or two. |
+| Blarglike | 1 lost, 1 found | The first probe ran during the opening animation (22% of the screen moving at rest). The second found the player, with 4 and 12 cells answering. |
+| Cavebots | 2 lost, 1 found wrongly | The arrow keys scroll the view. 86 to 163 cells answered: more than the 100 allowed for one player, fewer than the 250 that mean the whole view moved. Once 63 answered and were taken for a player. |
+
+- **What it means:** the probe expects a small player moving over a still scene. That fits one sample game of four,
+  and the made-up games it was built on. In two the view follows the player or scrolls, and where the background is
+  plain that moves few cells, so "a quarter of the screen changes" is the wrong sign of it.
+- **Nothing was fixed.** The probe's numbers stay in the run record (`probe` in a decision's notes) for the next try.
+- **Not tested:** any fix, and our own four games.
+
+**Review before the commit.** One automated reviewer, from the files alone, on the body change (D23), brain 2 and
+their tests. It ran nothing.
+
+- **One fault in brain 2, fixed:** a skill that worked and then ran out of things to do sat out twice as long each
+  time, although the doubling is meant for a skill that finds nothing several times in a row. A new check holds it.
+- **Three weak checks, tightened:** "the probe lost the player" could not fail once the player was gone; the
+  carry-over check compared only the body's events, and now also what the brain chose; one message named dodging
+  where the check compares whole brains.
+- **Two limits of the body change, recorded in D23:** a mouse-only game still needs 20 real clicks before the body
+  checks, and a body grown patient waits longer than 3 s.
+- **The body change itself:** no fault found by reading.
+- **After the fixes:** the body tests pass, and brain 2 played 2 minutes of each sample game again
+  (`skills_reviewed_20261226`): the same raw scores and the same shares of decisions per skill as its first run.
+
+## 2026-12-26: The body's quicker check for a frozen game changes nothing in the sample games, and little in Rooftop Run
+
+**Result: the change stays (D23),** by the rule below. Its gain is shown on the made-up runner game only.
+
+- **Sample games, prediction right:** all four runs are the same as the old body's, decision for decision: every
+  action, every picture and every body event, 599 decisions each. Raw 56, 730 and 1 again.
+- **Rooftop Run, prediction right:** outside play for 31% of 120 readings with the new rule and 33% with the old one.
+  That is one run each, so no difference worth the name. The new rule started the game 18 times in 18 s of starting,
+  the old one 24 times in 24 s. Raw 7 and 2, which is not a result (D11).
+- **So in real games the long waits have not been seen.** They came from the made-up game, where a frozen scene looks
+  nothing like the start screen. In Rooftop Run the body already knows a game over by sight (D14).
+- **Not tested:** other seeds, the other three practice games, and the Experimenter or brain 2 on the new body in real
+  games.
+
+**Written before the runs.** The change (D23): a still screen counts as soon as the brain has sent anything but skip,
+also a program that holds nothing. Before, it counted only after a real key or button. In the made-up runner game the
+longest wait after a short round fell from as much as 7.4 s to 3.0 s or less, on 8 seeds for each of three brains.
+
+- **Runs:** Tryout, 2 minutes, one at a time on 8 cores of the 5090 machine. The four sample games with the default
+  seeds (`body_fix_samples`), to set against today's Tryout runs with the old body (`speed_5090_20261226` for Off Line
+  and Asteroid Capitalist, `speed_5090_8core_20261226` for Blarglike and Cavebots). Rooftop Run with salt `fix-1`, once
+  with the new body (`body_fix_roof_new`) and once with the old rule put back by a wrapper kept outside the repo
+  (`body_fix_roof_old`).
+- **Prediction, sample games:** no change at all. Same raw score (56, 730 and 1) and the same share of decisions spent
+  starting (23%, 4%, 9%, 1%). Tryout holds a direction key in every program there, so the new rule never applies, and
+  runs on one seed have repeated exactly before (E0).
+- **Prediction, Rooftop Run:** the game spends the same time or less outside play. It is the kind of game the change
+  is for, with no direction keys. I expect a small gain at most: its restarts already took about 2 s in the last log.
+- **Rule:** the change stays if no sample game differs, or differs only in a way traced to something else, and
+  Rooftop Run spends no more than 3 points more of its time outside play. Otherwise it comes out again.
+
+## 2026-12-26: A small vision model answers in 130 ms here; brain 2 runs, but rarely finds the player in real games
+
+*Added 2026-12-27: brain 2 in this entry is the version built around finding the player, since dropped (D24).*
+
+**Model timing.** `qwen3.5:4b` (4.2B, 4-bit, 3.3 GB) in Ollama 0.40.26 on the 5090 machine, with
+[scripts/time_model.py](../scripts/time_model.py): one saved frame and the controls text in, at most 16 tokens out,
+thinking off. 20 timed answers per row, after one that loads the model.
+
+| Frames from | Picture | Tokens in | Whole answer, median | Slowest but one |
+|---|---|---|---|---|
+| Off Line | 640 x 640 | 498 | 131 ms | 137 ms |
+| Asteroid Capitalist | 1600 x 1000 | 1648 | 304 ms | 321 ms |
+| Asteroid Capitalist, shrunk | 640 x 400 | 338 | 138 ms | 155 ms |
+| Blarglike | 1600 x 1000 | 1635 | 120 ms | 304 ms |
+
+- **Blarglike is fast only because its frames hardly differ:** the server reuses what it has already read (24 ms of
+  reading against 217 ms). A moving game gets the Asteroid Capitalist figure.
+- **This is speed only.** The answers were not judged. On Off Line it said NONE for every frame shown; on the Asteroid
+  Capitalist menu it clicked near the Play button.
+- **Not measured:** recent frames kept as memory, memory used on the card, calls from inside WSL, a second model loaded.
+- **A trap:** asking `localhost` on Windows added 2 seconds to every answer. The script asks `127.0.0.1`.
+
+**Brain 2, first version (D24).** Not a comparison: no prediction was written, the seeds are the ones used while
+building, and there is one run per game. The scores below are not results.
+
+On made-up games ([tests/test_body.py](../tests/test_body.py)): in a dodging game built for it, a life lasts 4.5 s
+against 3.4 s for Tryout (240 s each, 41 and 51 lives), and the probe finds the player. Where the direction keys do
+nothing it gives up, at a cost of 10 s in 120.
+
+On the sample games, 2 minutes each, one at a time on 8 cores (`skills_first_20261226`), share of decisions:
+
+| Game | Raw | Starting | Random play | Probe | Other skills | The probe ended |
+|---|---|---|---|---|---|---|
+| Off Line | 42 | 22% | 70% | 8% | none | lost 4 times |
+| Asteroid Capitalist | 580 | 5% | 74% | 9% | aim 7%, click 7% | lost 4 times |
+| Blarglike | 2 | 9% | 81% | 4% | go to 3%, dodge 1% | lost once, found once |
+| Cavebots | none | 1% | 76% | 6% | click 11%, aim 4%, dodge 1% | lost twice, found once |
+
+- **It breaks nothing:** all four ran to the end at 0.97 speed or better, and the time spent starting matches Tryout's
+  run from the same day (23%, 4%, 9%, 1%).
+- **It is not yet more than Tryout in these games.** The probe fails in most of them, so 4 to 9% of decisions go to
+  probing and nearly all the rest to random play. Why it fails was not looked at. A guess, untested: the 40 x 25 grid
+  is too coarse for a small player.
+- **Faults found and fixed while building,** each by a made-up game: slow things drifting past were taken for the
+  player; a death during the probe was taken for the view following the player; skills that stopped early looked
+  better than skills that kept going; the dodge dithered between two equally safe ways.
+
+**Checks:**
+
+- **Planted mistake:** with the sitting-out time set to 0, the test fails with "kept asking skills that had nothing to
+  do". Without it the test passes.
+- **One check fails for this brain, and by chance:** "slow to restart after a short round" allows 5 s. The longest wait
+  over seeds 0 to 7 was 4.4, 3.4, 5.4, 7.4, 2.6, 3.2, 6.4, 3.8 s for Tryout, 3.4, 4.4, 4.4, 4.4, 3.4, 2.8, 4.4, 2.8 for
+  the Experimenter and 5.4, 4.4, 6.8, 7.0, 3.6, 2.8, 5.6, 3.2 for this brain (its first draft). The test runs seed 0
+  only, so Tryout passes and this brain does not. The check is unchanged. The body's wait of up to 7.4 s is the fault.
+- **One existing check changed:** in the menu game, any one restart may be the slow look for another start button, not
+  only the first. This brain clicked Play by itself before the body had looked.
+- **Not done:** a turn-based, a mouse-only and a moving-menu game beyond the made-up ones, 32 games in a row beyond the
+  existing carry-over check (which passes), and a review by someone other than the author.
+
+## 2026-12-26: The sample games reach full speed on the 5090 machine, with 8 cores
+
+**Result:** all four sample games ran at 0.98 of real time or better, so Blarglike can be used on this machine for work
+that depends on speed. On the Linux desktop it cannot (0.59 to 0.68). A game here needs 8 cores, not 4 (D22).
+
+| Game | 4 cores | 8 cores | Linux desktop, earlier |
+|---|---|---|---|
+| Off Line | 1.00 | not run | 0.94 to 1.00 |
+| Asteroid Capitalist | 0.99 | not run | 0.96 or better |
+| Blarglike | 0.90 | 0.98 | 0.59 to 0.68 |
+| Cavebots | 0.92 | 0.98 | 1.00 alone |
+
+- **How:** Tryout, 2 minutes, one game at a time, in WSL Ubuntu with the drawing done on the CPU. One run per cell
+  (`speed_5090_20261226`, `speed_5090_8core_20261226`). All six runs ended `ok` with 599 steps.
+- **No prediction was written first.** This checked the machine and compared no versions. The scores are not results.
+- **Not tested:** 10-minute runs, two games at once, our own games, and a model loaded at the same time, which would
+  compete for the same cores.
+
+**Read the same day, nothing adopted:**
+
+- **Models that might fit this card.** A survey on paper only. Apart from one authors' figure for Lumine 2, every size
+  and speed found was an estimate or someone's text-only report, so none is recorded here. The first real number will
+  be one decision timed on this card from a game screenshot.
+- **Spectator+** in [Nimbus Adaptive Controller](https://github.com/owenpkent/Nimbus-Adaptive-Controller) (ours, MIT).
+  Candidates for the skill library: every skill is bounded and ends with a reason (settled, timeout, lost); what finds
+  a target is separate from what steers to it; a control is probed at several strengths before it is used; a screen is
+  judged moved, still or unclear against thresholds learned while idle. It has no screen detector and nothing that
+  picks between skills, and its calibration is per game, so those parts do not carry over.
+- **The first Lumine paper,** now in [references](../references/README.md).
 ## 2026-12-26: After fixing the restarts, less time is lost, but scores hardly move
 
 **Result: the fixes stay.** All 30 games ran to the end. Both brains now start all four of our games, and nothing got clearly

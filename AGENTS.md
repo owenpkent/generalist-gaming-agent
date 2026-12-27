@@ -18,7 +18,7 @@ Update this section when the layout changes.
 - `games/`: our own practice games. `kit.js` holds menus, endings, input, look and score; each HTML file holds one game.
 - `scripts/`: `run_local.sh` plays games, `summarize.py` prints the table, `add_our_games.py` puts `games/` into the
   runner (called by the others), `play_ours.sh` runs `scripted_play.py`, which plays our own games with sight of their
-  inner state, for reference scores (D10, D18).
+  inner state, for reference scores (D10, D18). `time_model.py` times a local vision model on saved frames.
 - `experiments/`: `README.md` (how we compare), `log.md` (what happened), `games.md` (our own games).
 - `data/`, `runs/` and the papers in `references/` are gitignored.
 
@@ -47,7 +47,8 @@ Run one at a time, and only the one that covers the change until the end.
 | Documents only | check that local links open; no test run |
 
 - **Keep the machine responsive:** heavy runs have frozen it. One game at a time, half the cores: `JOBS=1 LP_NUM_THREADS=4 nice -n 5 taskset -c 0-3 bash scripts/run_local.sh ...`
-- Runs on the 5090 machine only in a time window Owen has given.
+- Runs on the 5090 machine only in a time window Owen has given. There a game needs 8 cores to reach full speed
+  (D22): `LP_NUM_THREADS=8 ... taskset -c 0-7`, still one game at a time.
 
 ## Before calling a change ready
 

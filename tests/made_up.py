@@ -185,6 +185,37 @@ class SidePage:
         return im
 
 
+class Pause:
+    """Real-time: a block crosses the screen. After every 10 s of play everything stands quite still for a while, a
+    card between levels, and no key answers; then it goes on by itself. R starts again from nothing at any time."""
+    controls = "Press Space to start. Use the arrow keys to move. Press R to restart."
+
+    def __init__(self, still=3.0):
+        self.live, self.n, self.every, self.cards, self.restarts = False, 0, 50 + round(still / DT), 0, 0
+
+    def frozen(self):
+        return self.n % self.every >= 50
+
+    def tick(self, t, keys, clicks):
+        if not self.live:
+            self.live = "Space" in keys
+        elif "r" in keys or "R" in keys:
+            self.n, self.restarts = 0, self.restarts + 1        # everything so far is lost
+        else:
+            was = self.frozen()
+            self.n += 1
+            self.cards += self.frozen() and not was
+
+    def draw(self, t):
+        im = np.full((250, 400), 200 if self.live else 120, np.uint8)
+        if self.live:
+            x = (self.n // self.every * 7 + min(self.n % self.every, 50)) * 30 % 360
+            im[100:140, x:x + 40] = 30
+        else:
+            im[60:100, 100:300] = 60
+        return im
+
+
 def play(game, brain, seconds, body=None, late=0):
     """Play for so many seconds; keys and clicks reach the game this many decisions late."""
     body, t, last, program, meta, coming = body or Body(brain), 0.0, None, [], [], [([], [])] * late

@@ -14,7 +14,60 @@ overturn.
 | Do Kaggle's rules allow outside training data and reused agents? Rules page not read yet | first submission |
 | When can the 5090 machine be used? Owen names the time windows | January 24 |
 
+## 2026-12-27
+
+### D24. One brain 2: the version built around finding the player is dropped
+**Owen,** after a review of both. Two versions of brain 2 were built on 2026-12-26 in separate sessions, neither aware
+of the other. The one in D20 and D21 stays. The other leaves the code.
+- **What the dropped one was:** Owen chose its shape, that of
+  [Spectator+](https://github.com/owenpkent/Nimbus-Adaptive-Controller) (ours, MIT): what finds things on the screen kept
+  apart from what steers, and skills that are bounded, say why they stopped (settled, lost, still, timeout) and leave
+  nothing held. A probe wiggled the direction keys to find the player. The picker counted, per second of use, whether
+  the game kept going and showed something new.
+- **Why dropped:** the probe expects a small player on a still scene. That fits one sample game of four, and the review
+  found it to be the design and not a setting: the probe never checks which way anything moved, so a view that follows
+  the player defeats it. The brain was never compared with another; the kept one won a comparison (D21).
+- **Kept from that session:** the body change (D23), the 8 cores (D22), the timing of a vision model and what the probe
+  measured in each sample game ([log](experiments/log.md)).
+- **Worth taking later:** skills that end with a reason. In the kept brain, Aim and Repeat are never dropped for lack
+  of progress (review, [log](experiments/log.md)).
+- **Numbers:** in that session's copy, which was never pushed, D22, D23 and this entry were D20, D22 and D21.
+
 ## 2026-12-26
+
+### D23. A still screen counts once the brain sends anything but skip
+**Default,** after Owen chose to fix the slow restart. Before, stillness counted only after a real key or button
+(D19). Now a program that holds nothing counts too.
+- **Why:** in a game with no direction keys, most of Tryout's programs hold nothing. A frozen game-over scene then went
+  unnoticed until the brain happened to press: up to 7.4 s in the made-up runner game, now 3.0 s or less (longest wait,
+  seeds 0 to 7, each of three brains: Tryout, the Experimenter and the brain since dropped, D24).
+- **Kept:** a brain that only skips is waiting on purpose, such as a slow model thinking in a turn-based game. The body
+  leaves that game alone.
+- **Cost when it fires wrongly:** a brain that sends empty programs in a turn-based game has its keys tapped for it. In
+  the made-up grid game that was 6 checks and 8 moves in 60 s, and each check comes later than the one before.
+- **Turned down:** counting any stillness (the body would play a turn-based game for a brain that is thinking), and
+  making Tryout press more (it changes the floor every comparison uses, and leaves the body open to the next quiet brain).
+- **Not touched:** a frozen scene with a blinking prompt, which still takes 6.6 s in its first three rounds. And a
+  mouse-only game with no listed keys, which still needs 20 real clicks before the body checks (found in review).
+- **Kept after the runs, 2026-12-26:** the four sample games played out exactly as before, decision for decision. Rooftop
+  Run was outside play 31% of the time against 33%, one run each. The gain is real only in the made-up game so far.
+- **With the kept brain 2, 2026-12-27:** in the runner game its longest wait fell from as much as 4.4 s to 2.8 s, like
+  the Experimenter's (seeds 0 to 7). Every other made-up game played out with the same numbers as before the change.
+  The four sample games have not been played on this body by the Experimenter or the skill library, so the comparison
+  behind D21 was run without this change.
+- **A limit found on 2026-12-27, not fixed:** a running game that stands quite still, with no key answering, is taken
+  for a game over. Up to 2.4 s costs nothing. From 4 s on the body presses the restart key the brief names, and a
+  made-up game lost its progress at 6 such scenes of 6 or 7, under every brain that sends anything. This is older than
+  this change for brains that press keys (5 or 6 scenes under the old rule); the change adds brains that send empty
+  programs (none before, 6 of 6 now). A brain that only skips is never restarted.
+
+### D22. On the 5090 machine, a game gets 8 cores
+**Default.** `LP_NUM_THREADS=8 taskset -c 0-7`, still one game at a time. WSL shows 16 of that machine's 32 threads, so
+8 is half of what a run can see and a quarter of the machine. The Linux desktop keeps 4.
+- **Why:** on 4 cores Blarglike ran at 0.90 and Cavebots at 0.92, under the 0.95 bar. On 8 both ran at 0.98. One
+  2-minute run each ([log](experiments/log.md)).
+- **Not tested:** 10-minute runs, two games at once, a model loaded at the same time, and how the desktop feels during
+  a long batch.
 
 ### D21. The skill library becomes the base
 **Default,** by the rule written before the runs: 0.097 to the Experimenter's 0.069 and Tryout's 0.063, ahead on all three
