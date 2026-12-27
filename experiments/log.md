@@ -2,6 +2,72 @@
 
 Newest first. Replays and raw runs stay on the machine that made them (`runs/` is gitignored).
 
+## 2026-12-26: Three brains compared: Tryout, Experimenter, Skill library (running)
+
+Written before the runs. 4 minutes per game, the three games we can score, 3 new salts (`cmp-9` to `cmp-11`, agent seeds 9 to
+11), 27 runs, one at a time, on the Linux desktop. All three brains use the same body, which changed slightly today (D20).
+
+**Rule:** the skill library becomes the base if its average over the three games is the highest, and is higher than each of the
+others on at least 2 of the 3 seeds. Otherwise the Experimenter stays.
+
+**Predictions:**
+
+- **Asteroid Capitalist:** the skill library is clearly ahead, 1,200 to 1,600 dollars against 700 to 1,000.
+- **Off Line:** about even with the Experimenter, 70 to 100. Repeating pays off slowly, and 4 minutes is short for it.
+- **Blarglike:** below 0.01 for all three. Explore gets around, but takes 1.2 seconds per step at this machine's 0.6 speed.
+- **Average:** about 0.12 for the skill library, 0.07 for the other two.
+
+**Known limits:** all three games were used while building the skills, so this shows that they work here, not that they carry
+over to unseen games. The colour preference in Aim is the likeliest thing not to carry over.
+
+## 2026-12-26: Second to fourth trial of the skill library: all three skills now run
+
+Development runs, one each, `dev-s2` to `dev-s4`. Nothing here ranks the brains.
+
+- **Off Line, 88:** the best round grew from 25 to 53, 66, 73 and 88.
+- **Asteroid Capitalist, 1450.** **Ice Burrow, 5** (11 rounds in 4 minutes, up from 4 in 3).
+- **Gem Swap:** left the help page after 226, 134 and then 34 seconds, and scored 60 in the last run.
+- **Blarglike, 2, 1 and 2.** It took three goes to get Explore running, each fault visible only in the recorded frames:
+  the level takes 4 seconds to fade in; its creatures flap while the game waits, so the screen is never quite still; and
+  at 0.6 speed a key's effect arrives after the skill had stopped waiting, so each move was credited to the next key.
+- **Fixed, with tests:** pauses found later in a game also count, small flapping is ignored, and the skill waits for an
+  answer as long as the game has lately needed.
+- **Known gaps:** near the top edge the tracking can stick for some moves. A finished exploration does not know what is worth
+  collecting. After TIME UP, Gem Swap still takes about 12 seconds.
+
+## 2026-12-26: First trial of the skill library: Aim works, the other two had faults
+
+**Result,** one run of 3 minutes each. Nothing here ranks the brains.
+
+| Game | Raw | Expected | What happened |
+|---|---|---|---|
+| Asteroid Capitalist | 1390 | above 1500 | the highest in any run so far, and in 3 minutes instead of 4 |
+| Off Line | 43 | well above 94 | Repeat works (21, 30, 35, 43) but built on the very first round, before trying anything else |
+| Blarglike | 2 | above 4 | Explore was never picked: the level was still loading while the brain watched for stillness |
+| Ice Burrow | 3 | above 5 | stuck against a wall, it stopped trusting its own tracking and pressed one useless key for 30 s |
+| Gem Swap | never started | no change | worse than before: it aimed at the drifting background and never pressed BACK on the help page |
+| Rooftop Run, Cargo Sort | 3, 0 | no change | as expected |
+
+- **Fixed since:** the best round is chosen after up to 12 free rounds. The brain waits for a full second of stillness, and
+  leaves Explore if the screen does not come to rest. A wall no longer counts against the tracking. One target in five is something that
+  stands still.
+- **New tests** for the last two, on made-up games. Checked against the true position, the tracking is right in 203 of 213
+  moves on ice, and unknown in 9 of the rest.
+- **Next:** a second trial (4 minutes, salt `dev-s2`) of the five games these fixes concern.
+
+A development run, to find faults and not to rank (D20): 3 minutes per game, one seed (salt `dev-s1`), all eight games, one at a
+time. A proper comparison on new seeds follows once the faults are out.
+
+**On made-up games** (`tests/test_skills.py`): Explore reached 37 rooms in 100 moves, against 24 at random. Aim hit 195 times
+against 8. Repeat lasted 13.2 seconds against 5.4, and gives up when every round is different.
+
+**What I expect:**
+
+- **Off Line:** well above 94, since the course is the same in every round.
+- **Asteroid Capitalist:** above 1,500 dollars.
+- **Blarglike:** above 4. **Ice Burrow:** above 5.
+- **Gem Swap, Cargo Sort, Rooftop Run:** no real change. None of the three skills fits them.
+
 ## 2026-12-26: After fixing the restarts, less time is lost, but scores hardly move
 
 **Result: the fixes stay.** All 30 games ran to the end. Both brains now start all four of our games, and nothing got clearly

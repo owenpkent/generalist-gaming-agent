@@ -11,6 +11,7 @@ Update this section when the layout changes.
 - `gga_agent/body.py`: starts a game, notices when it has stopped, starts it again (D6, D14). Its thresholds are
   the constants at the top of the file, never literals in the code.
 - `gga_agent/controls.py`: turns a game's controls text into keys. The only place that reads that text.
+- `gga_agent/sight.py`: small pictures, moving things, and what moved along with a key. Used by the skills.
 - `gga_agent/brains/`: one file per brain, all with the methods of `Brain` in `__init__.py`.
 - `agents/`: small entry files for the runner, one per brain, plus `probe.py` and `nothing.py` for checking the set-up.
 - `readers/`: our score readers for the sample games. Local runs only, never part of a submission.
@@ -41,6 +42,7 @@ Run one at a time, and only the one that covers the change until the end.
 |---|---|
 | `controls.py` | `python3 tests/test_controls.py` |
 | `body.py`, a brain | `~/gga/venv/bin/python tests/test_body.py`, then 2 minutes on all four sample games |
+| `sight.py`, `skills.py` | `~/gga/venv/bin/python tests/test_skills.py`, then the line above |
 | `games/` | `node tests/test_games.mjs` |
 | Documents only | check that local links open; no test run |
 

@@ -16,6 +16,20 @@ overturn.
 
 ## 2026-12-26
 
+### D20. The skill library starts with three skills, picked by how the game behaves
+**Default.** Explore for games that wait for a key, Aim for mouse games where things move by themselves, Repeat for short
+rounds with keys. Everything else falls back to the Experimenter (keys) or random controls (mouse).
+- **Why these:** each one uses something seen in the run records. Random play wastes moves on walls, clicks where
+  nothing is, and starts from nothing after every loss.
+- **How it picks:** simple rules on what the screen does and which controls the brief names, not a model. The plan said
+  "small model"; that waits until there are enough skills for the choice to be hard.
+- **Aim prefers colourful things** over grey ones. That is a guess about how games are drawn, and it was made while
+  looking at Asteroid Capitalist, so it may not carry over.
+- **Turned down for now:** steering by sight, timing jumps, matching puzzles and dragging. Each needs more work, and
+  these three can be judged first.
+- **Body change:** the wait after a start is now always the same number of decisions. Rounding made it vary by one,
+  which broke Repeat.
+
 ### D19. Restart with what worked last, and simpler checks for life
 **Default,** after Owen chose to fix before pushing. The start that worked last goes first, then the keys the brief
 names, then Escape, then the rest. Any tap or click counts when judging a still screen.
