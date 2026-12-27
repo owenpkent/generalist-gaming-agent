@@ -7,6 +7,7 @@ WASD = ["w", "a", "s", "d"]
 NAMED = {"space": "Space", "spacebar": "Space", "enter": "Enter", "return": "Enter", "shift": "Shift",
          "escape": "Escape", "esc": "Escape", "tab": "Tab", "ctrl": "Control", "control": "Control"}
 STARTING = re.compile(r"\b(start|begin|restart|again|continue|retry)\b", re.I)
+FIRST = re.compile(r"\b(start|begin|continue)\b", re.I)         # the rest of STARTING only ever starts it again
 
 
 @dataclass
@@ -14,6 +15,7 @@ class Controls:
     move: list = field(default_factory=list)       # one set of direction keys
     act: list = field(default_factory=list)        # other keys used in play
     start: list = field(default_factory=list)      # keys that start or restart the game
+    again: list = field(default_factory=list)      # those of them named only for starting again: costly in a running game
     click_start: bool = False                      # the text says to click something to start
     pointer: bool = False                          # play uses the mouse
 
@@ -34,11 +36,13 @@ def keys_in(text):
 
 
 def parse(text):
-    c = Controls()
+    c, first = Controls(), []
     for part in re.split(r"[.;:]\s", text or ""):
         keys = keys_in(part)
         if STARTING.search(part):
-            c.start += keys or (["Space"] if "any key" in part.lower() else [])
+            named = keys or (["Space"] if "any key" in part.lower() else [])
+            c.start += named
+            first += named if FIRST.search(part) else []
             c.click_start |= bool(re.search(r"\bclick", part, re.I))
         else:
             if re.search(r"^\s*[Cc]lick\s+[A-Z]", part):       # "Click PLAY"
@@ -51,4 +55,5 @@ def parse(text):
     used = set(ARROWS) | (set(WASD) if set(WASD) <= set(c.act) else set())
     c.act = [k for k in dict.fromkeys(c.act) if k not in used]
     c.start = list(dict.fromkeys(c.start))
+    c.again = [k for k in c.start if k not in first]
     return c

@@ -14,4 +14,12 @@ assert (c.start, c.move, c.act) == (["Space", "r"], [], ["q", "w", "e"]), c
 c = parse("Click PLAY. Left-click a block to dig it; hover a spot and press Q or R to build. Arrow keys scroll.")
 assert (c.start, c.move, c.act, c.pointer, c.click_start) == ([], ARROWS, ["q", "r"], True, True), c
 assert parse("").move == []
+# Keys named only for starting again are costly in a running game; a key that also starts it is not one of them.
+for text, again in (("Press Space to start, and again after dying; use the arrow keys to steer.", []),
+                    ("Press any key to begin; press Q, W or E to build. When it ends press 'R' to restart.", ["r"]),
+                    ("Press R to retry. Press Enter to start.", ["r"]),
+                    ("Press Enter to start. Press Space to jump. After a fall press Enter to run again.", []),
+                    ("When no moves are left press N to start a new game.", []),
+                    ("Click Play to start. Press R to reload.", [])):
+    assert parse(text).again == again, (text, parse(text).again)
 print("controls ok")

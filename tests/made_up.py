@@ -124,6 +124,20 @@ class Runner:
         return im
 
 
+class Fall(Runner):
+    """The runner game, but after a fall only R runs it again, and the brief names R for nothing else."""
+    controls = "Press Enter to start. Press Space to jump. After a fall press R to retry."
+
+    def tick(self, t, keys, clicks):
+        if self.live and t - self.since > 2.5:
+            self.live, self.over_at = False, t
+        if self.live:
+            self.x += 24
+        elif "r" in keys if self.over_at else "Enter" in keys:
+            self.waits += [t - self.over_at] if self.over_at else []
+            self.live, self.since, self.rounds, self.x = True, t, self.rounds + 1, 0
+
+
 class Tiles:
     """Mouse only and no clock: a click matters only on some squares, so most change nothing. It can end after a
     number of tiles; then only a small button in the middle starts it again."""

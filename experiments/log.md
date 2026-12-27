@@ -103,6 +103,27 @@ this entry was first committed, so nothing above was edited after a run.
   both the sign to stop training and the final check. All three changed.
 - **Not reviewed:** this entry and the code as they stand after those changes.
 
+## 2026-12-27: The body holds back a key that only restarts, so a still scene no longer costs the game
+
+**Written before the sample-game runs.** The change (D27): after a screen that stood quite still, the body does not
+press a key the brief names only for starting again (restart, again, retry) until the screen has stood still for 6 s.
+It tries the other ways meanwhile, and any change sends it back to play. Once such a key has got a game going after
+the full wait, the body stops holding it back in that game. The four sample games once more on this body
+(`hold_restart_20261227`): the skill library, 2 minutes each, default seeds, one at a time on 8 cores of the 5090
+machine, set against `merged_body_20261227` decision by decision.
+
+- **Prediction, Asteroid Capitalist, Cavebots and Off Line:** no difference at all. Their briefs name no key that
+  only restarts, so the change cannot apply.
+- **Prediction, Blarglike:** it differs from the first game over on. Its brief names R only for restarting, and its
+  game over is a still screen: the video of the earlier run shows "Mission failed, press R to restart" at 44 s and at
+  95 s, with the battery at 0. The body pressed R 1.6 s after noticing the first, and at once at the second. Now the
+  first R comes 3 to 4 s later, with Space, Escape and clicks tried in between. The second is not held back. The
+  rest of the run shifts by those seconds, and raw stays between 2 and 4.
+- **Not known:** what Escape and the clicks do on that game-over screen.
+- **Rule:** the change stays if the three games are the same, and in Blarglike the first restart comes no more than
+  5 s later than before, no later restart takes over 1 s longer than before, and the body is back in play after
+  each. Otherwise the choice goes to Owen.
+
 ## 2026-12-27: Two versions of brain 2 had been built apart; one stays, and the quicker frozen-game check joins it
 
 **Result: the skill library that won the comparison stays as brain 2 (D24, Owen).** The other version leaves the code.

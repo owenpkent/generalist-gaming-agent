@@ -2,7 +2,7 @@
 import os
 import sys
 
-from made_up import Burrow, Grid, Menu, Pause, Runner, SidePage, Tiles, play
+from made_up import Burrow, Fall, Grid, Menu, Pause, Runner, SidePage, Tiles, play
 from gga.protocol import Action                                  # after made_up, which finds the contest files
 from gga_agent.body import Body
 from gga_agent.brains import Brain
@@ -23,7 +23,7 @@ class Waiter(Brain):
         return Action("wait", {"duration_ms": 200, "release_inputs": True})
 
 
-SAFE_S, LONG_S = 2.4, 6.0     # a still scene every brain must sit through, and one that is too long for some
+SAFE_S, LONG_S = 5.6, 10.0    # a still scene every brain must sit through, and one that is too long for some
 failed = []
 
 
@@ -43,8 +43,9 @@ check(1 <= stills <= 6 and game.moves <= 24 and game.r_while_live == 0,
 
 
 def still_scene(name, brain):
-    """A scene that stands still in a running game, where no key answers. Short ones must cost nothing. A long one
-    may get the game restarted under a brain that is trying to play (D23), but never under one that only skips."""
+    """A scene that stands still in a running game, where no key answers. Up to AGAIN_WAIT_S it must cost nothing
+    (D27). A longer one gets the game restarted under a brain that is trying to play, but never under one that
+    only skips (D23)."""
     lost = {}
     for still in (SAFE_S, LONG_S):
         games = []
@@ -102,6 +103,16 @@ for brain in (Tryout, Experimenter, Skills):
     check(max(worst) <= 4, f"{name}: a frozen scene went unnoticed while the brain pressed nothing")
 
     still_scene(name, brain)
+
+    first, later = [], []                                       # the price of that: a game over that needs the held key
+    for seed in "0123":
+        os.environ["GGA_AGENT_SEED"], game = seed, Fall()
+        play(game, brain(), 120)
+        first, later = first + [round(game.waits[0], 1)], later + [round(max(game.waits[1:]), 1)]
+    del os.environ["GGA_AGENT_SEED"]
+    print(f"fall {name}, seeds 0 to 3: first wait {first} s, longest later {later} s")
+    check(max(first) <= 8, f"{name}: a key that only restarts was held back too long at a real game over")
+    check(max(later) <= 4, f"{name}: went on holding back a restart key the game had shown it needs")
 
     game = Tiles()
     meta = play(game, brain(), 120)

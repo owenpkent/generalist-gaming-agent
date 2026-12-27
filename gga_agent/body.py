@@ -23,6 +23,7 @@ FRONT_MIN = 0.15            # only trust start screens that differ from play in 
 START_CHANGED = 0.04        # a start changes this share of the screen, or twice what moves by itself
 VARIED = 0.15               # play that never changed this share of the screen may have been a side page
 MOUSE_TRIES = 20            # with no keys to check with: this many clicks without any change before calling it over
+AGAIN_WAIT_S = 6.0          # a screen stands still this long before a key that only restarts is pressed
 RESTARTED = ("reload", "relaunch")
 # Where start buttons tend to be. A menu's first button is usually the one that plays, so go downwards.
 CLICKS = ((.5, .375), (.5, .5), (.5, .625), (.5, .75), (.5, .87), (.5, .25))
@@ -73,6 +74,8 @@ class Body:
         self.fronts = []                              # start screens that led to play
         self.patience = self.calm = 1                 # how much slower to call a game stopped, or still
         self.front = None
+        self.again = {("key", k) for k in self.controls.again}
+        self.ends_still = False                       # has a still screen in this game needed a key that only restarts
         self.brain.new_game(obs.info, self.controls, self.rng)
         self.start_opening(obs, f"new game, agent seed {os.environ.get('GGA_AGENT_SEED', '0')}")
 
@@ -95,6 +98,7 @@ class Body:
         self.openings += 1
         self.state, self.event = "opening", f"opening {self.openings}: {why}"
         self.tried, self.tried_at, self.reference, self.churn = None, obs.elapsed_s, None, 0.0
+        self.hold_until = 0.0                         # before this, no key that only restarts
 
     def opening(self, obs, now):
         """Try one way to start at a time; a large, lasting change of screen means it worked."""
@@ -104,12 +108,15 @@ class Body:
         if older is None:
             return Action("skip")                               # a new game: watch how much the menu moves by itself
         if self.tried and (np.abs(now - self.reference) > CELL_CHANGED).mean() > max(self.least, 2 * self.churn):
-            if self.tried in BACK and self.worked and self.tried != self.worked and self.ways:
+            # After a still scene with a restart key held back, a change is the scene going on, not a side page left.
+            if self.tried in BACK and self.worked and self.tried != self.worked and self.ways and not self.hold_until:
                 self.worked = self.tried = None                 # back out of a side page: now find the real start
                 self.reference = None
                 return Action("skip")
             if self.suspect:
                 self.brain.ended(self.ended_at)
+            if self.hold_until and self.tried in self.again:
+                self.ends_still = True                          # this game does end in a still screen: no more holding
             self.worked, self.patience, self.calm = self.tried, 1, 1
             self.front = {"screen": self.reference, "apart": [], "way": self.tried}
             self.fronts = self.fronts[-5:] + [self.front]
@@ -121,8 +128,12 @@ class Body:
             self.worked, self.front = None, None
             self.patience = min(self.patience * 2, 16)          # it was probably running all along
             return self.start_playing(obs, now, "nothing seemed to start it: playing anyway")
+        early = obs.elapsed_s < self.hold_until                 # the scene may yet go on by itself: nothing that only restarts
+        i = next((i for i, w in enumerate(self.ways) if not (early and w in self.again)), None)
+        if i is None:
+            return Action("skip")
         self.churn = min(0.05, float((np.abs(now - older) > CELL_CHANGED).mean()))
-        self.tried, self.tried_at, self.reference = self.ways.pop(0), obs.elapsed_s, now
+        self.tried, self.tried_at, self.reference = self.ways.pop(i), obs.elapsed_s, now
         self.tried_ways.add(self.tried)
         kind, what = self.tried
         if kind == "key":
@@ -214,4 +225,6 @@ class Body:
         self.start_opening(obs, why)
         if not self.flicker.any():                    # it stood quite still, so any change at all is an answer
             self.least = 0.0
+            if self.again and not self.ends_still:    # a game over, or a scene between levels? Time tells them apart
+                self.hold_until = obs.elapsed_s - self.quiet + AGAIN_WAIT_S
         return self.opening(obs, now)
