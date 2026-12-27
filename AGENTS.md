@@ -19,7 +19,8 @@ Update this section when the layout changes.
 - `scripts/`: `run_local.sh` plays games, `summarize.py` prints the table, `add_our_games.py` puts `games/` into the
   runner (called by the others), `play_ours.sh` runs `scripted_play.py`, which plays our own games with sight of their
   inner state, for reference scores (D10, D18). `time_model.py` times a local vision model on saved frames, and
-  `read_test.py` marks what it reads on them against our readers' log (D25).
+  `read_test.py` marks what it reads on them against our readers' log (D25). `model_server.sh` installs, starts and
+  stops the model server that brain 3 asks, inside WSL (D29).
 - `experiments/`: `README.md` (how we compare), `log.md` (what happened), `games.md` (our own games).
 - `data/`, `runs/` and the papers in `references/` are gitignored.
 
@@ -44,7 +45,7 @@ Run one at a time, and only the one that covers the change until the end.
 | `controls.py` | `python3 tests/test_controls.py` |
 | `body.py`, a brain | `~/gga/venv/bin/python tests/test_body.py`, then 2 minutes on all four sample games |
 | `sight.py`, `skills.py` | `~/gga/venv/bin/python tests/test_skills.py`, then the line above |
-| `brains/thinker.py` | `~/gga/venv/bin/python tests/test_thinker.py` (about 100 s), then 2 minutes on all four sample games with a model |
+| `brains/thinker.py` | `~/gga/venv/bin/python tests/test_thinker.py` (about 100 s), then 2 minutes on all four sample games with `scripts/model_server.sh start` and `GGA_MODEL_HOST=http://127.0.0.1:11435` |
 | `games/` | `node tests/test_games.mjs` |
 | `scripts/read_test.py` | `python3 tests/test_read_test.py` |
 | Documents only | check that local links open; no test run |

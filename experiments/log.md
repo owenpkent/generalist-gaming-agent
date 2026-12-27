@@ -2,6 +2,45 @@
 
 Newest first. Replays and raw runs stay on the machine that made them (`runs/` is gitignored).
 
+## 2026-12-27: Brain 3 plays the four sample games: it runs, and in 2 minutes it is brain 2, decision for decision
+
+**A check that it runs, not a comparison.** No prediction was written, the seeds are the default ones and there is one
+run per game. The scores are not results. 2 minutes each, one game at a time on 8 cores, with the model in WSL (D29):
+`thinker_first_20261227`.
+
+| Game | Raw | Speed | Numbers read | Within our reader's range | Same decisions as the skill library |
+|---|---|---|---|---|---|
+| Asteroid Capitalist | 1,180 | 1.00 | 56, one per 2.1 s | 49 of 56 | 599 of 599 |
+| Blarglike | 2 | 0.88 | 11, one per 9.8 s | 4 of 11 | 599 of 599 |
+| Cavebots | no reader | 0.91 | 19, one per 6.2 s | nothing to set them against | 599 of 599 |
+| Off Line | 53 | 1.00 | 47, one per 2.2 s | 46 of 47 | 599 of 599 |
+
+- **It ran:** no errors, no refused actions, in any game.
+- **It played as brain 2 does.** Every decision is the one the skill library made in its last run on this body
+  (`hold_restart_20261227`), in all four games. Free play never got a turn: two games were earning all the time, and
+  in the other two see below. So this shows that brain 3 does no harm in 2 minutes, and nothing about whether it helps.
+- **The thread beside the play held nothing up.** The agent answered in 1 to 9 ms at the median and 103 ms at the
+  longest, against about 130 ms to make the next decision point.
+- **What the model read:**
+  - **Off Line and Asteroid Capitalist: as in the reading test.** In Asteroid Capitalist six of the seven misses are
+    "50" at a score of 0 (the "$"), and one is 634 for 630.
+  - **Blarglike: no use.** A number came once in 10 s, and 7 of 11 were not the score: 44, 23, 17, 49 and 50 are other
+    numbers on its top line, or misreadings. Read as they came, they look like a score that rises, so the library
+    would never be found dry there. That is the case "a number that is not the score" in D28: nothing is dropped.
+  - **Cavebots:** it read 21, 2, 3, 11, 16, 18, then 19 to 21 for the last 40 s. Whether that is a score nobody here
+    can say: there is no reader, and no frame was looked at.
+- **Speed, not explained, and not the model's doing:** Blarglike at 0.88 and Cavebots at 0.91 are under the 0.95 bar.
+  Three more runs of Blarglike in the same hour: 0.83 with the model server kept to other cores, 0.85 with brain 3 and
+  no server to answer, and 0.84 with the plain skill library. Earlier today the library ran it at 0.97 and 0.99. So
+  the machine was slower in this hour, with or without a model. WSL had restarted minutes before, and other programs
+  held 9 to 15 GB of the card. **Nothing from this hour should be used where speed matters.**
+- **The model in WSL gives the answers it gave in Windows:** on the 95 frames of the reading test, at 640, not one
+  differs (`runs/read_test_640_wsl.json`). Median 232 ms a look, against 126 ms in Windows.
+- **Not shown:** free play in a real game, a 10-minute game, and whether brain 3 ever scores differently from brain 2.
+  For that, a comparison with a prediction, on new seeds.
+- **Not tested:** the download step of [scripts/model_server.sh](../scripts/model_server.sh) as it stands in the repo
+  (it was run from an earlier draft). Its start, stop and "already installed" paths were run.
+
 ## 2026-12-27: Brain 3, a first version: built and tested on made-up games. It has not played a real game
 
 **Not a result.** No score, no comparison, no prediction. This records what was built (D28) and what was checked.
@@ -12,6 +51,7 @@ Newest first. Replays and raw runs stay on the machine that made them (`runs/` i
   ([gga_agent/brains/thinker.py](../gga_agent/brains/thinker.py)).
 - **Why it has not played a real game:** the games run in WSL and the model server in Windows. From WSL, 127.0.0.1
   refuses and the Windows address times out. Where the model should run is Owen's call (open, in DECISIONS.md).
+  *Added later the same day: settled by D29, and it then played. See the entry above.*
 
 **Checks,** all in [tests/test_thinker.py](../tests/test_thinker.py): about 100 s on one core, no browser, no GPU.
 

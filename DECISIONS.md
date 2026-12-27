@@ -15,13 +15,27 @@ overturn.
 | When can the 5090 machine be used? Owen names the time windows | January 24 |
 | May a brain run its model beside the play, in a thread of its own, inside the contest's runner? | brain 3 is built |
 | How is a model served inside a Kaggle submission, with no internet? Here we timed it through Ollama | January 31 |
-| Where does the model run for local games? They run in WSL, the model server in Windows, and WSL cannot reach it | brain 3 plays a real game |
 
 ## 2026-12-27
 
+### D29. For local games the model runs inside WSL, beside the games
+**Owen** (option A of a proposal). Ollama 0.40.26 in `~/ollama`, in the home folder and without sudo, serving on
+127.0.0.1:11435. [scripts/model_server.sh](scripts/model_server.sh) installs, starts and stops it. Brain 3 is pointed
+at it with `GGA_MODEL_HOST`.
+- **Why:** the games run in WSL, and from there the Ollama in Windows cannot be reached. This changes nothing in
+  Windows, and a Linux server beside the games is the nearest thing here to a contest machine.
+- **Same model, same answers:** the same version and the same model digest as in Windows, and on the 95 frames of the
+  reading test not one answer differs. It is slower: 232 ms a look against 126 ms (one run each).
+- **Turned down:** letting the Windows server listen beyond its own machine, with a firewall rule (no download, but
+  it opens a port and changes a Windows setting).
+- **Not answered by this:** how a model is served inside a Kaggle submission (open, above).
+
 ### D28. Brain 3 starts with the score alone: the model reads it, and a pick that earns nothing gives way
 **Default,** after Owen chose to start building (option B of a proposal). Built and tested on made-up games
-([gga_agent/brains/thinker.py](gga_agent/brains/thinker.py)). It has not played a real game.
+([gga_agent/brains/thinker.py](gga_agent/brains/thinker.py)).
+- **In the sample games, 2026-12-27:** 2 minutes each, it ran without errors and made the skill library's
+  decisions, one for one: free play never got a turn ([log](experiments/log.md)). Whether it ever scores
+  differently from brain 2 is not shown.
 - **What the first version does:** every 2 s the model is asked for the score, in a thread beside the play, so no
   decision waits for it. When the library's own pick has earned nothing over two slices of 30 s of play, the plain play
   underneath it (the Experimenter, or random controls with a mouse) gets one slice. If that earns, it keeps the game,
