@@ -76,6 +76,21 @@ default seeds, one at a time on 8 cores of the 5090 machine. A check that it run
   same runs on the old body on this machine, which were not made. Tryout played the same with and without it, decision
   for decision (2026-12-26, below). The Experimenter has not played the sample games on this body.
 
+**Written before the old-body runs.** The same four runs once more, with the body as it was before D23 and nothing
+else changed (`old_body_20261227`): the skill library, 2 minutes each, default seeds, one at a time on 8 cores of the
+5090 machine. Set against `merged_body_20261227` decision by decision: the action, the picture, the body's events.
+
+- **Prediction, Asteroid Capitalist, Cavebots and Blarglike:** no difference at all. Aim holds a button in every
+  program and Explore a key, so the new rule never applies.
+- **Prediction, Off Line:** it may differ. There the brain plays as the Experimenter half the time, which sends waits
+  that hold nothing, and only the new rule counts those. If it differs, the old body spends more decisions with the
+  game over and unnoticed, not fewer.
+- **What one run cannot tell:** whether this brain repeats exactly on one seed. Tryout does (E0). If a game differs
+  against the prediction, the new body plays it once more before anything is concluded.
+- **Rule:** D23 stays if no game differs, or differs only as predicted, or only as much as two runs of the same code
+  do. If the new body spends over 3 points more of its decisions outside play in a game, and a repeat confirms it,
+  the choice goes to Owen.
+
 ## 2026-12-26: Three brains compared: the skill library wins on all three seeds
 
 **Result: the skill library becomes the base** (D21). It has the highest average, and beats both others on every seed. All 27
