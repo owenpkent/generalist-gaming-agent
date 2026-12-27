@@ -97,7 +97,7 @@ class Body:
 
     def opening(self, obs, now):
         """Try one way to start at a time; a large, lasting change of screen means it worked."""
-        if self.tried and obs.elapsed_s - self.tried_at < OPEN_WAIT_S:
+        if self.tried and obs.elapsed_s - self.tried_at < OPEN_WAIT_S - 0.01:      # always the same wait: Repeat needs it
             return Action("skip")
         older = next((g for t, g in self.past if obs.elapsed_s - t >= OPEN_WAIT_S - 0.01), None)
         if older is None:
@@ -131,7 +131,7 @@ class Body:
     def start_playing(self, obs, now, why):
         self.state, self.event = "playing", why
         self.at, self.quiet, self.probe_until, self.alike_since = obs.elapsed_s, 0.0, None, None
-        self.recent, self.first, self.varied = [], now, 0.0
+        self.recent, self.first, self.varied, self.unlike = [], now, 0.0, []
         self.pressed, self.tapped = 0, set()          # since the screen last changed: how many inputs, which keys
         return self.brain.act(obs, now, np.zeros_like(now, bool))
 
@@ -139,8 +139,10 @@ class Body:
     def playing(self, obs, now, changed):
         """Hand over to the brain, unless nothing new has moved for a while."""
         front = self.at_front(obs, now)
-        if self.alike_since is None:
-            self.varied = max(self.varied, float((np.abs(now - self.first) > CELL_CHANGED).mean()))
+        if self.alike_since is None:                  # counted a second late: the menu coming back is not part of it
+            self.unlike.append((obs.elapsed_s, float((np.abs(now - self.first) > CELL_CHANGED).mean())))
+            while obs.elapsed_s - self.unlike[0][0] >= 1.0:
+                self.varied = max(self.varied, self.unlike.pop(0)[1])
         if front:
             self.ended_at = self.alike_since
             self.start_opening(obs, "back at a start screen", front)
