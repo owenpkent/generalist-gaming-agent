@@ -36,8 +36,8 @@ between, and brains can be swapped:
 | Brain | Idea | Needs a model |
 |---|---|---|
 | Tryout | Presses the listed controls at random. The floor to beat. Built | no |
-| 1. Experimenter | Tests what each control does, then plays from what it learned | no |
-| 2. Skill library | General skills (dodge, aim, steer, explore), and something picks between them | small |
+| 1. Experimenter | Tests what each control does, then plays from what it learned. Built | no |
+| 2. Skill library | General skills (dodge, aim, steer, explore), and something picks between them. Built with three skills: aim, explore, repeat. The base since 2026-12-26 (D21) | no, so far |
 | 3. One fast model | A vision model looks and acts as quickly as it can | yes |
 | 4. Watchers | A slow model writes small programs that watch every frame and react | yes, two roles |
 

@@ -2,7 +2,53 @@
 
 Newest first. Replays and raw runs stay on the machine that made them (`runs/` is gitignored).
 
-## 2026-12-26: Three brains compared: Tryout, Experimenter, Skill library (running)
+## 2026-12-26: Three brains compared: the skill library wins on all three seeds
+
+**Result: the skill library becomes the base** (D21). It has the highest average, and beats both others on every seed. All 27
+runs ended without errors.
+
+| Brain | Asteroid Capitalist, dollars | Off Line | Blarglike | Average score | Per seed (9, 10, 11) |
+|---|---|---|---|---|---|
+| Skill library | 1220, 1000, 1150 | 56, 94, 66 | 4, 3, 2 | **0.097** | 0.096, 0.099, 0.095 |
+| Experimenter | 830, 550, 760 | 57, 53, 82 | 4, 3, 2 | 0.069 | 0.073, 0.055, 0.079 |
+| Tryout | 780, 590, 990 | 41, 43, 35 | 2, 3, 3 | 0.063 | 0.063, 0.053, 0.073 |
+
+**Against the predictions:**
+
+- **Asteroid Capitalist: right order, too optimistic.** Ahead on every seed, but 1,123 on average, and only one run of three
+  reached the predicted 1,200. The development runs (1,390 and 1,450) were on the lucky side.
+- **Off Line: as predicted, about even with the Experimenter** (72 to 64 on average, and behind on two seeds of three).
+- **Blarglike: as predicted,** below 0.01 for all. Exploring did not earn more than pressing keys at random.
+- **Average: too optimistic,** 0.097 against 0.12.
+
+**What it does and does not show:**
+
+- **Most of the lead comes from one skill in one game:** Aim, in Asteroid Capitalist, gives 87% of the lead over the
+  Experimenter and 58% of the lead over Tryout. That is also the skill most likely not to carry over.
+- **The three seeds are not independent in Off Line.** The course is the same every time, and the first ten or so rounds of the
+  skill library and the Experimenter are nearly identical on all seeds.
+- **Repeat gets stuck.** On seed 9 it ended 7 rounds in a row at exactly 53, and on seed 11 it stayed between 59 and 66 for
+  the last 11. Varying only the end of the best round is not enough when the mistake was made earlier.
+- **Thinking is often too slow in Blarglike:** 26 to 27% of replies take over 0.08 seconds, 14 to 16% of decisions land one
+  tick late, and the skill library made 1,035 to 1,053 decisions there against 1,199 for the others.
+- **Blarglike ran at 0.62 to 0.65 speed for all three brains,** below our 0.95 limit. Leaving it out changes nothing in the order.
+- **When the predictions were written:** just before the first run started, at 5:09 PM. They were committed at 5:19 PM, when two
+  of the 27 runs had already finished. The text did not change in between, but the public history alone cannot show that. Next time: commit
+  first, then start.
+
+**Independent review, 2026-12-26 (automated, from the files alone): Fix first.** It recomputed the table and confirmed that the
+rule was applied correctly, that the agent reads no game names or scores, and that nothing carries over between games. Its
+findings, not fixed yet:
+
+1. **Explore can hold on to a real-time game that stands still while nobody presses anything.** In a made-up walk-and-jump game it stayed in
+   charge almost all the time and never jumped while walking.
+2. **A false game-over alarm can switch a running game to Explore** (from reading only).
+3. **Explore thinks too long:** it tries 78 distances for every key press.
+4. **Repeat is never dropped for lack of progress,** only when the screens stray.
+5. **The tests miss three planted mistakes:** Explore never dropped, no colour preference, and Explore not reset after a round.
+6. **Aim is never dropped,** even in a mouse game where clicking does nothing (from reading only).
+7. **Some positions and the colour preference were fitted to the games we have seen.** Not a broken rule, but a guess that may not carry over.
+8. **A possible division by zero** if two decisions carry the same time (from reading only, unlikely).
 
 Written before the runs. 4 minutes per game, the three games we can score, 3 new salts (`cmp-9` to `cmp-11`, agent seeds 9 to
 11), 27 runs, one at a time, on the Linux desktop. All three brains use the same body, which changed slightly today (D20).

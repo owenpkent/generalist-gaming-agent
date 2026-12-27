@@ -16,6 +16,14 @@ overturn.
 
 ## 2026-12-26
 
+### D21. The skill library becomes the base
+**Default,** by the rule written before the runs: 0.097 to the Experimenter's 0.069 and Tryout's 0.063, ahead on all three
+seeds (27 runs of 4 minutes, [log](experiments/log.md)).
+- **Tryout stays** as the yardstick. The Experimenter stays in use inside the library, for key games no skill fits.
+- **What it rests on:** 87% of the lead over the Experimenter is Aim in Asteroid Capitalist, a game used while building it. It is not shown
+  to play unseen games better.
+- **Turned down:** waiting for more seeds. They would repeat the same three games, and cannot answer that.
+
 ### D20. The skill library starts with three skills, picked by how the game behaves
 **Default.** Explore for games that wait for a key, Aim for mouse games where things move by themselves, Repeat for short
 rounds with keys. Everything else falls back to the Experimenter (keys) or random controls (mouse).
@@ -48,7 +56,7 @@ human level the contest uses. The two scales must not be averaged together (D11)
 
 ## 2026-12-25
 
-### D17. The Experimenter becomes the base, on a near tie
+### D17. The Experimenter becomes the base, on a near tie (replaced by D21)
 **Default.** The rule written before the first comparison was "higher average becomes the base". On the rerun it has
 0.071 to Tryout's 0.069, which is within the noise. It is adopted because the rule says so and because later brains can
 reuse its trials, not because it is shown to play better.
