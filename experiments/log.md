@@ -2,6 +2,96 @@
 
 Newest first. Replays and raw runs stay on the machine that made them (`runs/` is gitignored).
 
+## 2026-12-27: A pointing test for the small model, on our own games. Written, not run
+
+**No result yet.** When the test has run, the result goes above this text, and this text stays as it is.
+
+**Written before the run.** Brain 3's first version uses the model for one thing, the score (D28). "Where to point"
+was left out of it, and the reading test could not say whether the model knows where anything is. Our own games can
+say: their scripted players see the inner state, so every recorded picture comes with the true places.
+
+- **The test:** [scripts/point_test.py](../scripts/point_test.py) shows `qwen3.5:4b` one picture and the game's
+  controls text, and asks it to locate a thing. Two questions:
+  - **Its own thing:** "the thing that the player controls". Rooftop Run: the runner. Ice Burrow: the mole.
+  - **A target:** "one thing that the player should click on or move to next". Ice Burrow: any berry. Cargo Sort:
+    any crate on the belt. Gem Swap: either gem of any swap that lines up three.
+- **Two wordings,** each asked about every picture: for a point, and for a box, whose middle is taken. Both are the
+  model's own trained way of answering: JSON, on a grid of 0 to 1000 across the picture and down it. Thinking off, at
+  most 60 tokens. The picture is shrunk to 640 x 400, as brain 3 sends it.
+- **Right** means on the drawn thing, or within 8 pixels of it on the 800 x 500 screen. The picture is a little older
+  than the state saved with it, so a thing may be anywhere between where the row before had it and where this row has
+  it: the box that counts covers both. A picture is left out when something moved more than 40 pixels between the two
+  rows, or appeared or went. Within one recording, the same things in the same places are asked about once. A crate
+  counts while 8 pixels or more of it show.
+- **Pictures:** new seeds (`point-2a` to `point-2f`), not the ones used while building. Up to 40 per game and
+  question, spread evenly over the seeds: 200 in all, each asked in both wordings. The run stops if the count is not
+  200: `python scripts/point_test.py qwen3.5:4b runs/point_test_20261227/a ... /f --expect 200 --out ...`.
+
+| Game | Question | Pictures | One place for all would be right in | Counts for the rule |
+|---|---|---|---|---|
+| Rooftop Run | own thing | 40 | 40% | yes |
+| Ice Burrow | own thing | 40 | 8% | yes |
+| Ice Burrow | target | 40 | 10% | yes |
+| Cargo Sort | target | 40 | 52% | yes |
+| Gem Swap | target | 40 | 65% | no: one gem is an end of a good swap in 65% of the pictures |
+
+- **How they were recorded:** one minute per game and seed on three seeds, with the scripted players, one game at a
+  time. The players act at every chance, so the two grid games never stand still for two pictures in a row. The
+  recorder got `--rest N`: the player does nothing for N decisions after each move (Ice Burrow 3, Gem Swap 8). In
+  Cargo Sort the player clears each crate as it enters, so crates would only ever be at the right edge: there nobody
+  plays (`--rest 100000`) and the crates cross the whole belt. Gem Swap was recorded for half a minute on six seeds,
+  to see more boards. It still does not count: a swap low on the board stays good for a whole round.
+- **A game counts for a question** with 20 pictures or more, and only when no single place, given for every picture,
+  would be right in more than 60% of them. So the bar below is always 20 points above an answer that never looks.
+- **The rule,** at 640 pixels. A thing is pointed at in a game when 80% or more of the answers are right. Each wording
+  is judged by itself, and the rule is read from the wording that reaches the lower line; a wording for which
+  nothing can be said is passed over. The first line that applies:
+  1. **A target is pointed at in two games that count or more:** the next step for brain 3 is to give the model's
+     point to the Aim skill, tried on the sample games with new seeds. Our own games never rank versions (D11), so a
+     pass here allows the trial and says nothing about its result.
+  2. **Otherwise, its own thing is pointed at in both games:** the model finds what the player moves, not what
+     matters. No pointing is built: what moves with a key is something `sight.py` already finds without a model.
+  3. **Otherwise:** no pointing is built on this model as it is. Pointing waits for a trained model (D26), or for a
+     larger one that takes this test first.
+  If fewer than two games count for a question the rule needs, nothing is said and the test is recorded again.
+- **A second run as saved (800 x 500)** is reported, not part of the rule. If it passes where 640 does not, the test
+  is repeated on new seeds at that size before anything is built on it.
+- **Also printed, not part of the rule:** the share on or within 30 pixels of a thing, how far a miss is off, how many
+  different places the model named, and the time an answer takes.
+- **Seen while building,** on the practice seeds (`point-1`, `point-1b`, `point-1c`), before this was written:
+  - Two wordings of my own, asking for two bare numbers (in pixels, and on a grid of 0 to 1000): 30 answers, none on
+    the thing, and in the grid wording the model often answered in words. They were dropped.
+  - The two wordings used here, on 2 pictures per game and question: 6 of 20 answers on a thing (point 4 of 10, box
+    2 of 10). Five of the 14 misses were less than 10 pixels outside the box that counts.
+- **Prediction** (Claude, after seeing those 20 answers): line 3.
+  - Own thing, point wording: Rooftop Run about 60%, Ice Burrow about 50%. Neither reaches 80%.
+  - Target, point wording: Cargo Sort about 50%, Ice Burrow about 30%. Gem Swap about 30%, which is what pointing at
+    any gem would get (a median of 18 of the 64 gems counted in the practice pictures).
+  - The box wording does worse than the point wording in at least four of the five rows.
+  - On or within 30 pixels: 80% or more in Rooftop Run and in Cargo Sort. The model knows roughly where, not exactly.
+  - As saved: no row moves by more than 15 points, and the line stays 3.
+  - Speed: a median answer of about 350 ms at 640.
+- **What it cannot show:**
+  - Whether the model points as well in a game it has not seen. Ours are flat shapes on a plain ground; the sample
+    games have drawn art and clutter. A pass here is not a pass there, and a fail here is likely a fail there.
+  - Whether a rough point is enough. A skill could take the nearest moving thing to the model's point; that is not
+    tried here.
+  - Whether it picks the right thing among several. In Cargo Sort and Ice Burrow any crate or berry counts, and in
+    Gem Swap one end of a swap is asked for, not the pair.
+  - Anything about a menu or a button: only pictures of play are asked about.
+  - One model, one run per size, at temperature 0.
+- **Reviewed before the run,** from the files alone, by a reviewer that asked no model: "Fix first". Fixed before
+  anything was asked:
+  - All 40 Cargo Sort pictures came from one seed. With nobody playing, its crates are in the same places on every
+    seed, and pictures with the same places were asked about once. Now that holds within one recording only.
+  - "The wording that does better" could be read two ways. It is the lower line, and the script prints it.
+  - A crate showing only in part was drawn but did not count, so a right answer could be marked wrong.
+  - The best single place was searched on a grid of 10 pixels, which could miss it. It is now found exactly.
+  - This entry said three practice misses were under 10 pixels. There were five.
+  - The reviewer checked the true places of all four games against their drawing code and against the pictures.
+- **Planted mistakes:** 44 in the script, one at a time. [tests/test_point_test.py](../tests/test_point_test.py)
+  fails on every one: 39 by a failed check, 5 by a crash that follows from the mistake.
+
 ## 2026-12-27: Brain 3 plays the four sample games: it runs, and in 2 minutes it is brain 2, decision for decision
 
 **A check that it runs, not a comparison.** No prediction was written, the seeds are the default ones and there is one

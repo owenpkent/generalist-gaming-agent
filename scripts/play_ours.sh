@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Let the scripted player play one of our own games in the contest's runner, with a hidden browser.
-#   scripts/play_ours.sh GAME MINUTES [--record DIR]
+#   scripts/play_ours.sh GAME MINUTES [--record DIR [--rest N]]
 set -euo pipefail
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 export GGA_HEADLESS=1

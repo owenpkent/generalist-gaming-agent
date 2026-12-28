@@ -1,9 +1,11 @@
 """Scripted players for our own games: they see the game's inner state, but act through the same tools and at the
 same 200 ms decision points as the agent. Used for reference scores, and with --record for labelled examples.
 
-    scripts/play_ours.sh GAME MINUTES [--record DIR]      (sets up the runner, then starts this file)
+    scripts/play_ours.sh GAME MINUTES [--record DIR [--rest N]]      (sets up the runner, then starts this file)
 
-GGA_SEED_SALT picks the seed, as it does for run_local.sh.
+GGA_SEED_SALT picks the seed, as it does for run_local.sh. With --rest N the player does nothing for N decisions
+after each thing it does, so a recording also shows the game standing still, or with a large N a game nobody is
+playing. No reference score should come from such a run.
 """
 import json
 import os
@@ -88,14 +90,14 @@ def cargo_sort(s):
     return None
 
 
-def play(game_id, minutes, record=None):
+def play(game_id, minutes, record=None, rest=0):
     salt = os.environ.get("GGA_SEED_SALT")                      # as gga.runner does: the same salt, the same game
     if salt:
         os.environ["GGA_SEED"] = str(zlib.crc32(f"{salt}:{game_id}".encode()) & 0xFFFFFFFF)
     player, game, log = globals()[game_id], Game(game_id), []
     try:
         game.initialize({"minutes": minutes})
-        busy = 0
+        busy = rested = 0
         while not game.is_terminal():
             obs = game.get_observation()
             if obs.info.get("remaining_s") == 0.0:
@@ -103,7 +105,11 @@ def play(game_id, minutes, record=None):
             s = game._run(game._browser.page.evaluate("() => globalThis.__ours.state()"))
             action = None
             if obs.program_left_s <= 0.05 and busy <= 0:
-                action = player(s) if s["state"] == "playing" else begin(s)
+                if s["state"] != "playing":
+                    action = begin(s)
+                elif rested >= rest:
+                    action = player(s)
+            rested = 0 if action and s["state"] == "playing" else rested + 1
             busy = 1 if action and action[0] != "skip" else busy - 1          # let the last input arrive first
             tool, params = action or ("skip", {})
             result = game.handle_tool(tool, params)
@@ -124,4 +130,4 @@ if __name__ == "__main__":
     folder = Path(sys.argv[4]) if sys.argv[3:4] == ["--record"] else None
     if folder:
         folder.mkdir(parents=True)
-    print(json.dumps(play(sys.argv[1], float(sys.argv[2]), folder)))
+    print(json.dumps(play(sys.argv[1], float(sys.argv[2]), folder, rest=int(sys.argv[6]) if sys.argv[5:6] == ["--rest"] else 0)))
