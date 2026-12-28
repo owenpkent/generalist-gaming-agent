@@ -2,6 +2,44 @@
 
 Newest first. Replays and raw runs stay on the machine that made them (`runs/` is gitignored).
 
+## 2026-12-27: Brain 3 against brain 2, ten minutes a game. Written, not run
+
+**No result yet.** When the runs are done, the result goes above this text, and this text stays as it is.
+
+**Written before the runs.** In 2 minutes brain 3 plays as brain 2 does, decision for decision (below). Contest games
+last 10 minutes, and free play can only get a turn after a minute that earned nothing. So this asks two things: does
+brain 3 ever play differently in 10 minutes, and does it then score more?
+
+- **The runs:** 10 minutes each, new seeds 21 to 26 (salts `cmp-21` to `cmp-26`, agent seeds the same), with the model
+  in WSL (D29). Off Line, Asteroid Capitalist and Blarglike on all six seeds. Cavebots on the first three only: it has
+  no reader, so it can show free play and faults but never a score. 42 runs: `long_20261227`, played by
+  [scripts/compare.sh](../scripts/compare.sh).
+- **Two games at once, where the machine keeps up.** Owen allowed 16 cores for this night, two games at once. The
+  two brains play the same game and seed side by side, on 8 cores each, and swap cores on even seeds. In a speed check
+  before this was written (2 minutes, seeds 90 to 92, brain 3 with its model), Off Line and Asteroid Capitalist ran at
+  1.00 side by side. Blarglike ran at 0.93 to 0.94 and Cavebots at 0.92, under the 0.95 bar, so those two are played one
+  at a time, where Blarglike ran at 0.99. Cavebots was not timed alone tonight.
+- **A slow run,** under 0.95: both brains play that game and seed again, once, after the batch. If one is slow again,
+  the seed is left out. With fewer than four whole seeds nothing is said. Cavebots, never counted, is not repeated.
+- **The measure:** the average score over the three games with a reader, for each seed.
+- **The rule.** The first line that applies:
+  1. **Brain 3 is higher on average, and on every seed but at most one:** it becomes the version to put on Kaggle
+     after the no-model base.
+  2. **Brain 3 is lower on average, and on every seed but at most one:** it is not submitted as it is.
+  3. **Otherwise:** no difference is shown, and brain 2 stays the base. If free play also had less than 5% of the play
+     in all three games, the score alone gives brain 3 too little to do in games like these, and the next work on it
+     is something else for the model to do, not a fine-tuning of the slices.
+- **How often luck passes line 1:** with two equal brains and six seeds, at most about 1 time in 9 (7 of 64).
+- **Prediction** (Claude, after the speed check, in which free play took 27% of one 2-minute Blarglike run at reduced
+  speed, for 2 points against 1): line 3.
+  - Off Line and Asteroid Capitalist: free play under 5%, and the two brains within 10% of each other. The library
+    earns there all the time.
+  - Blarglike: free play between 5 and 30%, both brains under 0.02.
+  - Cavebots: free play in at least one of the three runs.
+  - The averages differ by less than 0.01.
+- **What it cannot show:** anything about unseen games. All three games were used while building the skills, and the case
+  brain 3 is made for, a game where the library's pick earns nothing, may not be among them.
+
 ## 2026-12-27: The Kaggle rules and overview pages are read: nothing blocks our approach, and submissions are 1 a day
 
 Read in full in a browser (a plain fetch returns only the page title). The points are in the [plan](../PLAN.md).
