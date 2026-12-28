@@ -438,6 +438,7 @@ this entry was first committed, so nothing above was edited after a run.
 **Result: the change passes its rule (D27), but covers less than it set out to.** In the made-up game a still scene of
 up to 6 s that looks like play no longer costs the game. A card that fills the screen still does (review, below). In
 the sample games the change costs Blarglike 3.2 s once, and changes nothing else. Whether it stays is Owen's choice.
+Owen chose the same day to keep it as it is, with the review's findings left open as known limits (D27).
 
 **Sample games** (`hold_restart_20261227` against `merged_body_20261227`), 599 decisions each:
 

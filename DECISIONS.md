@@ -108,7 +108,9 @@ at it with `GGA_MODEL_HOST`.
   restart key within a second (2 games lost at 7 cards of 3 s, before and after this change). A brief that names start
   and restart in one sentence gets no protection, and one that says "play" and "retry" for the same key has that
   key held back once. A still help page in a game with a restart key is left more slowly.
-- **Whether it stays is Owen's choice.** It passed the rule written before its runs, and the review says Fix first.
+- **It stays as it is (Owen, 2026-12-27).** It passed the rule written before its runs, and the review says Fix
+  first. The open findings above are kept as known limits, not patched: the next effort goes to the rules page and
+  a first submission.
 - **The 6 s is a judgement.** No sample game has a still scene to measure.
 - **Turned down:** holding back every time (3 s at each game over in a game like Blarglike), holding back Escape as
   well (it is needed to leave a still help page, and neither way is tested on a real game), and remembering what an
