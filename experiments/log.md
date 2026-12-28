@@ -30,7 +30,7 @@ This is the same test with that one thing changed.
   and say plainly what to collect. The sample games' own descriptions do name what to go for and what to avoid, in
   the same length. And finding a thing to go for is not yet scoring.
 
-## 2026-12-28: The larger model points exactly, but takes the player for the goal: still no pointing
+## 2026-12-28: The larger model points exactly in three games of four, but not at the right thing in two: still no pointing
 
 **Result.** By the rule written below it is line 3, for `qwen3.5:27b`: a target is pointed at in one game that counts (Cargo
 Sort), and the rule asks for two. No pointing is built on it as it is (D33). One run per model and size on 200 new
@@ -50,12 +50,12 @@ Answers on the thing, of 40, in the point and the box wording:
 - **The bar** is 32 of 40. By the script's own older rule the 27B model reaches line 2 at both sizes: its own thing is
   pointed at in both games. The 4B model is on line 3 again, as in D30, on new pictures.
 - **Its aim is no longer the problem.** Looked at after the run, so a thing seen and not a thing tested. In Ice Burrow
-  the 27B model's answer lies on the mole or on a berry in 155 of 160 at 640 and 157 of 160 as saved. In Gem Swap all 40 point answers
-  lie on a gem, at both sizes.
-- **What it gets wrong is which thing is which.** Asked for the target in Ice Burrow, it names the mole in 29 and 31 of 40 at 640,
+  the 27B model's answer lies on the mole or on a berry in 155 of 160 at 640 and 157 of 160 as saved. Gem Swap says
+  nothing about aim: its gems fill the board, so nearly any answer on the board lies on one.
+- **In Ice Burrow it mixes up which thing is which.** Asked for the target in Ice Burrow, it names the mole in 29 and 31 of 40 at 640,
   and in 22 and 24 as saved. Asked for its own thing, it names a berry in 7 or 8 of 40. Nothing in the picture says which of two
-  round spots is the player, and the question gives it only the controls. In Gem Swap it names a gem, but seldom one that
-  makes a match.
+  round spots is the player, and the question gives it only the controls. Gem Swap is another failing: it names a gem,
+  but seldom one that makes a match.
 - **Size of picture:** it matters for the 27B model in one row only, the Ice Burrow target (8 against 17). The loss at
   640 that the 4B model has in Rooftop Run (2 against 38) is there again, and the 27B model does not have it.
 - **Time:** a median answer of 846 ms at 640 and 915 ms as saved, against 274 and 296 for the 4B model, with no game
@@ -66,6 +66,7 @@ Answers on the thing, of 40, in the point and the box wording:
   did not fall. About 1 s at 640: 846 ms.
 - **What follows (D33):** the question to try next is telling the model more about the game, not a larger model. The contest
   gives every game a description, and this test does not pass it on.
+- **Recounted by a reviewer** with code of its own: every count holds. It asked for the Gem Swap and title wording above.
 - **Not tested:** that idea, the sample games, a model asked while a game runs, and anything about Kaggle's machine.
 
 ## 2026-12-28: In ten-minute games brain 3 still plays as brain 2: no difference shown
@@ -83,14 +84,18 @@ and the next work on brain 3 is something else for the model to do, not a fine-t
 
 Brain 3 was higher on 2 of 6 seeds, lower on none, the same on 4.
 
-- **Nearly all of the 0.0016 is not brain 3's doing.** On seed 26 of Asteroid Capitalist (1,290 against 1,130) free
+- **Nearly all of the lead (0.0017 before rounding) is not brain 3's choice.** On seed 26 of Asteroid Capitalist (1,290 against 1,130) free
   play never had a turn. One decision of brain 2, at 6 minutes, reached the game one tick late, and the two games went apart
-  from there. The one difference in score that free play made is Blarglike, seed 25: 4 against 2.
+  from there. The delay was the runner's (a slow screenshot), not the brain's. Four decisions came late in the 42 runs, all
+  in runs of brain 2. Free play came before a different score once, in Blarglike on seed 25: 4 against 2. It did not score
+  those points itself: it played from 68 to 100 s, and the library reached 3 and 4 after 5 and 6 minutes, in a game that had
+  gone another way.
 - **Why free play hardly ever gets a turn in Blarglike,** the one counted game where the library earns almost nothing:
-  - **The model reads the score wrongly there.** 67 of 223 numbers were within our reader's range, against 1,585 of 1,610 in
-    Off Line and 1,611 of 1,678 in Asteroid Capitalist. It keeps naming 49, 47 and 37. Going from 1 to 49 looks like earning.
-  - **It reads too seldom.** 25 to 45 numbers in 10 minutes is one to two in a slice of 30 s, and a slice with fewer than
-    three is not judged.
+  - **The model reads the score wrongly there.** 67 of 223 numbers were right, against 1,585 of 1,610 in Off Line and
+    1,611 of 1,678 in Asteroid Capitalist. Right means between the lowest and the highest score our reader logged from 5 s before
+    the answer to 1 s after it. It keeps naming 49, 47 and 37. Going from 1 to 49 looks like earning.
+  - **Most slices are not judged,** because fewer than three numbers were read in them: 25 to 45 numbers came in 10 minutes. The
+    reviewer replayed the chooser: 33 of 112 slices were judged, and 17 of those saw a gain, mostly a false one.
 - **Cavebots** (three seeds, no reader): free play had one slice on two of them, 5% of the play. The numbers read jump
   between two or more on the screen (17 and 49, 5 and 30). Nobody here can say whether it helped.
 - **What ten minutes add to four:** in Asteroid Capitalist brain 2 had 77 to 100% of its final best after 4 minutes, and in
@@ -102,6 +107,9 @@ Brain 3 was higher on 2 of 6 seeds, lower on none, the same on 4.
 - **The marking script changed after the batch had started,** on a reviewer's findings and before any ten-minute result was
   seen: it counts the model's answers, applies the rule itself, and needs all three games for a seed. The rule did not
   change.
+- **Recounted by a reviewer** with code of its own: the table, the rule and the counts hold (one reading more in Asteroid
+  Capitalist). "Fix first" for the wording of two explanations, corrected here: what free play did on seed 25, and
+  how much the rare readings explain.
 - **What it does not show:** that a model cannot help. It read the score well in the two games where nothing hung on it, and
   badly in the one where something did. Unseen games were not tried.
 
