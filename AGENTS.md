@@ -19,6 +19,7 @@ Update this section when the layout changes.
 - `games/`: our own practice games. `kit.js` holds menus, endings, input, look and score; each HTML file holds one game.
 - `scripts/`: `wsl_setup.sh` sets up the runner in `~/gga` (once), `run_local.sh` plays games, `summarize.py` prints
   the table, `add_our_games.py` puts `games/` into the
+  runner and `add_pack_games.py` the practice pack, when it is in `data/gga-practice-pack` (D37), into the
   runner (called by the others), `play_ours.sh` runs `scripted_play.py`, which plays our own games with sight of their
   inner state, for reference scores (D10, D18). `time_model.py` times a local vision model on saved frames, and
   `read_test.py` marks what it reads on them against our readers' log (D25). `point_test.py` marks where it points,
@@ -36,7 +37,8 @@ Update this section when the layout changes.
 
 - **The agent never learns which game it is playing.** No game names, ids or per-game rules in `gga_agent/` (D6).
 - **The agent sees only what a player sees.** Nothing in `gga_agent/` may read a score, a reader or a game's state.
-- **Our own games never rank versions** (D11).
+- **Our own games never rank versions** (D11). Nor does the building half of the practice pack, and its comparison
+  half is played only in a comparison (D37, the split is in `experiments/log.md`).
 - **Write the prediction and the rule for deciding in `experiments/log.md` before a comparison starts.** Never edit
   them afterwards; add the result above them.
 - **A comparison uses new seeds,** not the ones used while building.

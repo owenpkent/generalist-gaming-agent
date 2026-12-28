@@ -22,6 +22,33 @@ row says otherwise: the papers have not been read in full, and their results are
 | ARC-AGI-3: A New Challenge for Frontier Agentic Intelligence | [2603.24621](https://arxiv.org/abs/2603.24621) | `ARC-AGI-3-2026-2603.24621.pdf` | `e5681d56242b` | Working out unknown rules without instructions. Turn-based. |
 | Towards Generalist Game Agents: A Survey of Foundation Models in Virtual Worlds | [2605.09965](https://arxiv.org/abs/2605.09965) | `Survey-2026-2605.09965.pdf` | `f7035bef714b` | Survey: start here for the wider field. |
 
+## Other teams' public notebooks
+
+Read for ideas, which are written again as our own and credited (D37). Read on 2026-12-28, from the pages' own
+text. Their figures are theirs, not checked here.
+
+- **[GGA 0.410, Adaptive Coach + Failure Notes](https://www.kaggle.com/code/alexchilton/gga-0-410-adaptive-coach-failure-notes)**
+  (alex chilton, Apache 2.0). By its own account a reading of other people's agent (dosjannazirbayev's v34, by way of
+  flexonafft), with credits to about a dozen more. What runs:
+  - **A fast actor and a coach.** The actor answers every step. One coach conversation a game runs in the background, and
+    its replies become the actor's notes. The model is Qwen3.8-Flash-Next at 4 bits.
+  - **The coach says whether the game is live or by turns.** By turns, a move is played once and the actor waits for a
+    still screen. This is the "play style" of D37.
+  - **The coach writes small controllers** for fast games: a function that runs every 0.2 s on the pixels (motion,
+    colour, position). This is what our plan calls Watchers.
+  - **Failure notes:** after a game over the coach writes one cause and one change, and the last three go into later
+    prompts. A score that stays flat over three coach calls and 45 s brings a warning to change course.
+  - **The four sample games are played by scripted solvers** (Tong Hui Kang's), and every other game by the model.
+  - **Its own measurements:** the same code read 0.410 and 0.358 on the board. Fine-tuning did not help, and a larger
+    model did (2B to 35B: about +0.23 on ten held-out games). A fast controller with no language model scored 0.014
+    to 0.021, even when it searched with the true score.
+- **[The practice pack](https://www.kaggle.com/datasets/teddybrown414/gga-practice-pack)** (teddybrown414): the 14
+  games we test on (D37, [log](../experiments/log.md)).
+- **Forum, [topic 766155](https://www.kaggle.com/competitions/generalist-gaming-agent/discussion/766155)** (Arizal
+  Muluk): three pack games score 0 for every agent. For two public notebooks the pack and the board agreed on the
+  order. Taking the sample-game solvers to score about 1, those notebooks' mean on the hidden public games comes to
+  0.10 and 0.15.
+
 ## Organisers' site
 
 `site/` holds the pages and raw leaderboard data from [generalistgaming.org](https://generalistgaming.org/),

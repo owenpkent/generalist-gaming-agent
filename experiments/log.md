@@ -2,6 +2,23 @@
 
 Newest first. Replays and raw runs stay on the machine that made them (`runs/` is gitignored).
 
+## 2026-12-28: Brain 4's 2 minutes on the four sample games: it runs, and in one game it now moves the Core
+
+**A check that it runs, not a result.** One run a game (`check_watchers_20261228`), no errors, speed 0.97 to 1.00.
+
+| Game | Raw | Score | What brain 4 did |
+|---|---|---|---|
+| Asteroid Capitalist | 1,180 | 0.2049 | no new move in 599 decisions, as its brief names none |
+| Off Line | 53 | 0.0679 | the same |
+| Blarglike | 2 | 0.0011 | the same |
+| Cavebots | not scored | | 195 hovers with a key and 103 right clicks in 599 decisions, none refused |
+
+- **In Cavebots the right clicks do what the brief says:** the last picture shows "Order: move here", and the Core out
+  of its tunnel, on open ground with mutants around it. Whether it then lasts longer or shorter is not known: there is
+  no reader for this game here. Leaving the tunnel at random may well be worse, which is the case for a model that
+  reads what the game is about (D37).
+- **Not compared with brain 2:** one run, and three of the four games are played the same by design.
+
 ## 2026-12-28: The practice pack is split in two, written before any of its games is played
 
 The pack is `teddybrown414/gga-practice-pack`, version 2 (D37): 14 games with score readers, downloaded today into

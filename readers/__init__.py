@@ -12,9 +12,11 @@ These are estimates of the official score, not copies of it:
 - blarglike: the game's own floor x nutrients value, which it updates once per move.
 - our own games: the score the game shows, through kit.js.
 - cavebots: no reader. It is compiled WebAssembly, so its local score stays None.
+- the practice pack's games (D37): the pack's own readers, taken as they are.
 """
 import hashlib
 import json
+from pathlib import Path
 
 from ..spec import ASSETS
 from ..state import Hook, Reader, reader_js
@@ -73,4 +75,14 @@ OURS = tuple(Reader(
 ) for name, row in json.loads((ASSETS.parent / "games.json").read_text())["games"].items()
     if row["entry"].startswith("Ours/"))
 
-READERS = {r.game: r for r in (OFF_LINE, ASTEROID_CAPITALIST, BLARGLIKE, *OURS)}
+# The practice pack's readers (D37), when scripts/add_pack_games.py has put its definitions beside this file. They are
+# its author's work and are not in this repo. Each names a game file, its hash, and the JavaScript to add to it.
+_PACK = Path(__file__).with_name("pack.json")
+PACK = tuple(Reader(
+    game=name,
+    hooks=tuple(Hook(path=h["path"], sha256=h["sha256"], replace=tuple(map(tuple, h.get("replace", ()))),
+                     append=reader_js(h["body"]) if h.get("body") else "") for h in row["hooks"]),
+    aggregation=row.get("aggregation", "max"),
+) for name, row in (json.loads(_PACK.read_text()) if _PACK.exists() else {}).items())
+
+READERS = {r.game: r for r in (OFF_LINE, ASTEROID_CAPITALIST, BLARGLIKE, *OURS, *PACK)}
