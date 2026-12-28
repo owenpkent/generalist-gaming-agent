@@ -27,12 +27,12 @@ One body that starts and restarts any game ([gga_agent/body.py](gga_agent/body.p
 play it ([gga_agent/brains/](gga_agent/brains/)). Entry points are in [agents/](agents/), results in
 [experiments/log.md](experiments/log.md), and what was decided and why in [DECISIONS.md](DECISIONS.md).
 
-| Entry | Brain | State, 2026-12-27 |
+| Entry | Brain | State, 2026-12-28 |
 |---|---|---|
 | [agents/tryout.py](agents/tryout.py) | Presses the listed controls at random | the floor to beat |
 | [agents/experimenter.py](agents/experimenter.py) | 1. Tests what each control does, then plays from that | built |
 | [agents/skills.py](agents/skills.py) | 2. Skill library: aim, explore, repeat | the base (D21) |
-| [agents/thinker.py](agents/thinker.py) | 3. Thinker: the skill library, and a small vision model that reads the score for it | a first version (D28). In 2 minutes on each sample game it played exactly as brain 2 does |
+| [agents/thinker.py](agents/thinker.py) | 3. Thinker: the skill library, and a small vision model that reads the score for it | a first version (D28). In 10 minutes on each sample game it scored no differently from brain 2 (D32) |
 
 Brain 4 (Watchers) is not built. What each brain is for is in [PLAN.md](PLAN.md).
 

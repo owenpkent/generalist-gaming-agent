@@ -16,6 +16,20 @@ overturn.
 | May a brain run its model beside the play, in a thread of its own, inside the contest's runner? Brain 3 does so in the local runner (D28); the contest's own is not tried. Its files, read 2026-12-27, do not forbid it (D31) | brain 3's first submission |
 | How is a model served inside a Kaggle submission, with no internet? Here we timed it through Ollama. Its files allow a server on localhost (D31); none is tried there | January 31 |
 
+## 2026-12-28
+
+### D32. Brain 2 stays the base, and brain 3's slices are not tuned further
+
+- **Decided by a rule written before the runs** ([log](experiments/log.md)): 42 games of 10 minutes, six seeds. The rule is
+  Claude's, and Owen allowed the machine for the night.
+- **What:** brain 3 as D28 has it is not better or worse than brain 2 in the sample games. It is nearly the same player: free
+  play had 0%, 0% and 0.9% of the play. So the time-slices are left as they are, and the next work on brain 3 is another
+  thing for the model to do.
+- **Why the score alone is too little:** where the score is read well (Off Line, Asteroid Capitalist) the library is already
+  earning. Where the library earns nothing (Blarglike) the model reads the score wrongly in 7 of 10 answers and too seldom to
+  judge a slice.
+- **Not decided here:** what the other thing is. Pointing waits for a model that can do it (D30).
+
 ## 2026-12-27
 
 ### D31. A submission is one notebook that carries our code, made from the repo by a script
@@ -74,6 +88,7 @@ at it with `GGA_MODEL_HOST`.
 - **In the sample games, 2026-12-27:** 2 minutes each, it ran without errors and made the skill library's
   decisions, one for one: free play never got a turn ([log](experiments/log.md)). Whether it ever scores
   differently from brain 2 is not shown.
+- **In 10 minutes, 2026-12-28:** nearly the same (D32).
 - **What the first version does:** every 2 s the model is asked for the score, in a thread beside the play, so no
   decision waits for it. When the library's own pick has earned nothing over two slices of 30 s of play, the plain play
   underneath it (the Experimenter, or random controls with a mouse) gets one slice. If that earns, it keeps the game,

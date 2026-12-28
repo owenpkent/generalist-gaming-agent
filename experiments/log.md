@@ -2,6 +2,43 @@
 
 Newest first. Replays and raw runs stay on the machine that made them (`runs/` is gitignored).
 
+## 2026-12-28: In ten-minute games brain 3 still plays as brain 2: no difference shown
+
+**Result.** By the rule written below it is line 3, with free play under 5% in every counted game: brain 2 stays the base,
+and the next work on brain 3 is something else for the model to do, not a fine-tuning of the slices. 42 runs
+(`long_20261227`), all ended without errors, all six seeds whole, no run repeated.
+
+| Game (average of six seeds) | Brain 2, raw | Brain 3, raw | Brain 2, score | Brain 3, score | Free play | Seeds played alike to the end |
+|---|---|---|---|---|---|---|
+| Asteroid Capitalist | 1,373 | 1,400 | 0.2384 | 0.2431 | 0% | 5 of 6 |
+| Off Line | 87 | 87 | 0.1112 | 0.1112 | 0% | 6 of 6 |
+| Blarglike | 3.5 | 3.8 | 0.0028 | 0.0031 | 0.9% | 5 of 6 |
+| All three | | | 0.1175 | 0.1191 | | |
+
+Brain 3 was higher on 2 of 6 seeds, lower on none, the same on 4.
+
+- **Nearly all of the 0.0016 is not brain 3's doing.** On seed 26 of Asteroid Capitalist (1,290 against 1,130) free
+  play never had a turn. One decision of brain 2, at 6 minutes, reached the game one tick late, and the two games went apart
+  from there. The one difference in score that free play made is Blarglike, seed 25: 4 against 2.
+- **Why free play hardly ever gets a turn in Blarglike,** the one counted game where the library earns almost nothing:
+  - **The model reads the score wrongly there.** 67 of 223 numbers were within our reader's range, against 1,585 of 1,610 in
+    Off Line and 1,611 of 1,678 in Asteroid Capitalist. It keeps naming 49, 47 and 37. Going from 1 to 49 looks like earning.
+  - **It reads too seldom.** 25 to 45 numbers in 10 minutes is one to two in a slice of 30 s, and a slice with fewer than
+    three is not judged.
+- **Cavebots** (three seeds, no reader): free play had one slice on two of them, 5% of the play. The numbers read jump
+  between two or more on the screen (17 and 49, 5 and 30). Nobody here can say whether it helped.
+- **What ten minutes add to four:** in Asteroid Capitalist brain 2 had 77 to 100% of its final best after 4 minutes, and in
+  Off Line 56 to 100%. Off Line spends about 11% of the time at game over.
+- **Speed:** 0.98 or better in all counted runs. Cavebots ran at 0.95 to 0.96 alone, one run just under the bar.
+- **The prediction:** line 3, right. The averages within 0.01, right. Free play in at least one Cavebots run, right.
+  Off Line and Asteroid Capitalist with free play under 5% and averages within 10%, right. Blarglike with free play
+  between 5 and 30%, wrong: 0.9%. Both under 0.02 there, right.
+- **The marking script changed after the batch had started,** on a reviewer's findings and before any ten-minute result was
+  seen: it counts the model's answers, applies the rule itself, and needs all three games for a seed. The rule did not
+  change.
+- **What it does not show:** that a model cannot help. It read the score well in the two games where nothing hung on it, and
+  badly in the one where something did. Unseen games were not tried.
+
 ## 2026-12-27: The pointing test for a larger model, qwen3.5:27b. Written, not run
 
 **No result yet.** When the test has run, the result goes above this text, and this text stays as it is.

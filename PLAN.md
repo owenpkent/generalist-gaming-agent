@@ -38,7 +38,7 @@ between, and brains can be swapped:
 | Tryout | Presses the listed controls at random. The floor to beat. Built | no |
 | 1. Experimenter | Tests what each control does, then plays from what it learned. Built | no |
 | 2. Skill library | General skills (dodge, aim, steer, explore), and something picks between them. Built with three skills: aim, explore, repeat. The base since 2026-12-26 (D21). A second version, built around finding the player, was dropped (D24) | no, so far |
-| 3. Thinker | A small vision model looks every few seconds and writes one line: which skill, where to point, the score it reads. The skill library does the pressing (D25). A first version is built, in which the model reads only the score and a pick that earns nothing gives way to free play (D28). In 2 minutes on each sample game it played exactly as brain 2 does. The model does not point well enough on our own games, so "where to point" stays out (D30). Until 2026-12-27 this was one fast model pressing the keys itself, which needs training (D26) | yes |
+| 3. Thinker | A small vision model looks every few seconds and writes one line: which skill, where to point, the score it reads. The skill library does the pressing (D25). A first version is built, in which the model reads only the score and a pick that earns nothing gives way to free play (D28). In 10 minutes on each sample game it played almost exactly as brain 2 does, and scored no differently (D32). The model does not point well enough on our own games, so "where to point" stays out (D30). Until 2026-12-27 this was one fast model pressing the keys itself, which needs training (D26) | yes |
 | 4. Watchers | A slow model writes small programs that watch every frame and react | yes, two roles |
 
 This order needs the least hardware first, and later brains can reuse earlier parts.
@@ -100,7 +100,7 @@ Carried over from earlier research projects. None has been tested on these games
 |---|---|---|
 | Jan 4 | Rules page read (done 2026-12-27: nothing in it blocks our approach). Body starts and restarts all four sample games (done 2026-12-25). | the rules block our approach |
 | Jan 11 | Four practice games built and played. Experimenter beats Tryout. First Kaggle submission. | |
-| Jan 24 | Skill library and thinker (brain 3) playing locally. The skill library is the base (2026-12-26, D21). A first thinker plays (2026-12-27, D28), so far no differently from the skill library. | |
+| Jan 24 | Skill library and thinker (brain 3) playing locally. The skill library is the base (2026-12-26, D21). A first thinker plays (2026-12-27, D28), and scores no differently from the skill library in 42 games of 10 minutes (2026-12-28, D32). The submission notebook is made and checked here, not uploaded (D31). | |
 | Jan 31 | Thinker on Kaggle. **Go/no-go.** | best version without sample-game scripts scores less than 0.05 above the no-model base |
 | Feb 14 | Watchers playing. All four compared, with replays. | |
 | Feb 22 | Entry confirmed. Best two versions picked. | |
