@@ -2,6 +2,24 @@
 
 Newest first. Replays and raw runs stay on the machine that made them (`runs/` is gitignored).
 
+## 2026-12-28: The practice pack is split in two, written before any of its games is played
+
+The pack is `teddybrown414/gga-practice-pack`, version 2 (D37): 14 games with score readers, downloaded today into
+`data/gga-practice-pack` (gitignored). Its 132 lines of Python and its reader definitions were read before anything ran:
+they copy the harness, link the games and add the readers, and reach no network.
+
+- **Left out of both halves:** `a_dark_room`, `bounce_back`, `pulsegrid`. A participant reports that they score 0 for
+  every agent. Not checked here.
+- **The rule for the split,** fixed before playing: the other 11 ids in alphabetical order, taken in turn.
+  - **Building half** (1st, 3rd, ...): `black_hole_square`, `canvas_td`, `g2048`, `progress_knight`, `radius_raid`,
+    `zero_volt_x`. Played as often as wanted, and never used to rank versions.
+  - **Comparison half** (2nd, 4th, ...): `canvas_cruiser`, `elematter`, `klondike`, `puttlab`, `space_huggers`. Not played
+    until a comparison whose prediction and rule are written here first.
+- **Already seen of the comparison half:** the briefs of all 14 games, read when the pack was unpacked. Three of the
+  five name a drag or the right button, so brain 4 will differ from brain 2 there. Nothing was tuned on that.
+- **Raw values are compared, not scores from 0 to 1:** the pack's human references are rough guesses by its author.
+- **The agent gets only the brief,** as for a hidden game: no id, title or genre.
+
 ## 2026-12-28: Brain 4's first stage is built: the rest of the mouse (made-up games only)
 
 **A check that it works, not a result.** No real game was played: that needs a time window. The brain is
