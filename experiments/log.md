@@ -2,6 +2,22 @@
 
 Newest first. Replays and raw runs stay on the machine that made them (`runs/` is gitignored).
 
+## 2026-12-28: The first submission is sent; no score yet
+
+Brain 2 from commit `0dcb24a`, sent at about 12:55 (MST) as version 1 of a private Kaggle notebook. Kaggle shows it as
+running. The score goes above this entry when it comes, in about 6 hours by the contest's own estimate.
+
+- **The saved version ran on Kaggle in 30 s,** before it was submitted: Python 3.13.18, no accelerator, Internet off.
+  The check cell passed there (slowest answer 0.01 s), the contest's server loaded the agent and wrote the placeholder.
+- **The data is mounted at** `/kaggle/input/competitions/generalist-gaming-agent`. The notebook found it by searching.
+- **Read on the contest's pages today,** and not known here before:
+  - A failed run still uses up the day's one submission (a participant's report in the staff's topic on the limit).
+  - The same notebook submitted again "typically moves by 0.001 to 0.01" where the agent's replies or timing vary
+    (Data page). That is smaller than the 0.02 we took from another team's repeats.
+  - CPU notebooks are allowed, up to 9 hours.
+- **Not known:** whether the games in the scored run are drawn on the notebook's own machine. If they are, a machine
+  with no accelerator may have too few cores for full speed: eight were needed here (D22). A low score would be checked for this first.
+
 ## 2026-12-28: What is expected of the first submission, written before it
 
 Brain 2 from commit `0dcb24a`, no model (D35). Not submitted yet. The score goes above this entry, and this entry is

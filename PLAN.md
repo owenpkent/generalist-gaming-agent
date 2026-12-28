@@ -126,8 +126,8 @@ Read in full on 2026-12-27. Before that, these points came from participants' re
 - **Team:** at most 5.
 - **Contest files must not be passed on** to anyone outside the contest. This repo holds none (AGENTS.md).
 - **Sharing code:** not allowed in private outside a team. In public it is allowed "if made available to all
-  Participants on the forums". This repo is public on GitHub and has no forum post yet: an open question in
-  [DECISIONS.md](DECISIONS.md).
+  Participants on the forums". This repo is public on GitHub and was posted there on 2026-12-28
+  ([topic](https://www.kaggle.com/competitions/generalist-gaming-agent/discussion/773819), D35).
 - **Not said:** the weekly GPU quota, and whether a published agent may be reused. A submission must be the
   entrant's own original work.
 

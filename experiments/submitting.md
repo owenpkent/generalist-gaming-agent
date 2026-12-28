@@ -1,10 +1,9 @@
 # Submitting to Kaggle
 
-How a version goes from this repo to a score. Written 2026-12-28, before the first submission: **the steps on
-Kaggle's pages are not yet confirmed there,** and button names may differ. They are corrected here as the first
-submission goes through.
+How a version goes from this repo to a score. The steps on Kaggle's pages were gone through once, on 2026-12-28,
+with brain 2 (D35).
 
-One submission a day (rules, [plan](../PLAN.md)). Pushing and submitting both need Owen's yes, each time.
+One submission a day, and a run that fails still uses it up. Pushing and submitting both need Owen's yes, each time.
 
 ## Before
 
@@ -16,29 +15,32 @@ One submission a day (rules, [plan](../PLAN.md)). Pushing and submitting both ne
 
 ## On Kaggle
 
-1. **Open the contest's page, then Code, then New Notebook.** A notebook started there has the contest's data attached.
-2. **File, Import Notebook:** upload `skills.ipynb`. It replaces the empty notebook.
-3. **Check the panel on the right.**
-   - Input: the contest's data is listed. The first code cell stops with "attach the contest's data" if not.
-   - Internet: off. The rules ask for it.
-   - Accelerator: none for a brain without a model.
-4. **Save Version, then "Save & Run All (Commit)".** This run is not scored. It takes a few minutes:
-   - The check cell plays two made-up games and prints `check passed`. A failure here stops the version, which is
-     the point: on Kaggle an error inside the agent only shows as a bad score.
-   - The last cell writes the placeholder file `submission.parquet`. Without it Kaggle offers no Submit button.
-5. **Open the saved version and press "Submit to Competition".** Kaggle now runs the notebook again by itself and
-   plays all 32 games into it. With 10 minutes a game that is more than 5 hours. The limit is 9.
-6. **Read the score** on the contest's Submissions page.
+1. **The contest's page, Code, New Notebook.** A notebook started there has the contest's data attached, and is private.
+   For a later version, open the notebook we already have ("GGA brain 2 skills") and press Edit.
+2. **File, Import Notebook, the File tab:** choose `skills.ipynb`, then Import. It replaces the cells that were there.
+3. **In the panel on the right, under Session options:**
+   - Internet: off. A new notebook starts with it on, and the Submit button needs it off.
+   - Accelerator: None for a brain without a model. The others are GPU T4 x2, TPU v5e-8 and GPU RTX Pro 6000.
+   - Input, further up, lists the contest's data.
+4. **Save Version, with "Save & Run All (Commit)".** Name the version after the commit. This run is not scored. With
+   brain 2 it took 30 seconds.
+5. **Read the version's Logs tab.** It must show `check passed`, and the server's line that it wrote the placeholder
+   `submission.parquet`. A failure in the check stops the version, which is the point: in the scored run an error
+   inside the agent only shows as a low score.
+6. **The version's Output tab: click `submission.parquet` in the file list, then "Submit to Competition".** With
+   another file selected, the dialog says it cannot find the output file. Add a description with the commit, then Submit.
+7. **The contest's Submissions tab** shows the run and, later, the score. Kaggle runs the notebook again by itself and
+   plays all 32 games into it. The contest's Data page says about 6 hours.
 
 ## After
 
 - **Write the score in [log.md](log.md),** above what was expected, with the commit and the date.
-- **One score says little.** Repeats of one notebook by another team scored 0.365 to 0.388
-  ([how we compare](README.md)). Two versions within 0.02 are not told apart by one submission each.
+- **One score says little.** The Data page says the same notebook submitted again typically moves by 0.001 to 0.01.
+  Another team's repeats were further apart, 0.365 to 0.388 ([how we compare](README.md)).
 - **A score is one average over 16 games.** It does not say which games went well.
 
 ## Not known yet
 
-- Whether Kaggle's own machine has every package the agent needs. Here the notebook ran against the contest's
-  server class and gateway (D31), not on Kaggle.
+- Whether the games of the scored run are drawn on the notebook's own machine, and so whether the choice of
+  accelerator changes their speed.
 - How a model is attached and served there (open in [DECISIONS.md](../DECISIONS.md)). Brain 2 needs none.

@@ -11,7 +11,6 @@ overturn.
 
 | Question | Needed by |
 |---|---|
-| Is a public GitHub repo enough for sharing code during the contest? The rules allow public sharing "if made available to all Participants on the forums", and this repo has no forum post. Outside data and models are allowed if free and public (rules read 2026-12-27, [plan](PLAN.md)) | first submission |
 | When can the 5090 machine be used? Owen names the time windows | January 24 |
 | May a brain run its model beside the play, in a thread of its own, inside the contest's runner? Brain 3 does so in the local runner (D28); the contest's own is not tried. Its files, read 2026-12-27, do not forbid it (D31) | brain 3's first submission |
 | How is a model served inside a Kaggle submission, with no internet? Here we timed it through Ollama. Its files allow a server on localhost (D31); none is tried there | January 31 |
@@ -31,7 +30,12 @@ overturn.
   - One submission a day, and repeats of one notebook vary by about 0.02, so a later brain needs this number first.
   - Brain 4 needs a model too large for our card, so Kaggle has to be learned in any case.
 - **What it costs:** a low score on the public board under Owen's name (about 0.1 expected), and the forum question
-  under Open has to be settled first.
+  that stood under Open had to be settled first.
+- **The forum question is settled** (2026-12-28): the rules page says "It's okay to share code if made available to all
+  Participants on the forums", so the repo was posted there before the submission
+  ([topic 773819](https://www.kaggle.com/competitions/generalist-gaming-agent/discussion/773819)). Owen asked Claude to
+  do the posting and the submitting in his browser.
+- **Done:** submitted on 2026-12-28 ([log](experiments/log.md)).
 - **Where the gain is then looked for:** nothing in `gga_agent/` reads a game's description, which the contest hands
   over for every game. A model that reads it and says what to go for is the untried step, and it is brain 4's job. Not
   tested: this is a direction, not a result.
