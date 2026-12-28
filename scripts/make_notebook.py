@@ -35,11 +35,13 @@ if not os.getenv("KAGGLE_IS_COMPETITION_RERUN"):
     from PIL import Image
     from gga import protocol
 
+    sys.path.insert(1, "{work}")          # as the contest's server does, for the folder beside agent.py
     spec = importlib.util.spec_from_file_location("agent_check", "{work}/agent.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    agent, W, H, slowest, tools = module.Agent(), 1280, 720, 0.0, set()
+    agent, W, H, slowest = module.Agent(), 1280, 720, 0.0
     for controls in ("Arrow keys to move, Space to jump, R to restart", "Click to shoot"):      # two games in a row
+        tools = set()
         for i in range(300):
             picture = np.full((H, W, 3), 30, np.uint8)
             picture[300:340, 40 + 4 * i % 1100:80 + 4 * i % 1100] = 220
@@ -53,8 +55,9 @@ if not os.getenv("KAGGLE_IS_COMPETITION_RERUN"):
             slowest = max(slowest, time.time() - start)
             protocol.check_action(action.tool, action.params, W, H)
             tools.add(action.tool)
-    assert tools != {"skip"}, "the agent never pressed anything"
-    print("check passed; tools used:", sorted(tools), f"slowest answer {slowest:.2f} s")'''
+        assert tools != {"skip"}, f"the agent never pressed anything: {controls}"
+        print(controls, "->", sorted(tools))
+    print(f"check passed, slowest answer {slowest:.2f} s")'''
 
 SERVE = '''\
 from kaggle_evaluation.gga.gga_inference_server import GGAInferenceServer

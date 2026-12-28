@@ -1,7 +1,9 @@
-"""compare_table.py NAME AGENT_A AGENT_B [--minutes N]: the runs of compare.sh side by side, game by game and seed by seed.
+"""compare_table.py NAME AGENT_A AGENT_B [--again NAME2] [--minutes N]: the runs of compare.sh side by side.
 
-A game without a reader (Cavebots) is shown but never counted. `free` is the share of the play in which brain 3 gave
-the game to free play. `same` is how many decisions the two brains made alike before the first difference.
+Only GAMES count; any other game (Cavebots has no reader) is shown. `free` is the share of the play in which brain 3 gave
+the game to free play, and `reads` how many numbers its model read: with none, no model answered and brain 3 was brain 2.
+`same` is how many decisions the two brains made alike before the first difference. --again names a second batch, whose
+pairs take the place of the same pairs in the first. The last line is the rule in experiments/log.md (2026-12-27).
 """
 import argparse
 import json
@@ -11,6 +13,9 @@ from statistics import mean
 
 RUNS = Path(__file__).resolve().parents[1] / "runs"
 MIN_SPEED = 0.95           # as in summarize.py
+GAMES = ("asteroid_capitalist", "blarglike", "off_line")      # the games with a reader: a seed needs all of them
+SEEDS_MIN = 4              # with fewer whole seeds nothing is said
+FREE_LITTLE = 0.05         # free play under this share in every counted game: the model has too little to do
 
 
 def load(folder, game):
@@ -26,6 +31,7 @@ def load(folder, game):
             "speed": (end.get("render_stats") or {}).get("speed") or 0, "minutes": end["minutes"],
             "errors": (end.get("agent_errors") or 0) + (end.get("action_errors") or 0),
             "free": len(free) / len(playing) if playing else 0.0,
+            "reads": sum("read" in (s.get("meta") or {}) for s in steps),
             "did": [(s["tool"], s["params"]) for s in steps]}
 
 
@@ -49,29 +55,46 @@ def collect(name, agents, runs=RUNS):
 
 
 def per_seed(pairs, agents):
-    """{seed: (average score of A, of B)} over the games that have a score. A seed is left out when
-    one of its runs is missing, did not end well or was too slow."""
+    """{seed: (average score of A, of B)} over GAMES. A seed is left out when one of its runs is missing, did not end
+    well or was too slow."""
     fine = lambda r: r and r["status"] == "ok" and r["score"] is not None and r["speed"] >= MIN_SPEED
-    seeds, scored = {}, {game for (_, game), pair in pairs.items() if any(r and r["score"] is not None for r in pair.values())}
+    seeds = {}
     for seed in sorted({s for s, _ in pairs}):
-        rows = [pairs.get((seed, game)) for game in sorted(scored)]
-        if rows and all(p and all(fine(p[a]) for a in agents) for p in rows):
+        rows = [pairs.get((seed, game)) for game in GAMES]
+        if all(p and all(fine(p[a]) for a in agents) for p in rows):
             seeds[seed] = tuple(mean(p[a]["score"] for p in rows) for a in agents)
     return seeds
+
+
+def verdict(seeds, free):
+    """The rule's line: 1 (B is better), 2 (B is worse), 3 (no difference shown), or 0 (too few seeds to say anything).
+    With 3, also whether free play had too little to do. A tie on a seed counts for neither."""
+    if len(seeds) < SEEDS_MIN:
+        return 0, False
+    a, b = (mean(v[i] for v in seeds.values()) for i in (0, 1))
+    need = len(seeds) - 1
+    if b > a and sum(y > x for x, y in seeds.values()) >= need:
+        return 1, False
+    if b < a and sum(y < x for x, y in seeds.values()) >= need:
+        return 2, False
+    return 3, all(share < FREE_LITTLE for share in free.values())
 
 
 def main():
     ap = argparse.ArgumentParser()
     for word in ("name", "a", "b"):
         ap.add_argument(word)
+    ap.add_argument("--again", help="a second batch, whose pairs replace the same pairs of the first")
     ap.add_argument("--minutes", type=float, help="say so when a run had another length")
     args = ap.parse_args()
     agents = (args.a, args.b)
     pairs = collect(args.name, agents)
+    again = collect(args.again, agents) if args.again else {}
+    pairs |= again
     show = lambda v, n=4: "none" if v is None else f"{v:.{n}f}"
-    print(f"{'game':<21}{'seed':>5}" + "".join(f"{a + ' raw':>15}{'score':>8}{'speed':>7}" for a in agents) + f"{'free':>7}{'same':>7}")
+    print(f"{'game':<21}{'seed':>5}" + "".join(f"{a + ' raw':>15}{'score':>8}{'speed':>7}" for a in agents) + f"{'free':>7}{'reads':>7}{'same':>7}")
     for (seed, game), pair in sorted(pairs.items(), key=lambda kv: (kv[0][1], kv[0][0])):
-        line, notes = f"{game:<21}{seed:>5}", []
+        line, notes = f"{game:<21}{seed:>5}", ["played again"] * ((seed, game) in again)
         for a in agents:
             r = pair[a]
             if r is None:
@@ -82,7 +105,7 @@ def main():
             notes += [f"{a} slow"] * (r["speed"] < MIN_SPEED)
             notes += [f"{a} {r['minutes']} min"] * bool(args.minutes and r["minutes"] != args.minutes)
         if all(pair.values()):
-            line += f"{max(pair[a]['free'] for a in agents):>7.0%}{same(*(pair[a] for a in agents)):>7}"
+            line += f"{pair[args.b]['free']:>7.1%}{pair[args.b]['reads']:>7}{same(*(pair[a] for a in agents)):>7}"
         print(line + ("  " + ", ".join(notes) if notes else ""))
     seeds = per_seed(pairs, agents)
     print(f"\naverage score over the games with a reader\n{'seed':>5}" + "".join(f"{a:>12}" for a in agents))
@@ -92,6 +115,10 @@ def main():
         print(f"{'all':>5}" + "".join(f"{mean(v[i] for v in seeds.values()):>12.4f}" for i in (0, 1)))
         print(f"{args.b} higher on {sum(b > a for a, b in seeds.values())} of {len(seeds)} seeds, "
               f"lower on {sum(b < a for a, b in seeds.values())}")
+    free = {game: mean(pairs[seed, game][args.b]["free"] for seed in seeds) for game in GAMES if seeds}
+    print("free play, average per game:", ", ".join(f"{game} {share:.2%}" for game, share in free.items()) or "no whole seed")
+    line, little = verdict(seeds, free)
+    print(f"the rule's line: {line or 'none, too few whole seeds'}" + ", with too little for the model to do" * little)
 
 
 if __name__ == "__main__":
