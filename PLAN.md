@@ -61,7 +61,7 @@ Not now (D8). The plan is on record so that the choice, when it comes, is betwee
 | Step | Stop if |
 |---|---|
 | 1. Brain 3 passes the reading test ([log](experiments/log.md): passed for the score, 2026-12-27) and still scores no higher than the skill library on Kaggle (not submitted yet) | it scores higher (it picks well enough as it is), or it fails the reading test (training the keys would not help it see) |
-| 2. The rules page allows outside training data | it does not |
+| 2. The rules page allows outside training data (it does, if the data is free and public: read 2026-12-27) | it does not |
 | 3. Open models already trained to press keys (Lumine 2, NitroGen), tried as they are on our frames | one plays our kind of game: use it, train nothing |
 | 4. One hour recorded from the scripted players (`play_ours.sh GAME MINUTES --record DIR`), and one training pass timed on the 5090 | a useful amount would take longer than the weeks left |
 | 5. Train on three of our games. The fourth says when to stop training, and nothing else (D11). Then the sample games, never trained on, are the check | the sample games are played no better than by the skill library |
@@ -98,7 +98,7 @@ Carried over from earlier research projects. None has been tested on these games
 
 | By | Outcome | Stop if |
 |---|---|---|
-| Jan 4 | Rules page read. Body starts and restarts all four sample games (done 2026-12-25). | the rules block our approach |
+| Jan 4 | Rules page read (done 2026-12-27: nothing in it blocks our approach). Body starts and restarts all four sample games (done 2026-12-25). | the rules block our approach |
 | Jan 11 | Four practice games built and played. Experimenter beats Tryout. First Kaggle submission. | |
 | Jan 24 | Skill library and thinker (brain 3) playing locally. The skill library is the base (2026-12-26, D21). A first thinker plays (2026-12-27, D28), so far no differently from the skill library. | |
 | Jan 31 | Thinker on Kaggle. **Go/no-go.** | best version without sample-game scripts scores less than 0.05 above the no-model base |
@@ -110,20 +110,33 @@ The 0.05 bar is a judgement call: below it, a month is probably too short to cat
 "public score under 0.30" on 2026-12-25, because scripts for the four sample games can reach about 0.196
 alone (a participant's report).
 
-## Confirm on the Kaggle rules page
+## From the Kaggle rules and overview pages
 
-- Pretrained models: reportedly allowed if public and free.
-- Winning code: MIT according to one source, any OSI-approved licence according to another.
-- Submissions: one team mentions 5 a day.
-- Team size limit: not found.
+Read in full on 2026-12-27. Before that, these points came from participants' reports, and two of them were wrong.
+
+- **Submissions: 1 a day,** not the 5 a participant mentioned. Two final submissions are picked for judging.
+- **Ranking:** every submission plays all 32 games. The public board is the mean over 16 of them, with the four
+  sample games among them. The private board is the mean over the other 16, and it alone decides the ranking.
+- **Outside data and pretrained models: allowed** if free and open to every participant.
+- **Licence:** a submission and its source are licensed MIT, not only a winning one. A pretrained model with
+  another licence is exempt.
+- **The notebook:** at most 9 hours of run time, no internet, one 96 GB GPU.
+- **Dates:** enter and merge teams by 2027-02-22, final submission by 2027-03-01, both 23:59 UTC.
+- **Team:** at most 5.
+- **Contest files must not be passed on** to anyone outside the contest. This repo holds none (AGENTS.md).
+- **Sharing code:** not allowed in private outside a team. In public it is allowed "if made available to all
+  Participants on the forums". This repo is public on GitHub and has no forum post yet: an open question in
+  [DECISIONS.md](DECISIONS.md).
+- **Not said:** the weekly GPU quota, and whether a published agent may be reused. A submission must be the
+  entrant's own original work.
 
 ## Sources
 
 - Lumine ([arXiv 2511.08892](https://arxiv.org/abs/2511.08892)): the shape of brain 3 and of the training plan. Other papers: [references/README.md](references/README.md).
 
 - The supplied code: `games.json`, `gga/`, `kaggle_evaluation/gga_gateway.py`, `submission/agent.py`.
-- [Kaggle competition page](https://www.kaggle.com/competitions/generalist-gaming-agent) (read through
-  a search summary only) and the [organisers' site](https://generalistgaming.org/competition/).
+- [Kaggle competition page](https://www.kaggle.com/competitions/generalist-gaming-agent) (rules and
+  overview read in full on 2026-12-27; the board figures above are from a search summary) and the [organisers' site](https://generalistgaming.org/competition/).
 - Participants, self-reported: [AshishGautamX](https://github.com/AshishGautamX/generalist-gaming-agent),
   [cyber-winner](https://github.com/cyber-winner/generalist-gaming-agent),
   [klaus-gamer](https://github.com/Pavogani/klaus-gamer),

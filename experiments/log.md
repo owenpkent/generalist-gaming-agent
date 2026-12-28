@@ -2,6 +2,17 @@
 
 Newest first. Replays and raw runs stay on the machine that made them (`runs/` is gitignored).
 
+## 2026-12-27: The Kaggle rules and overview pages are read: nothing blocks our approach, and submissions are 1 a day
+
+Read in full in a browser (a plain fetch returns only the page title). The points are in the [plan](../PLAN.md).
+
+- **Two reports we had relied on were wrong:** the limit is 1 submission a day, not 5, and the licence is MIT.
+- **Confirmed:** the private board, 16 hidden games, alone decides the ranking. Outside data and pretrained models
+  are allowed if free and public, so step 2 of the training plan is met.
+- **What 1 a day means:** about 64 submissions are left before 2027-03-01. Each one should be a whole version.
+- **Open:** whether a public GitHub repo counts as sharing "on the forums" (DECISIONS.md, open questions).
+- **Not checked:** the Data tab, the discussion forum, and the GPU quota.
+
 ## 2026-12-27: The small model does not point well enough: it finds the player's own thing roughly, and not what to go for
 
 **Result.** By the rule written below it is line 3, in both wordings and at both sizes: no pointing is built on

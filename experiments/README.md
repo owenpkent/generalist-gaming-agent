@@ -89,8 +89,9 @@ never used to rank versions.
 
 ## Still unknown
 
-Kaggle's weekly GPU quota, whether submissions count against it, the daily submission limit (a participant
-says 5), and whether reusing a published agent is allowed. Check these on the rules page before E1.
+Kaggle's weekly GPU quota, whether submissions count against it, and whether reusing a published agent is allowed.
+The rules page (read 2026-12-27) says none of these. It does give the daily submission limit: 1, not the 5 a
+participant mentioned ([plan](../PLAN.md)).
 
 ## Review record, 2026-12-25
 

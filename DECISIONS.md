@@ -11,7 +11,7 @@ overturn.
 
 | Question | Needed by |
 |---|---|
-| Do Kaggle's rules allow outside training data and reused agents? Rules page not read yet | first submission |
+| Is a public GitHub repo enough for sharing code during the contest? The rules allow public sharing "if made available to all Participants on the forums", and this repo has no forum post. Outside data and models are allowed if free and public (rules read 2026-12-27, [plan](PLAN.md)) | first submission |
 | When can the 5090 machine be used? Owen names the time windows | January 24 |
 | May a brain run its model beside the play, in a thread of its own, inside the contest's runner? Brain 3 does so in the local runner (D28); the contest's own is not tried | brain 3's first submission |
 | How is a model served inside a Kaggle submission, with no internet? Here we timed it through Ollama | January 31 |
