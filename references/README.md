@@ -22,6 +22,25 @@ row says otherwise: the papers have not been read in full, and their results are
 | ARC-AGI-3: A New Challenge for Frontier Agentic Intelligence | [2603.24621](https://arxiv.org/abs/2603.24621) | `ARC-AGI-3-2026-2603.24621.pdf` | `e5681d56242b` | Working out unknown rules without instructions. Turn-based. |
 | Towards Generalist Game Agents: A Survey of Foundation Models in Virtual Worlds | [2605.09965](https://arxiv.org/abs/2605.09965) | `Survey-2026-2605.09965.pdf` | `f7035bef714b` | Survey: start here for the wider field. |
 
+## Found on 2026-12-28, not downloaded and not read
+
+Owen asked for a wider collection. Six searches of the open web, by helpers, each on one theme: agents for unseen
+games, exploring and notes and model-written controllers, pointing and reading the screen, open code, small models for
+Kaggle's machines, and what this contest's entrants and like contests have made public.
+
+- **The list:** [reports/Game agent papers and code.md](reports/Game%20agent%20papers%20and%20code.md), about 600 lines.
+  It opens with what to collect first (15 papers, 10 repos or models), then what it may change for us, then tables by
+  theme, then where its sources disagree.
+- **The notes behind it:** [research_notes/Game agent papers and code/](research_notes/Game%20agent%20papers%20and%20code/),
+  one file a theme.
+- **How far to trust it: not yet.** Nothing in it was read in full. Most rows rest on a summary of a page made by a
+  fetch tool, or on another person's account, and each row says which. No Kaggle notebook or forum page could be opened
+  by the helpers, so every contest score in it is secondhand. Sizes are mostly unknown. A number from it goes into a
+  decision only after its source has been read here.
+- **Nothing was downloaded.** What to fetch is Owen's choice, from the list.
+- **Licences, before any code is taken:** the report names repos with no licence, and ones for research use only. Those
+  are read for ideas at most (D37).
+
 ## Other teams' public notebooks
 
 Read for ideas, which are written again as our own and credited (D37). Read on 2026-12-28, from the pages' own
