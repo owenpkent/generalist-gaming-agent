@@ -2,6 +2,39 @@
 
 Newest first. Replays and raw runs stay on the machine that made them (`runs/` is gitignored).
 
+## 2026-12-28: Telling the model what the game is about does not make it point at a goal
+
+**Result.** By the rule written below it is line 3 for `qwen3.5:27b` with the description: a target is pointed at in one of the
+two games that count (Cargo Sort, not Ice Burrow). No pointing is built on this model (D34). One run each, on 200 new
+pictures (`point_test_4_20261228`), in two wordings. Answers: `runs/point_test_4_*.json` (`told` means with the
+description, 0 means as saved).
+
+Answers on the thing, of 40, in the point and the box wording. The bar is 32.
+
+| Game | Question | One place for all | 27B told, 640 | 27B told, as saved | 27B, 640 | 27B, as saved | 4B told, 640 | 4B told, as saved |
+|---|---|---|---|---|---|---|---|---|
+| Rooftop Run | own thing | 48% | 40, 40 | 40, 40 | 40, 40 | 40, 40 | 7, 4 | 38, 33 |
+| Ice Burrow | own thing | 10% | 38, 37 | 36, 37 | 34, 37 | 35, 36 | 8, 16 | 16, 24 |
+| Ice Burrow | target | 8% | 13, 8 | 16, 10 | 11, 9 | 14, 13 | 1, 2 | 8, 9 |
+| Cargo Sort | target | 52% | 39, 40 | 40, 40 | 39, 40 | 40, 40 | 4, 9 | 10, 9 |
+| Gem Swap (does not count) | target | 68% | 12, 13 | 12, 10 | 12, 11 | 4, 9 | 9, 6 | 8, 4 |
+
+- **The description changes little.** On the Ice Burrow target it moves the 27B model by 2, -1, 2 and -3 answers of 40.
+- **It knows the mole and names it all the same.** Told that the game is about sliding the mole to every berry, it finds the
+  mole in 36 to 38 of 40 when asked for its own thing. Asked for the target it still names the mole in 22 to 31 of 40.
+- **So the question may be at fault, not only the model.** "One thing that the player should click on or move to next" can be
+  read as "the thing to move", and in a game played with keys that is the player. A thought after the run, not tested.
+  D30's figures for the 4B model carry the same doubt for Ice Burrow, but not for Cargo Sort.
+- **Time and memory:** 855 to 928 ms at the median for the 27B model, with no game running. The card held at most 23.1 GB
+  in all, against 3.6 GB at the least, so it takes about 19.5 GB.
+- **The 4B model** is on line 3 with the description as well.
+- **The prediction:** line 1, wrong. Cargo Sort 95% or more, right. The Ice Burrow target about 85%, wrong: 32 and 40%.
+  Gem Swap about 20%, near: 30%. The mole 95% or more in both sizes, wrong for one: 95 and 90%. Rooftop Run, right. The 4B
+  model under 40% on the Ice Burrow target and on line 3, right.
+- **No third try tonight.** Two tests in a row failed the same bar. A new wording chosen after seeing these answers, tried
+  until one passes, would show little. What to do about pointing is left for Owen (D34).
+- **Not tested:** another wording, asking for the player first and the goal second, and any real game.
+
 ## 2026-12-28: The pointing test with the game's description added. Written, not run
 
 **No result yet.** When the test has run, the result goes above this text, and this text stays as it is.

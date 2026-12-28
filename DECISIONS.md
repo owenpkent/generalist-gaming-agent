@@ -18,6 +18,19 @@ overturn.
 
 ## 2026-12-28
 
+### D34. The game's description does not fix it: pointing at a goal is not built, and not tuned further by itself
+
+- **Decided by a rule written before the test** ([log](experiments/log.md)). The rule and the choice of test are Claude's,
+  made during a night Owen had allowed.
+- **What:** told what the game is about, `qwen3.5:27b` finds the player's own thing (36 to 40 of 40) and one goal of two
+  (Cargo Sort 39 or 40 of 40, Ice Burrow 8 to 16). The bar was both. So no pointing is built on it.
+- **Why stop here:** it is the second miss at the same bar. The likeliest cause left is the wording of the question, and
+  a wording found by trying until one passes proves little.
+- **What is now known to work with this model:** finding the player's own thing, in both games where that was asked. `sight.py`
+  finds what moves with a key without a model, so this is only worth something where that fails.
+- **Open for Owen:** one more test with the question put another way, or leaving pointing alone and turning to the first
+  submission and brain 4.
+
 ### D33. The 27B model does not point either, as the question stands: it aims well, often at the wrong thing
 
 - **Decided by a rule written before the test** ([log](experiments/log.md)), which is D30's bar for a larger model. Owen
@@ -25,7 +38,7 @@ overturn.
 - **What:** no pointing is built on `qwen3.5:27b` with the question as it is. It found a target in one of the three games that
   counted (40 of 40 in Cargo Sort, 8 and 17 in Ice Burrow, 8 and 5 in Gem Swap, point wording, at 640 and as saved).
 - **What is different from D30:** the small model misses the thing. The large one hits a thing nearly every time, and in Ice
-  Burrow mixes up the player and the goal. In Gem Swap it does not see which gem to move. So a still larger model is not the next step, but telling it what the game is about.
+  Burrow mixes up the player and the goal. In Gem Swap it does not see which gem to move. So a still larger model is not the next step, but telling it what the game is about (tried in D34: it did not help).
 - **`point_test.py` got `--describe` for that:** it adds the game's description, which the contest sends for every game.
 
 ### D32. Brain 2 stays the base, and brain 3's slices are not tuned further

@@ -38,7 +38,7 @@ between, and brains can be swapped:
 | Tryout | Presses the listed controls at random. The floor to beat. Built | no |
 | 1. Experimenter | Tests what each control does, then plays from what it learned. Built | no |
 | 2. Skill library | General skills (dodge, aim, steer, explore), and something picks between them. Built with three skills: aim, explore, repeat. The base since 2026-12-26 (D21). A second version, built around finding the player, was dropped (D24) | no, so far |
-| 3. Thinker | A small vision model looks every few seconds and writes one line: which skill, where to point, the score it reads. The skill library does the pressing (D25). A first version is built, in which the model reads only the score and a pick that earns nothing gives way to free play (D28). In 10 minutes on each sample game it played almost exactly as brain 2 does, and scored no differently (D32). The model does not point well enough on our own games, so "where to point" stays out (D30). Until 2026-12-27 this was one fast model pressing the keys itself, which needs training (D26) | yes |
+| 3. Thinker | A small vision model looks every few seconds and writes one line: which skill, where to point, the score it reads. The skill library does the pressing (D25). A first version is built, in which the model reads only the score and a pick that earns nothing gives way to free play (D28). In 10 minutes on each sample game it played almost exactly as brain 2 does, and scored no differently (D32). Neither the 4B model nor a 27B one points well enough on our own games, so "where to point" stays out (D30, D34). Until 2026-12-27 this was one fast model pressing the keys itself, which needs training (D26) | yes |
 | 4. Watchers | A slow model writes small programs that watch every frame and react | yes, two roles |
 
 This order needs the least hardware first, and later brains can reuse earlier parts.
@@ -50,7 +50,8 @@ at 640 pixels and 300 ms at 1600 ([log](experiments/log.md)), so a model can loo
 asks (every 200 ms) only on small pictures. How well it plays is not measured. Brain 3 does not depend on that speed:
 its thought runs beside the play (D25). In a first test the model read the score well enough at 640 pixels, in the two games
 that could be marked, and could not tell play from a waiting screen in one of them ([log](experiments/log.md)).
-In a second test, on pictures of our own games, it did not point well enough to build on: it finds the player's own
+In a second test, on pictures of our own games, it did not point well enough to build on (nor did a 27B model, D34, which
+takes about 0.9 s an answer and 19.5 GB): it finds the player's own
 thing roughly, and not a thing to go for (D30). Picture size mattered there: in one game the answers sat on the
 thing at full size and 30 pixels beside it at 640.
 
