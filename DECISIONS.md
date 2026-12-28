@@ -17,6 +17,34 @@ overturn.
 
 ## 2026-12-28
 
+### D36. Brain 4 starts without a model: the rest of the mouse, only when the brief names it
+
+- **Owen chose where to start** (2026-12-28): wider controls first, code and light tests only. He brought a review of the
+  saved runs that found one sample game played with left clicks alone, though its brief asks for a right-click and for a
+  key pressed over a thing (its count, 8,579 left clicks and no right one in three runs, is not recounted here). **The
+  design is a default,** Claude's.
+- **What:** a new brain, [gga_agent/brains/watchers.py](gga_agent/brains/watchers.py): the skill library, whose Aim can
+  also use the right button, press a key while the pointer rests on something drawn, and drag. Each only when the
+  controls text names it ([controls.py](gga_agent/controls.py): `buttons`, `hover`, `drag`).
+- **A brief that names none of them is played exactly as by brain 2,** action for action (tested on three made-up games).
+- **No shares to tune:** every kind of mouse use the brief names gets an equal share of the decisions, and every button
+  it names an equal share of the clicks. A share would have been tuned on the sample games, which do not count.
+- **Brain 2 is not touched.** It is submitted, and it is what later brains are compared with. `skills.py` is unchanged,
+  and `pointer` is read as before: a brief that names the mouse only by a hover, a drag or "the right button" is a mouse
+  game for brain 4 alone.
+- **The two limits:** after a hover the brain waits 0.3 s, so the key is not cut off. After a drag it waits until the
+  button is up, at most 4 s (corner to corner of a 1600 pixel screen). Tripped wrongly, the first costs one
+  decision after each hover, and the second lets a reply end a drag early, where the pointer then is.
+- **Not tested: any real game.** That needs a time window on this machine. And the one sample game that asks for these
+  moves has no score reader here, so a comparison on this machine cannot show a gain there: only a submission can, as
+  one average.
+- **Weak points, known:** where the right button is named, half of the clicks are right clicks. The random play that
+  takes over when Aim sees nothing still only left-clicks. Nothing else is pressed while a drag runs. The body's count of
+  clicks that changed nothing leaves drags out. The mouse wheel is not built.
+- **Next stage:** the game's description, which no brain reads yet (D35). That one needs a model.
+- **Turned down:** changing brain 2 in place (it would no longer be what was submitted), and building all five points
+  of the review at once (each stage is to be tested by itself).
+
 ### D35. The first submission is brain 2 as it is, before brain 4 is built
 
 - **Owen, 2026-12-28,** on Claude's advice.

@@ -230,10 +230,23 @@ class Pause:
         return im
 
 
+def dragged(p):
+    """A drag as steps: hold, move (20 px a frame of 50 ms, as the harness does), let go."""
+    down = {"keys": [], "buttons": [p.get("button", "left")]}
+    far = ((p["x2"] - p["x"]) ** 2 + (p["y2"] - p["y"]) ** 2) ** 0.5
+    return [{**down, "x": p["x"], "y": p["y"], "duration_ms": p.get("hold_ms", 100)},
+            {**down, "x": p["x2"], "y": p["y2"], "duration_ms": 50 * max(1, int(far // 20))},
+            {"keys": [], "buttons": [], "duration_ms": 0}]
+
+
 def play(game, brain, seconds, body=None, late=0):
-    """Play for so many seconds; keys and clicks reach the game this many decisions late."""
+    """Play for so many seconds; keys and clicks reach the game this many decisions late.
+
+    A game with a hand(keys, buttons, point) method is also told, at once, everything each step of a program holds
+    and where the pointer is: that shows the button, a resting pointer and a drag."""
     body, t, last, program, meta, coming = body or Body(brain), 0.0, None, [], [], [([], [])] * late
     info = {"width": 400, "height": 250, "controls": game.controls}
+    hand, point = getattr(game, "hand", None), None
     while t < seconds:
         buf = io.BytesIO()
         Image.fromarray(game.draw(t)).save(buf, "JPEG", quality=90)
@@ -246,6 +259,8 @@ def play(game, brain, seconds, body=None, late=0):
         keys, clicks = [], []
         if a.tool == "sequence":
             program = [{"keys": [], "buttons": [], "duration_ms": 0, **s} for s in a.params["steps"]]
+        elif a.tool == "drag" and hand:
+            program = dragged(a.params)
         elif a.tool == "press_key":
             program, keys = [], [a.params["key"]]
         elif a.tool == "click":
@@ -254,9 +269,12 @@ def play(game, brain, seconds, body=None, late=0):
             program = []
         budget, rest = DT * 1000, []
         for s in program:                                       # play 200 ms of the running program
+            if hand and (budget > 0 or not (s["duration_ms"] or rest)):    # the last release too
+                point = (s["x"], s["y"]) if "x" in s else point
+                hand(s["keys"], s["buttons"], point)
             if budget > 0:
                 keys += s["keys"]
-                clicks += [(s["x"], s["y"])] if s["buttons"] else []
+                clicks += [(s["x"], s["y"])] if s["buttons"] and "x" in s else []
             used = min(budget, s["duration_ms"])
             budget -= used
             if s["duration_ms"] > used:

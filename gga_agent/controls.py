@@ -8,6 +8,10 @@ NAMED = {"space": "Space", "spacebar": "Space", "enter": "Enter", "return": "Ent
          "escape": "Escape", "esc": "Escape", "tab": "Tab", "ctrl": "Control", "control": "Control"}
 STARTING = re.compile(r"\b(start|begin|restart|again|continue|retry)\b", re.I)
 FIRST = re.compile(r"\b(start|begin|continue)\b", re.I)         # the rest of STARTING only ever starts it again
+RIGHT = re.compile(r"\bright[- ]?(click|(mouse[- ])?button)", re.I)    # not "the right arrow" or "left and right"
+# "a point at each gate" is a score, not a pointer
+HOVER = re.compile(r"\b(hover(s|ed|ing)?|(?<!\ba )(?<!\bone )(?<!\beach )point(ing)? at|(pointer|mouse|cursor) over)\b", re.I)
+DRAG = re.compile(r"\bdrag(s|ged|ging)?\b", re.I)
 
 
 @dataclass
@@ -17,7 +21,11 @@ class Controls:
     start: list = field(default_factory=list)      # keys that start or restart the game
     again: list = field(default_factory=list)      # those of them named only for starting again: costly in a running game
     click_start: bool = False                      # the text says to click something to start
-    pointer: bool = False                          # play uses the mouse
+    pointer: bool = False                          # play uses the mouse, as brain 2 reads it: kept as it was (D36)
+    buttons: list = field(default_factory=list)    # mouse buttons for play: none without the mouse, else left first.
+                                                   # Also set by a hover, a drag or the right button alone
+    hover: list = field(default_factory=list)      # keys to press while the pointer rests on something
+    drag: bool = False                             # the text says to drag
 
 
 def keys_in(text):
@@ -36,7 +44,7 @@ def keys_in(text):
 
 
 def parse(text):
-    c, first = Controls(), []
+    c, first, right, wider = Controls(), [], False, False
     for part in re.split(r"[.;:]\s", text or ""):
         keys = keys_in(part)
         if STARTING.search(part):
@@ -50,10 +58,17 @@ def parse(text):
             elif re.search(r"\b(mouse|click|pointer|drag|aim)\b", part, re.I):
                 c.pointer = True
             c.act += keys
+            rests = bool(HOVER.search(part))
+            c.hover += keys if rests else []
+            right |= bool(RIGHT.search(part))
+            c.drag |= bool(DRAG.search(part))
+            wider |= rests or bool(RIGHT.search(part) or DRAG.search(part))
     move = ARROWS if "ArrowUp" in c.act else WASD if set(WASD) <= set(c.act) else []
     c.move = list(move)
     used = set(ARROWS) | (set(WASD) if set(WASD) <= set(c.act) else set())
     c.act = [k for k in dict.fromkeys(c.act) if k not in used]
     c.start = list(dict.fromkeys(c.start))
     c.again = [k for k in c.start if k not in first]
+    c.hover = list(dict.fromkeys(c.hover))
+    c.buttons = ["left", *(["right"] if right else [])] if c.pointer or wider else []
     return c

@@ -54,6 +54,7 @@ Run one at a time, and only the one that covers the change until the end.
 | `body.py`, a brain | `~/gga/venv/bin/python tests/test_body.py`, then 2 minutes on all four sample games |
 | `sight.py`, `skills.py` | `~/gga/venv/bin/python tests/test_skills.py`, then the line above |
 | `brains/thinker.py` | `~/gga/venv/bin/python tests/test_thinker.py` (about 100 s), then 2 minutes on all four sample games with `scripts/model_server.sh start` and `GGA_MODEL_HOST=http://127.0.0.1:11435` |
+| `brains/watchers.py` | `~/gga/venv/bin/python tests/test_watchers.py` (about 20 s), then 2 minutes on all four sample games |
 | `games/` | `node tests/test_games.mjs` |
 | `scripts/read_test.py` | `python3 tests/test_read_test.py` |
 | `scripts/point_test.py` | `python3 tests/test_point_test.py` |

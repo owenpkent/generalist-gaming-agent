@@ -39,7 +39,7 @@ between, and brains can be swapped:
 | 1. Experimenter | Tests what each control does, then plays from what it learned. Built | no |
 | 2. Skill library | General skills (dodge, aim, steer, explore), and something picks between them. Built with three skills: aim, explore, repeat. The base since 2026-12-26 (D21). A second version, built around finding the player, was dropped (D24) | no, so far |
 | 3. Thinker | A small vision model looks every few seconds and writes one line: which skill, where to point, the score it reads. The skill library does the pressing (D25). A first version is built, in which the model reads only the score and a pick that earns nothing gives way to free play (D28). In 10 minutes on each sample game it played almost exactly as brain 2 does, and scored no differently (D32). Neither the 4B model nor a 27B one points well enough on our own games, so "where to point" stays out (D30, D34). Until 2026-12-27 this was one fast model pressing the keys itself, which needs training (D26) | yes |
-| 4. Watchers | A slow model writes small programs that watch every frame and react | yes, two roles |
+| 4. Watchers | A slow model writes small programs that watch every frame and react. A first stage is built, with no model yet: the skill library, which also right-clicks, presses a key over a thing and drags, each only when the brief names it (D36). Played on made-up games only | yes, two roles; not yet |
 
 This order needs the least hardware first, and later brains can reuse earlier parts.
 

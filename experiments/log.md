@@ -2,6 +2,37 @@
 
 Newest first. Replays and raw runs stay on the machine that made them (`runs/` is gitignored).
 
+## 2026-12-28: Brain 4's first stage is built: the rest of the mouse (made-up games only)
+
+**A check that it works, not a result.** No real game was played: that needs a time window. The brain is
+[watchers.py](../gga_agent/brains/watchers.py) (D36), and the check is [tests/test_watchers.py](../tests/test_watchers.py),
+60 made-up seconds a game, one seed.
+
+| Made-up game: a point only for | Brain 2 | Brain 4 |
+|---|---|---|
+| a right press on the square | 0 | 12 |
+| a named key while the pointer rests on the square | 0 | 30 |
+| a press on the square, let go well away from it | 0 | 6 |
+
+- **Where the brief names nothing new, brain 4 is brain 2:** the same 300 decisions on each of three made-up games
+  (keys only, keys with clicks, clicks only).
+- **3,600 actions, all legal** by the contest's own check. No running drag was cut: 90 drags, 84 decisions while one ran.
+- **Brain 2's reading of the brief is unchanged:** the old fields come out the same for the 8 briefs of the sample
+  games and our own (a helper's count). Two of the 8 get new values: one sample game (right button, hover) and our
+  Cargo Sort (right button, drag).
+- **Two things found in review and put right** before this entry:
+  - The first version made "hover", "dragging" or "the right button" alone count as a mouse game for brain 2 as well.
+    Now only brain 4 reads them so.
+  - **Aim went half blind.** It tells what moves from three looks within 0.7 s, and the new moves took those looks
+    away. In 300 decisions it aimed at the moving speck 26 and 29 times (hover game, drag game). Looking at every
+    decision: 84 and 77.
+- **Planted mistakes, each caught:** a random number drawn before the shortcut to brain 2's play (the play differed
+  from decision 14 and 17), the left button held during a hover (that game's points fell to 0), and Aim's looks left
+  out (26 and 29, under the bar of 50). The first two were planted by the helper that wrote the code, on its version.
+- **Also run:** `test_controls`, `test_skills` and `test_body`, all passing. Not run: the 2 minutes on the four sample
+  games that AGENTS.md asks for after a change to a brain, for want of a time window.
+- **Not known:** whether any of it scores more in a real game.
+
 ## 2026-12-28: The first submission is sent; no score yet
 
 Brain 2 from commit `0dcb24a`, sent at about 12:55 (MST) as version 1 of a private Kaggle notebook. Kaggle shows it as

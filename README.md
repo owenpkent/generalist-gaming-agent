@@ -34,7 +34,8 @@ play it ([gga_agent/brains/](gga_agent/brains/)). Entry points are in [agents/](
 | [agents/skills.py](agents/skills.py) | 2. Skill library: aim, explore, repeat | the base (D21) |
 | [agents/thinker.py](agents/thinker.py) | 3. Thinker: the skill library, and a small vision model that reads the score for it | a first version (D28). In 10 minutes on each sample game it scored no differently from brain 2 (D32) |
 
-Brain 4 (Watchers) is not built. What each brain is for is in [PLAN.md](PLAN.md).
+Brain 4 (Watchers) has a first stage, [agents/watchers.py](agents/watchers.py): the skill library with the rest of what a
+mouse can do (D36). It has played made-up games only. What each brain is for is in [PLAN.md](PLAN.md).
 
 Checks: one for each kind of change, listed in [AGENTS.md](AGENTS.md). They run one at a time.
 
