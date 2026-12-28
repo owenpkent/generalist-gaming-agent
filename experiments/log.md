@@ -2,6 +2,31 @@
 
 Newest first. Replays and raw runs stay on the machine that made them (`runs/` is gitignored).
 
+## 2026-12-28: A first look at the pack's building half: three of six games at 0, each for want of reading
+
+**For building, not a comparison.** One run of 4 minutes a game, one at a time on 8 cores (`pack_look_skills_20261228`,
+`pack_look_watchers_20261228`). The pack works in our runner: `scripts/add_pack_games.py` adds it, and its readers gave
+values. No errors. Raw values, since the pack's references are guesses.
+
+| Building game | Brain 2, raw | The pack's "good play" | What the brain spent its decisions on | What the last picture shows |
+|---|---|---|---|---|
+| `g2048` | 1,376 | 8,000 | explore 95% | not looked at |
+| `progress_knight` | 34 | 400 | aim 96% | not looked at. Speed 0.92, under our bar of 0.95 |
+| `radius_raid` | 645 | 40,000 | aim 95% | not looked at |
+| `zero_volt_x` | 0 | 20,000 | aim 87% | the ship alive, and the game's own words on the screen: "Press W multiple times to boost MACHINE GUNS!" |
+| `canvas_td` | 0 | 500 | aim 41%, random 34%, starting 22% | game over, no turret ever bought. The game fills a quarter of the window |
+| `black_hole_square` | 0 | 12 | aim 94% | see below |
+
+- **`black_hole_square` with brain 4: 0 as well,** with 137 drags in 1,199 decisions. The last picture is the welcome
+  page: "Swipe left for first puzzle!". The drags go from one drawn thing to another or anywhere, so few are a swipe to
+  the left, and a swipe to the right goes back.
+- **`zero_volt_x` is played as a mouse game,** because its brief begins "Click the game to focus it". It is a keys game.
+- **What the three zeros share:** the game says in words what to do next, on the screen or in the brief, and no brain
+  reads either. Two of the three put it on the screen, not in the brief: so the model's first job (D37) should take a
+  picture with the description, not the description alone. That is Claude's reading of three pictures, not a test.
+- **The comparison half was not played.**
+- **Time used of the hour Owen gave:** about 45 minutes of games, with the 2-minute check.
+
 ## 2026-12-28: Brain 4's 2 minutes on the four sample games: it runs, and in one game it now moves the Core
 
 **A check that it runs, not a result.** One run a game (`check_watchers_20261228`), no errors, speed 0.97 to 1.00.
