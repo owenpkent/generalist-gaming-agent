@@ -2,6 +2,37 @@
 
 Newest first. Replays and raw runs stay on the machine that made them (`runs/` is gitignored).
 
+## 2026-12-27: The pointing test for a larger model, qwen3.5:27b. Written, not run
+
+**No result yet.** When the test has run, the result goes above this text, and this text stays as it is.
+
+**Written before the model was fetched or the pictures were recorded.** D30 says that a larger model takes the same test,
+on new seeds, as saved as well as at 640 pixels, before any pointing is built on it. This is that test.
+
+- **The model:** `qwen3.5:27b` as Ollama ships it (17 GB). The same family as the 4B model that failed, so size is the main thing
+  that differs. It is the largest one in that list that fits this card beside the desktop.
+- **The test:** [scripts/point_test.py](../scripts/point_test.py), unchanged: the same two questions, two wordings, margin
+  and bar of 80%.
+- **Pictures:** recorded for this test as the last ones were, on new seeds: `point-3a` to `point-3c` for one minute per
+  game, and `point-3a` to `point-3f` for half a minute of Gem Swap. Up to 40 per game and question. A game counts for a
+  question by the same two conditions as before (20 pictures or more, and no single place right in more than 60%).
+- **Four runs on the same pictures:** both models, each at 640 and as saved. The 4B model runs again so that the two
+  are compared on the same pictures. It decides nothing: D30 stands for it.
+- **The rule,** for the 27B model:
+  1. **A target is pointed at in two games that count or more, at both sizes:** the next step for brain 3 may be to give
+     the model's point to the Aim skill, tried on the sample games with new seeds.
+  2. **The same at one size only:** the test is repeated at that size, on new seeds, before anything is built.
+  3. **Otherwise:** no pointing is built on this model either. The script's own line for "own thing" is reported.
+  If fewer than two games count for the target question, nothing is said.
+- **Also reported, not part of the rule:** the time an answer takes and the memory it needs. A model that needs longer than
+  brain 3's 2 seconds between looks would point at where things were.
+- **Prediction** (Claude, no answer of this model seen): line 3, but clearly better than the 4B model.
+  - Target, point wording, as saved: Cargo Sort about 75%, Ice Burrow about 65%, Gem Swap about 25%.
+  - Own thing, point wording, as saved: Rooftop Run about 90%, Ice Burrow about 75%.
+  - At 640 every row is lower or the same, and Rooftop Run falls the most.
+  - Speed: a median answer of about 1 s at 640.
+- **What it cannot show:** the same as for the last test (below): our own plain games only, one model, one run per size.
+
 ## 2026-12-27: Brain 3 against brain 2, ten minutes a game. Written, not run
 
 **No result yet.** When the runs are done, the result goes above this text, and this text stays as it is.
