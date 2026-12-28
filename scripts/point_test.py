@@ -1,7 +1,7 @@
 """Can a local vision model point at things on a game screen? Local use only, never part of a submission.
 
     python scripts/point_test.py MODEL RECORD_DIR [RECORD_DIR ...] [--side 640] [--expect N] [--out answers.json]
-                                 [--dry] [--sheet PICTURE]
+                                 [--describe] [--dry] [--sheet PICTURE]
 
 A RECORD_DIR holds one folder for each of our own games, as `scripts/play_ours.sh GAME MINUTES --record
 RECORD_DIR/GAME` leaves it: a picture for every decision, and beside it the game's inner state, which says where
@@ -10,6 +10,7 @@ The model is shown a picture and the game's controls text, and asked two things:
 controls, and where is one thing the player should click on or move to next. Each is asked in two wordings, for a
 point and for a box, which the model answers as it was trained to: in JSON, on a grid of 0 to 1000 across the picture
 and down it. An answer is right when it (or the middle of its box) lies on the thing, give or take MARGIN.
+--describe also gives the model the game's own description, which the contest gives a player too (D33).
 --dry only counts the pictures it would ask about, --expect stops the run when that count is not the one written down
 beforehand, and --sheet draws the true places on a few of the pictures, to check them by eye. It measures pointing at
 our own plain games only: nothing here says the model would point as well in a game it has not seen.
@@ -27,7 +28,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from time_model import ask  # noqa: E402
 
-ASK = ("This is a screenshot of a browser game. The game's controls: {controls}\n"
+ASK = ("This is a screenshot of a browser game. {about}The game's controls: {controls}\n"
        "Locate {thing}, and output its {shape} coordinates in JSON format.")
 KINDS = {"self": "the thing that the player controls",
          "target": "one thing that the player should click on or move to next"}
@@ -245,6 +246,12 @@ def pct(x):
     return "none" if x is None else f"{x * 100:.0f}%"
 
 
+def question(game, kind, shape, describe=False):
+    """The words asked about one picture. `game` is the game's entry in games.json."""
+    about = f"What the game is about: {game['description']} " if describe else ""
+    return ASK.format(about=about, controls=game["controls"], thing=KINDS[kind], shape=shape)
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("model")
@@ -252,6 +259,7 @@ def main():
     p.add_argument("--side", type=int, default=640, help="shrink the longer side to this many pixels (0: as saved)")
     p.add_argument("--expect", type=int, help="stop unless exactly this many pictures and kinds are picked")
     p.add_argument("--out", help="write every answer here, as JSON; never over an earlier result")
+    p.add_argument("--describe", action="store_true", help="give the model the game's description as well")
     p.add_argument("--dry", action="store_true", help="count the pictures and stop: no model is asked")
     p.add_argument("--sheet", help="draw the true places on a few pictures and save them here")
     p.add_argument("--host", default="http://127.0.0.1:11434")
@@ -271,8 +279,7 @@ def main():
         sys.exit(f"{a.out}: already there, or its folder is missing. Nothing was asked")
 
     from PIL import Image
-    controls = {g: v["controls"] for g, v in json.loads(
-        (Path(__file__).resolve().parents[1] / "games" / "games.json").read_text(encoding="utf-8")).items()}
+    about = json.loads((Path(__file__).resolve().parents[1] / "games" / "games.json").read_text(encoding="utf-8"))
     answers, walls, size = {}, [], (W, H)
     for i, x in enumerate(picked):
         im = Image.open(x["frame"]).convert("RGB")
@@ -283,7 +290,7 @@ def main():
         size, buf = im.size, io.BytesIO()
         im.save(buf, "JPEG", quality=85)
         for wording, shape in WORDINGS.items():
-            words = ASK.format(controls=controls[x["game"]], thing=KINDS[x["kind"]], shape=shape)
+            words = question(about[x["game"]], x["kind"], shape, a.describe)
             try:
                 wall, r = ask(a.host, {"model": a.model, "stream": False, "think": False,
                                        "options": {"temperature": 0, "num_predict": 60},
@@ -297,7 +304,8 @@ def main():
     ask(a.host, {"model": a.model, "messages": [], "keep_alive": 0})          # give the card back
 
     table = mark(picked, answers)
-    print(f"\n{a.model}, image {size[0]} x {size[1]}, {len(picked)} pictures and kinds, each asked in "
+    print(f"\n{a.model}{', told what the game is about' if a.describe else ''}, image {size[0]} x {size[1]}, "
+          f"{len(picked)} pictures and kinds, each asked in "
           f"{len(WORDINGS)} wordings, median answer {statistics.median(walls) * 1000:.0f} ms")
     for key, g in table.items():
         print(f"{key}: on a thing {pct(g['hit'])} of {g['n']}, on or near one {pct(g['near'])} (one place for all: "
@@ -313,8 +321,8 @@ def main():
     print("The rule is read from the wording that reaches the lower line: "
           + ("nothing can be said" if overall(lines) is None else f"line {overall(lines)}"))
     if a.out:
-        Path(a.out).write_text(json.dumps({"model": a.model, "size": size, "answers": answers, "table": table,
-                                           "lines": lines, "line": overall(lines)}, indent=1), encoding="utf-8", newline="\n")
+        Path(a.out).write_text(json.dumps({"model": a.model, "describe": a.describe, "size": size,
+                                           "answers": answers, "table": table, "lines": lines, "line": overall(lines)}, indent=1), encoding="utf-8", newline="\n")
         print("answers saved to", a.out)
 
 

@@ -5,7 +5,7 @@ import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from point_test import (labelled, mark, one_point, overall, pick, read, swaps, verdict, PER, WORDINGS)  # noqa: E402
+from point_test import (labelled, mark, one_point, overall, pick, question, read, swaps, verdict, PER, WORDINGS)  # noqa: E402
 
 # An answer becomes a place in our games' 800 x 500 pixels: the model counts on a grid of 1000 each way.
 assert read('```json\n[\n  {"point_2d": [500, 500], "label": "thing_1"}\n]\n```') == (400, 250)  # no 2 from the name
@@ -17,6 +17,16 @@ assert read("p1 500 500") == (400, 250)                                      # a
 assert read("(0,250,500,750)") == (200, 250)                                 # a box: its middle
 assert read("the blue circle") is None
 assert read("[1, 2, 3]") is None
+
+
+# The question without a description is the one asked on 2026-12-27, word for word.
+GAME = {"controls": "Arrow keys.", "description": "Collect every berry."}
+assert question(GAME, "target", "point") == (
+    "This is a screenshot of a browser game. The game's controls: Arrow keys.\nLocate one thing that the player should "
+    "click on or move to next, and output its point coordinates in JSON format.")
+assert question(GAME, "self", "bbox", describe=True) == (
+    "This is a screenshot of a browser game. What the game is about: Collect every berry. The game's controls: Arrow keys."
+    "\nLocate the thing that the player controls, and output its bbox coordinates in JSON format.")
 
 
 def gems(kinds):

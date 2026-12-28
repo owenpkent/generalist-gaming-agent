@@ -79,6 +79,7 @@ the result from the saved answers.
 |---|---|---|
 | Reading ([read_test.py](../scripts/read_test.py)) | our readers' log of the sample games | the score is read at 640 pixels in both games that counted; play is taken for a menu in Off Line |
 | Pointing ([point_test.py](../scripts/point_test.py)) | the inner state of our own games, recorded with each picture | its own thing found roughly, a target not; no pointing is built (D30) |
+| Pointing, `qwen3.5:27b`, 2026-12-28 | the same, on new pictures | its own thing found, a target in one game of three; no pointing is built (D33) |
 
 A larger or a trained model takes the pointing test again, on new seeds, before any pointing is built on it (D30).
 

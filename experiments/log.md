@@ -2,6 +2,72 @@
 
 Newest first. Replays and raw runs stay on the machine that made them (`runs/` is gitignored).
 
+## 2026-12-28: The pointing test with the game's description added. Written, not run
+
+**No result yet.** When the test has run, the result goes above this text, and this text stays as it is.
+
+**Written before the pictures were recorded.** The 27B model aims exactly and mixes up the player and the goal (the entry
+below). The contest gives every game a description, hidden games too (`gga_gateway.py`), and the test did not pass it on.
+This is the same test with that one thing changed.
+
+- **What changes:** `--describe` puts the game's description before its controls in the question. Nothing else: the same
+  questions, wordings, margin and bar. Without the option the question is the old one, word for word (checked in the test).
+- **It is a second try at the same bar,** made because the first one failed. So the pictures are new again (`point-4a` to
+  `point-4f`, recorded in the same way), and the old question is asked about the same pictures for comparison.
+- **Runs:** the 27B model with and without the description, and the 4B model with it, each at 640 and as saved.
+- **The rule,** for the 27B model with the description. A game counts as before.
+  1. **A target is pointed at in two games that count or more, at both sizes:** the next step for brain 3 may be to give the
+     model's point to the Aim skill, tried on the sample games with new seeds, with the description passed on.
+  2. **At one size only:** the test is repeated at that size, on new seeds, before anything is built.
+  3. **Otherwise:** no pointing is built on this model.
+  If fewer than two games count for the target question, nothing is said. The 4B model decides nothing here. If it
+  reaches line 1 by itself, it takes the test once more on new seeds.
+- **Prediction** (Claude): line 1, narrowly.
+  - 27B, target, point wording, both sizes: Cargo Sort 95% or more, Ice Burrow about 85%, Gem Swap about 20%.
+  - 27B, own thing: Ice Burrow 95% or more ("the mole" is named in its description), Rooftop Run 95% or more.
+  - 4B: Ice Burrow target under 40%, and line 3.
+- **What it cannot show:** that a description helps as much in a hidden game. Ours were written by the author of the test,
+  and say plainly what to collect. The sample games' own descriptions do name what to go for and what to avoid, in
+  the same length. And finding a thing to go for is not yet scoring.
+
+## 2026-12-28: The larger model points exactly, but takes the player for the goal: still no pointing
+
+**Result.** By the rule written below it is line 3, for `qwen3.5:27b`: a target is pointed at in one game that counts (Cargo
+Sort), and the rule asks for two. No pointing is built on it as it is (D33). One run per model and size on 200 new
+pictures (`point_test_3_20261228`), each asked in two wordings. Answers: `runs/point_test_3_27b_640.json`,
+`_27b_0.json`, `_4b_640.json`, `_4b_0.json` (0 means as saved).
+
+Answers on the thing, of 40, in the point and the box wording:
+
+| Game | Question | One place for all | 27B, 640 | 27B, as saved | 4B, 640 | 4B, as saved |
+|---|---|---|---|---|---|---|
+| Rooftop Run | own thing | 38% | 40, 40 | 40, 40 | 2, 1 | 38, 37 |
+| Ice Burrow | own thing | 8% | 32, 32 | 32, 33 | 7, 13 | 20, 18 |
+| Ice Burrow | target | 18% | 8, 7 | 17, 14 | 3, 0 | 5, 4 |
+| Cargo Sort | target | 52% | 40, 40 | 40, 40 | 9, 11 | 8, 11 |
+| Gem Swap | target | 60% | 8, 8 | 5, 4 | 5, 6 | 4, 4 |
+
+- **The bar** is 32 of 40. By the script's own older rule the 27B model reaches line 2 at both sizes: its own thing is
+  pointed at in both games. The 4B model is on line 3 again, as in D30, on new pictures.
+- **Its aim is no longer the problem.** Looked at after the run, so a thing seen and not a thing tested. In Ice Burrow
+  the 27B model's answer lies on the mole or on a berry in 155 of 160 at 640 and 157 of 160 as saved. In Gem Swap all 40 point answers
+  lie on a gem, at both sizes.
+- **What it gets wrong is which thing is which.** Asked for the target in Ice Burrow, it names the mole in 29 and 31 of 40 at 640,
+  and in 22 and 24 as saved. Asked for its own thing, it names a berry in 7 or 8 of 40. Nothing in the picture says which of two
+  round spots is the player, and the question gives it only the controls. In Gem Swap it names a gem, but seldom one that
+  makes a match.
+- **Size of picture:** it matters for the 27B model in one row only, the Ice Burrow target (8 against 17). The loss at
+  640 that the 4B model has in Rooftop Run (2 against 38) is there again, and the 27B model does not have it.
+- **Time:** a median answer of 846 ms at 640 and 915 ms as saved, against 274 and 296 for the 4B model, with no game
+  running. That is inside brain 3's 2 seconds between looks. The memory it needs was not measured.
+- **The prediction:** the line, right. As saved, point wording: Cargo Sort 75% said, 100% found. Ice Burrow target 65%
+  said, 42% found. Gem Swap 25% said, 12% found. Rooftop Run 90% said, 100% found. The mole 75% said, 80% found.
+  "At 640 every row is lower or the same, and Rooftop Run falls the most": wrong, Gem Swap was higher and Rooftop Run
+  did not fall. About 1 s at 640: 846 ms.
+- **What follows (D33):** the question to try next is telling the model more about the game, not a larger model. The contest
+  gives every game a description, and this test does not pass it on.
+- **Not tested:** that idea, the sample games, a model asked while a game runs, and anything about Kaggle's machine.
+
 ## 2026-12-28: In ten-minute games brain 3 still plays as brain 2: no difference shown
 
 **Result.** By the rule written below it is line 3, with free play under 5% in every counted game: brain 2 stays the base,

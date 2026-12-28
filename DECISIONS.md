@@ -18,6 +18,16 @@ overturn.
 
 ## 2026-12-28
 
+### D33. The 27B model does not point either, as the question stands: it aims exactly, at the wrong thing
+
+- **Decided by a rule written before the test** ([log](experiments/log.md)), which is D30's bar for a larger model. Owen
+  allowed the download, and the rule is Claude's.
+- **What:** no pointing is built on `qwen3.5:27b` with the question as it is. It found a target in one of the three games that
+  counted (40 of 40 in Cargo Sort, 8 and 17 in Ice Burrow, 8 and 5 in Gem Swap, point wording, at 640 and as saved).
+- **What is different from D30:** the small model misses the thing. The large one hits a thing nearly every time and mixes
+  up the player and the goal. So a still larger model is not the next step, but telling it what the game is about.
+- **`point_test.py` got `--describe` for that:** it adds the game's description, which the contest sends for every game.
+
 ### D32. Brain 2 stays the base, and brain 3's slices are not tuned further
 
 - **Decided by a rule written before the runs** ([log](experiments/log.md)): 42 games of 10 minutes, six seeds. The rule is
