@@ -2,6 +2,53 @@
 
 Newest first. Replays and raw runs stay on the machine that made them (`runs/` is gitignored).
 
+## 2026-12-28: Brain 4's second stage on the building half: two zeros now score, and four reviews say "fix first"
+
+**For building, not a comparison.** One run of 4 minutes a game, default seed, one at a time on 8 cores, with the
+27B model on the GPU (`pack_style2_watchers_20261228`). The draft is on the local branch `brain4-stage2-draft` (D38),
+at its state after the second review. Raw values. No errors.
+
+| Building game | Brain 2, first look | Draft, with the model | What the draft did, from the record of the run |
+|---|---|---|---|
+| `zero_volt_x` | 0 | 1,090 | The reading of the brief put the mouse down and found the firing keys. All 62 pictures of play were answered "keys". 10 keys pressed that the screen asked for ("Press 3 to balance energy.") |
+| `canvas_td` | 0 | 268 | 3 clicks on the model's word, all on the menu: it picked a map. Speed 0.87, under our bar of 0.95: a sign, not a measurement |
+| `black_hole_square` | 0 | 0 | 8 swipes got it past the welcome page. 21 clicks on the model's word, 10 of them on a button the model read as an instruction: "Skip". Skipped puzzles do not count |
+| `g2048` | 1,376 | 1,376 | Nothing done on the model's word. The same number |
+| `radius_raid` | 645 | 645 | One click on the model's word. The same number |
+| `progress_knight` | 34 | 30 | Nothing done on the model's word. Speed 0.91, and 0.92 for brain 2: neither is a measurement |
+
+- **One run a game says little.** An earlier state of the draft scored 615 in `zero_volt_x` and 43 in `canvas_td` the
+  same afternoon. Whether that is the change between the two states or the spread of a game is not known.
+- **That earlier batch's files are gone.** Claude deleted the run's folder by mistake when the name was used again.
+  Its three numbers (615, 0 for `black_hole_square`, 43) are from the table printed before.
+- **The model kept up:** 73 to 79 answers a game in 240 s, one every 3 s as asked. On 48 saved pictures of ten games,
+  asked alone, an answer took 1.3 to 2.3 s. It read the words on the screen right in every picture looked at
+  ("Swipe left to start", "Press W multiple times to boost MACHINE GUNS!") and pointed at a map and at a "Play again"
+  link in the three pictures where its click was checked by eye.
+- **Reviews, from the files alone, before any of this was relied on.** Four, each "fix first". What they found is in
+  D38. The fourth, by a reviewer who had seen none of the first three, held that brain 2 is unchanged and that a
+  missing model costs nothing, and did not hold the two claims that matter: that the reading of the brief never plays
+  worse than brain 2, and that the model's word is safe in a running game.
+- **Reading the brief, word lists against the model** (`scripts/brief_test.py`, 37 made-up texts, one answer each):
+
+  | Reader | Wholly right | A key of play missing | A key not for play played | The mouse wrong |
+  |---|---|---|---|---|
+  | The 27B model, text only | 33 | 2 | 1 | 1 |
+  | Brain 2's reading | 22 | 10 | 7 | 3 |
+  | The draft's word lists, after the third review | 19 | 5 | 12 | 3 |
+
+  The texts are mostly the reviews' own, picked where word lists fail, so the lower rows are lower than they would be
+  on real briefs. The model's four misses: Enter that "sends the next wave" kept out of play, Space lost where it both
+  jumps and restarts, D that "deals a new hand" played, and a mouse called focus-only where a card is picked.
+- **The 22 real briefs, read by the model** (not marked, read by Claude): right on `zero_volt_x` (the firing keys, the
+  mouse only for focus) and on the arrows of one reserved game that brain 2's reading misses. Doubtful: a key that
+  starts a game given as a key of play in one of our own games.
+- **Tests of the draft, on its branch:** `test_controls`, `test_watchers` (about 20 s) and `test_thinker` passed. Ten
+  planted mistakes, one at a time: nine caught, and a check was added that catches the tenth.
+- **Not run:** the 2 minutes on the four sample games with the draft, and the comparison on the reserved half, which
+  is still unplayed. Nothing here says the draft is better than brain 2 on games it was not built on.
+- **Time used of the window Owen gave (until 18:00):** about 40 minutes of games, and the model for about an hour.
+
 ## 2026-12-28: A first look at the pack's building half: three of six games at 0, each for want of reading
 
 **For building, not a comparison.** One run of 4 minutes a game, one at a time on 8 cores (`pack_look_skills_20261228`,
