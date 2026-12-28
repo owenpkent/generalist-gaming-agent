@@ -18,6 +18,25 @@ overturn.
 
 ## 2026-12-27
 
+### D30. Brain 3 does not point: the small model finds the player's own thing roughly, and not what to go for
+
+- **Decided by a rule written before the test** ([log](experiments/log.md)). The test was Owen's choice, the rule
+  Claude's.
+- **What:** "where to point", which D25 gives the thinker and D28 left out, is not built on `qwen3.5:4b` as it is.
+  Brain 3 stays as D28 has it: the model reads the score, the skill library does the rest.
+- **Why:** on 200 pictures of our own games, where the scripted players know the true places, the model named a
+  thing to click or go to in 10 of 40 pictures at best in the point wording and 16 of 40 in the box wording, at 640
+  pixels (Cargo Sort, where one place given for every picture would be right in 21). As saved the best is 13. The
+  bar was 32 of 40 in two games. Asked for a berry in Ice Burrow, about half of its answers are on or within 30
+  pixels of the mole. The player's own thing it finds roughly:
+  in the point wording on or within 30 pixels of the runner in 35 of 40 and of the mole in 27, and on them in 3 and
+  in 13, at the size brain 3 sends.
+- **What would change it:** a larger model, or a trained one (D26), that passes the same test
+  ([scripts/point_test.py](scripts/point_test.py)) on new seeds, as saved as well as at 640 pixels: shrunk to 640 the
+  answers in one game sat 30 pixels beside the thing, and as saved they sat on it.
+- **Not decided here:** whether the model's choice of skill, in words, is worth building. Nothing has tested it.
+- **Our own games rank no version (D11).** This was a test of what the model can see, not of a brain.
+
 ### D29. For local games the model runs inside WSL, beside the games
 **Owen** (option A of a proposal). Ollama 0.40.26 in `~/ollama`, in the home folder and without sudo, serving on
 127.0.0.1:11435. [scripts/model_server.sh](scripts/model_server.sh) installs, starts and stops it. Brain 3 is pointed
@@ -48,7 +67,8 @@ at it with `GGA_MODEL_HOST`.
 - **Why only the score:** it is the one thing the model has been shown to read ([log](experiments/log.md)). Whether it
   can pick a skill or point at something is untested, and in one game it takes play for a menu. One new thing at a
   time, so that what it does to the score can be seen.
-- **Left out of D25 for now:** the model's own choice of skill, where to point, and the note to itself.
+- **Left out of D25 for now:** the model's own choice of skill, where to point, and the note to itself. Where to
+  point has since been tested and stays out (D30).
 - **With no model, no score on the screen or no answer,** it is the skill library, decision for decision.
 - **Each limit, when it fires wrongly:**
   - **A score that never moves, a number that is not the score, or nothing readable under free play:** free play gets

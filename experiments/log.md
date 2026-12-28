@@ -2,6 +2,73 @@
 
 Newest first. Replays and raw runs stay on the machine that made them (`runs/` is gitignored).
 
+## 2026-12-27: The small model does not point well enough: it finds the player's own thing roughly, and not what to go for
+
+**Result.** By the rule written below it is line 3, in both wordings and at both sizes: no pointing is built on
+`qwen3.5:4b` as it is (D30). One run per size on the 200 pictures, each asked in two wordings. The as-saved run was
+made twice and gave the same 400 answers. Answers: `runs/point_test_640.json` and `runs/point_test_full.json`.
+
+Answers on the thing, of 40. In brackets: on it or within 30 pixels of it.
+
+| Game | Question | One place for all | 640, point | 640, box | As saved, point | As saved, box |
+|---|---|---|---|---|---|---|
+| Rooftop Run | own thing | 40% | 3 (35) | 3 (11) | 33 (40) | 28 (39) |
+| Ice Burrow | own thing | 8% | 13 (27) | 20 (28) | 16 (27) | 23 (30) |
+| Ice Burrow | target | 10% | 4 (6) | 3 (8) | 7 (13) | 4 (12) |
+| Cargo Sort | target | 52% | 10 (26) | 16 (25) | 13 (24) | 12 (25) |
+| Gem Swap (does not count) | target | 65% | 5 (10) | 6 (14) | 4 (9) | 2 (6) |
+
+One place given for every picture would be on the thing in 16, 3, 4, 21 and 26 of 40 (the column above), and on it
+or within 30 pixels in 27, 10, 7, 33 and 40, in the order of the rows.
+
+- **The rule:** 80% is 32 of 40. One cell reaches it: Rooftop Run as saved, in the point wording, with 33. No target
+  row comes near: the best is 16 of 40. So no target is pointed at in any game (not line 1), and its own thing is not
+  pointed at in both games (not line 2). Line 3, at 640 and as saved alike, so the clause about repeating the test at
+  full size does not apply.
+- **It always answered in its format:** of 800 answers none was not understood and none was outside the picture. It
+  did not give one place for all: 20 to 40 different places in every cell.
+- **Its own thing it finds roughly.** On or within 30 pixels of the mole in 27 to 30 of 40, where one place for all
+  would get 10. Of the runner in 35 of 40 at 640 (point wording) and 40 of 40 as saved, where one place for all
+  would get 27: the runner is always in the same column, so only the as-saved run shows much there.
+- **A target it does not find.**
+  - Ice Burrow: asked for a berry, it names the mole in about half of its answers. Its answer was on or within 30
+    pixels of the mole in 24 and 22 of 40 at 640 (point, box) and in 20 and 23 as saved, and on the mole in 11, 10,
+    10 and 14.
+  - Cargo Sort: on a crate in 10 to 16 of 40, where one place for all would be on one in 21. On or near a crate in
+    24 to 26, where one place for all would get 33. It does worse than an answer that never looks.
+  - Gem Swap: 2 to 6 of 40. Pointing at any gem would get about 11 (a median of 17 of the 64 gems counted).
+- **The shrink to 640 cost Rooftop Run nearly everything:** 3 of 40 at 640 against 33 as saved in the point wording,
+  and 3 against 28 in the box wording. At 640 the point answers sit beside the runner: of the 36 within 60 pixels each way,
+  the middle one is 30 pixels to the right (the middle half between 30 and 32) and 27 above. As saved they sit on
+  it. Looked at after the run and not explained, so it is a thing seen, not a thing tested. In the other eight
+  cells as saved is better in five and worse in three, by 1 to 4 pictures.
+- **Time:** a median answer of 249 ms at 640 and 269 ms as saved.
+- **The prediction:** the line was right, most of the numbers were not.
+  - Line 3: right.
+  - Own thing, point wording at 640: Rooftop Run about 60% said, 8% found. Ice Burrow about 50% said, 32% found.
+  - Target, point wording at 640: Cargo Sort about 50% said, 25% found. Ice Burrow about 30% said, 10% found. Gem Swap
+    about 30% said, 12% found.
+  - "The box wording does worse in at least four of five rows": wrong at 640, the size it was said for. There it
+    did better in three (Cargo Sort, Gem Swap, the mole), worse in one and the same in one. As saved it did worse
+    in four of five.
+  - "On or within 30 pixels in 80% or more": the prediction named no wording. In the point wording it is right for
+    Rooftop Run (88%) and wrong for Cargo Sort (65%). In the box wording it is wrong for both (28% and 62%).
+  - "As saved no row moves by more than 15 points": wrong. Rooftop Run went from 8% to 82%. The line stayed 3: right.
+  - Speed: about 350 ms said, 249 ms found.
+- **What follows (D30):** brain 3 keeps to the score. A larger model, or a trained one (D26), takes this same test
+  before any pointing is built on it, as saved as well as at 640.
+- **Not tested:**
+  - The sample games. These are our own plain games, and they rank nothing (D11).
+  - Whether a rough point would do, with a skill taking the nearest moving thing to it.
+  - Why 640 moves the answers in Rooftop Run and not in Ice Burrow.
+  - Any other model, any other wording of the two questions, or thinking switched on.
+- **Recounted by a reviewer** from the saved answers, with no model asked: all 20 cells of the table, the line of
+  the rule at both sizes, and the counts in the text match. "Fix first" for five sentences, corrected here: Cargo
+  Sort's on-or-near count had been set against a stricter count for one place for all, which made the model look
+  better than an answer that never looks; "names the mole in more than half" was exactly half in one cell; D30
+  gave 640 figures without saying so; and two lines of the prediction's score did not say which wording or size.
+  The two answer times were read off the screen and cannot be recounted.
+
 ## 2026-12-27: A pointing test for the small model, on our own games. Written, not run
 
 **No result yet.** When the test has run, the result goes above this text, and this text stays as it is.
