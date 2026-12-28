@@ -17,6 +17,33 @@ overturn.
 
 ## 2026-12-28
 
+### D37. Brain 4's next stage: a model picks the play style, on the 27B model, tested on games others have shared
+
+**Owen, 2026-12-28,** in four answers to design questions. The notes under each are Claude's.
+
+- **The model's first job is to pick the play style.** It reads the game's description and says how to play: by turns
+  or in real time, what to collect, avoid or shoot, which keys matter. Text only, so it does not rest on pointing, which
+  failed twice (D33, D34). Naming things on the screen, writing small programs and coaching after a failure come later.
+- **Built on the 27B model here, with a larger one for submissions.** Known risk: the larger model may not behave as
+  the one we tested. How a model is served on Kaggle is still open (above).
+- **Other teams' public notebooks are read for ideas, and what fits is written again as our own,** with the ideas
+  credited. One strong public agent is also run here as a yardstick, on the same games and seeds, and never submitted.
+  The rules ask for a submission to be the entrant's own work.
+- **A practice pack shared on the forum is tried as test games:** `teddybrown414/gga-practice-pack` on Kaggle, version
+  2, 12.89 MB, 383 files. 14 browser games with score readers in the harness's own format, and by default only the
+  brief reaches the agent, as for a hidden game. Its own code is MIT, and each game keeps its licence (MIT, Apache-2.0,
+  GPL, MPL-2.0, Unlicense). **Not downloaded yet:** that needs Owen's yes, and its code is read before it runs.
+  - Read on the forum, other people's figures, not checked: three of the 14 score 0 for every agent. For two public
+    notebooks the pack ranked them as the public board did, and read about 0.13 higher than their score on the hidden
+    games was reckoned to be.
+  - The pack's human references are rough, so raw values are compared, not the scores from 0 to 1.
+  - It never goes into this repo: `data/` is gitignored, and some of its games are GPL.
+- **Default, Claude's: the usable games are split in two before any is played,** one half for building and one for
+  comparisons, so that the comparison half is not worn out by tuning (D11 says the same of our own games).
+- **Also read on the forum today,** a participant's reckoning: the public notebooks at 0.36 to 0.40 carry solvers
+  written for the four sample games. If those score about 1, their mean on the hidden public games is 0.10 to 0.15.
+  Only hidden games decide the ranking, so the distance to them may be far smaller than the board suggests. Not checked.
+
 ### D36. Brain 4 starts without a model: the rest of the mouse, only when the brief names it
 
 - **Owen chose where to start** (2026-12-28): wider controls first, code and light tests only. He brought a review of the
@@ -41,7 +68,7 @@ overturn.
 - **Weak points, known:** where the right button is named, half of the clicks are right clicks. The random play that
   takes over when Aim sees nothing still only left-clicks. Nothing else is pressed while a drag runs. The body's count of
   clicks that changed nothing leaves drags out. The mouse wheel is not built.
-- **Next stage:** the game's description, which no brain reads yet (D35). That one needs a model.
+- **Next stage:** the game's description, which no brain reads yet (D35). That one needs a model (D37).
 - **Turned down:** changing brain 2 in place (it would no longer be what was submitted), and building all five points
   of the review at once (each stage is to be tested by itself).
 
