@@ -41,10 +41,11 @@ Nothing has been uploaded or submitted.
 - **It checks itself first:** 600 made-up decisions, before a version is saved. The contest's server turns an error in the
   agent into "skip", so without this a broken agent would only show as a bad score, at one submission a day. The scored
   run leaves this check out.
-- **Checked here** ([tests/test_notebook.py](tests/test_notebook.py)): the cells run in order, the contest's own server
-  class loads the agent and gets 200 moves from it, and the placeholder file that Kaggle asks for is written. A missing
-  file and a failing brain, both planted, stop it.
-- **Not checked:** anything on Kaggle itself, including the packages there and the folder the data is mounted in.
+- **Checked here** ([tests/test_notebook.py](tests/test_notebook.py)): the cells run in order in IPython, the contest's own
+  server class loads the agent and gets 200 moves from it, and the placeholder file that Kaggle asks for is written. A
+  missing file and a failing brain, both planted, stop it. Brain 3 loads and plays the same way with no model to ask.
+- **Not checked:** the connection between the contest's gateway and that server (the test calls the server's function
+  directly), and anything on Kaggle itself, including the packages there and the folder the data is mounted in.
 - **Turned down:** a private dataset holding our code (a second upload to keep in step).
 - **For a brain with a model** the notebook is not enough: the model has to be attached and served (open, above). From
   reading the contest's files on 2026-12-27: no ban on threads, subprocesses or a server on localhost was found, its

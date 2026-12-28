@@ -2,17 +2,17 @@
 
 The contest's server needs packages that the game runner does not have, so they get an environment of their own, once:
     ~/gga/venv/bin/python -m venv ~/gga/venv_server
-    ~/gga/venv_server/bin/python -m pip install grpcio grpcio-tools polars pandas pyarrow numpy pillow pydantic \
+    ~/gga/venv_server/bin/python -m pip install grpcio grpcio-tools polars pandas pyarrow numpy pillow pydantic ipython \
         opentelemetry-api opentelemetry-sdk
 
-Runs the submission notebook's cells the way Kaggle would, in a folder of its own, and then asks the contest's own
+Runs the submission notebook's cells in IPython, as Kaggle does, in a folder of its own, and then asks the contest's own
 server class for a move, once with the agent as it is and once with an agent that fails.
 """
+import json
 import os
 import subprocess
 import sys
 import tempfile
-import textwrap
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
@@ -41,6 +41,17 @@ print("served")
 '''
 
 
+# One notebook run: every cell in turn, magics and all, and nothing after the first that fails.
+RUN = '''
+import json, sys
+from IPython.core.interactiveshell import InteractiveShell
+shell = InteractiveShell.instance()
+for cell in json.load(open(sys.argv[1])):
+    if not shell.run_cell(cell).success:
+        sys.exit(1)
+'''
+
+
 def play(cells, rerun=False, after=ASK):
     """Run the cells in one fresh Python, with Kaggle's two folders moved into a temporary one."""
     with tempfile.TemporaryDirectory() as tmp:
@@ -49,27 +60,19 @@ def play(cells, rerun=False, after=ASK):
         work.mkdir(), data.parent.mkdir(parents=True)
         data.symlink_to(DATA, target_is_directory=True)
         moved = lambda text: text.replace(WORK, str(work)).replace("/kaggle/input", str(root / "input"))
-        code = []
-        for cell in cells:
-            text = "".join(cell["source"])
-            if cell["cell_type"] != "code":
-                continue
-            if text.startswith("%%writefile "):
-                name, _, body = moved(text).partition("\n")
-                code.append(f"open({name.split()[1]!r}, 'w', encoding='utf-8').write({body + chr(10)!r})")
-            else:
-                code.append(moved(text))
+        code = [moved("".join(c["source"])) for c in cells if c["cell_type"] == "code"]
         serve = code.pop()          # the server's own folder is a constant in its file, so it is moved the same way
         code.append("from kaggle_evaluation.gga import gga_inference_server as s\n"
                     f"s.DEFAULT_SUBMISSION_DIR = Path({str(work)!r})")
         if rerun:                   # the scored run blocks on the gateway: load the agent and stop there
             serve = serve.replace(".run()", "")
         code += [serve, after]
+        (root / "cells.json").write_text(json.dumps(code))
         env = {**os.environ, "HOME": tmp, "PYTHONDONTWRITEBYTECODE": "1"}
         env.pop("KAGGLE_IS_COMPETITION_RERUN", None)
         if rerun:
             env["KAGGLE_IS_COMPETITION_RERUN"] = "1"
-        done = subprocess.run([sys.executable, "-c", "\n".join(textwrap.dedent(c) for c in code)], cwd=work, env=env,
+        done = subprocess.run([sys.executable, "-c", RUN, str(root / "cells.json")], cwd=work, env=env,
                               capture_output=True, text=True, timeout=600)
         return done.returncode, done.stdout + done.stderr, sorted(p.name for p in work.iterdir())
 
@@ -80,6 +83,10 @@ def main():
     code, said, left = play(cells)
     assert code == 0 and "check passed" in said and said.rstrip().endswith("served"), said
     assert "submission.parquet" in left, left           # without it Kaggle offers no Submit button
+
+    # Brain 3 loads too, with its thread for the model. No model server answers here, and nothing breaks.
+    code, said, _ = play(notebook("thinker")["cells"])
+    assert code == 0 and said.rstrip().endswith("served"), said
 
     code, said, left = play(cells, rerun=True)
     assert code == 0 and "check passed" not in said and "served" in said, said      # the scored run skips our own check
