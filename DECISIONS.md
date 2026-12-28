@@ -67,8 +67,11 @@ Nothing has been uploaded or submitted.
 - **Checked here** ([tests/test_notebook.py](tests/test_notebook.py)): the cells run in order in IPython, the contest's own
   server class loads the agent and gets 200 moves from it, and the placeholder file that Kaggle asks for is written. A
   missing file and a failing brain, both planted, stop it. Brain 3 loads and plays the same way with no model to ask.
-- **Not checked:** the connection between the contest's gateway and that server (the test calls the server's function
-  directly), and anything on Kaggle itself, including the packages there and the folder the data is mounted in.
+- **Played through the contest's own gateway,** over its real connection and all on this machine
+  ([scripts/play_notebook.py](scripts/play_notebook.py), 2026-12-28): half a minute of Off Line with brain 2, and of
+  Asteroid Capitalist with brain 3. 149 replies each, none refused or dropped. Brain 3 had no model to ask, so its thread ran but got no answer.
+- **Not checked:** anything on Kaggle itself, including the packages there and the folder the data is mounted in, and a
+  whole run of 32 games.
 - **Turned down:** a private dataset holding our code (a second upload to keep in step).
 - **For a brain with a model** the notebook is not enough: the model has to be attached and served (open, above). From
   reading the contest's files on 2026-12-27: no ban on threads, subprocesses or a server on localhost was found, its

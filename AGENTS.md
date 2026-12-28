@@ -25,7 +25,8 @@ Update this section when the layout changes.
   on pictures recorded from our own games (`play_ours.sh GAME MINUTES --record DIR`, with `--rest N` for a player
   that pauses between moves). `model_server.sh` installs, starts and stops the model server that brain 3 asks,
   inside WSL (D29). `compare.sh` plays two brains side by side on the same seeds, and `compare_table.py` prints the
-  result. `make_notebook.py` writes the Kaggle notebook (D31); it submits nothing.
+  result. `make_notebook.py` writes the Kaggle notebook and `play_notebook.py` plays a game into it through the
+  contest's gateway, on this machine (D31). Neither submits anything.
 - `tests/`: one check per row of the table below. `made_up.py` holds the made-up games that the brain tests play.
 - `experiments/`: `README.md` (how we compare), `log.md` (what happened), `games.md` (our own games).
 - `data/`, `runs/` and the papers in `references/` are gitignored.
@@ -56,7 +57,7 @@ Run one at a time, and only the one that covers the change until the end.
 | `scripts/read_test.py` | `python3 tests/test_read_test.py` |
 | `scripts/point_test.py` | `python3 tests/test_point_test.py` |
 | `scripts/compare_table.py` | `python3 tests/test_compare_table.py` |
-| `scripts/make_notebook.py`, or anything in `gga_agent/` before a submission | `~/gga/venv_server/bin/python tests/test_notebook.py` (its first lines say how to make that environment) |
+| `scripts/make_notebook.py`, or anything in `gga_agent/` before a submission | `~/gga/venv_server/bin/python tests/test_notebook.py` (its first lines say how to make that environment), then `scripts/play_notebook.py` as its first lines say |
 | Documents only | check that local links open; no test run |
 
 - **Keep the machine responsive:** heavy runs have frozen it. One game at a time, half the cores: `JOBS=1 LP_NUM_THREADS=4 nice -n 5 taskset -c 0-3 bash scripts/run_local.sh ...`

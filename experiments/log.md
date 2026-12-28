@@ -2,6 +2,19 @@
 
 Newest first. Replays and raw runs stay on the machine that made them (`runs/` is gitignored).
 
+## 2026-12-28: The submission notebook plays through the contest's own gateway, on this machine
+
+**A check that it runs, not a result.** Nothing was uploaded. The notebook that [scripts/make_notebook.py](../scripts/make_notebook.py)
+writes (D31) was run in IPython as the scored run starts it, and the contest's gateway played games into it over its
+real connection ([scripts/play_notebook.py](../scripts/play_notebook.py)).
+
+- **Half a minute each:** brain 2 in Off Line (0.0679) and brain 3 in Asteroid Capitalist (0.0608). 149 replies each, none
+  refused, none dropped, no error in the agent. In a first run both brains played Off Line, also clean.
+- **Brain 3 had no model to ask here.** Its thread ran inside the contest's server and did no harm. Whether the contest's
+  machine allows the same is still open (DECISIONS.md).
+- **Not tested:** Kaggle's own packages and folders, a model served there, ten-minute games and many games in a row by
+  this path.
+
 ## 2026-12-28: Telling the model what the game is about does not make it point at a goal
 
 **Result.** By the rule written below it is line 3 for `qwen3.5:27b` with the description: a target is pointed at in one of the
