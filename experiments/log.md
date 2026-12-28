@@ -2,6 +2,22 @@
 
 Newest first. Replays and raw runs stay on the machine that made them (`runs/` is gitignored).
 
+## 2026-12-28: What is expected of the first submission, written before it
+
+Brain 2 from commit `0dcb24a`, no model (D35). Not submitted yet. The score goes above this entry, and this entry is
+not edited afterwards.
+
+- **Expected: about 0.10 on the public board, between 0.05 and 0.15.** Claude's guess, on thin ground:
+  - Here it scored 0.24, 0.11 and 0.003 in the three sample games with a reader (average 0.12, six seeds, our own readers).
+  - Cavebots is the fourth sample game and has no reader here. It is scored by seconds survived, so it may come out
+    well above the others or near nothing.
+  - The other 12 public games are unknown. Games that need the goal understood will be near 0, as Blarglike is.
+- **Under 0.03 is taken as a fault, not as weak play:** doing nothing scores 0, and an error inside the agent is
+  played as "skip". Then the version's log on Kaggle is read before anything is built on the number.
+- **Above 0.15** would mean the unknown games suit the three skills better than the sample games do. It would not
+  change the plan: the go/no-go asks later brains for 0.05 above this number, whatever it is.
+- **Not a comparison:** one score, one run. Repeats of one notebook vary by about 0.02 ([how we compare](README.md)).
+
 ## 2026-12-28: The submission notebook plays through the contest's own gateway, on this machine
 
 **A check that it runs, not a result.** Nothing was uploaded. The notebook that [scripts/make_notebook.py](../scripts/make_notebook.py)

@@ -100,7 +100,7 @@ Carried over from earlier research projects. None has been tested on these games
 | By | Outcome | Stop if |
 |---|---|---|
 | Jan 4 | Rules page read (done 2026-12-27: nothing in it blocks our approach). Body starts and restarts all four sample games (done 2026-12-25). | the rules block our approach |
-| Jan 11 | Four practice games built and played. Experimenter beats Tryout. First Kaggle submission. | |
+| Jan 11 | Four practice games built and played. Experimenter beats Tryout. First Kaggle submission: brain 2, before brain 4 is built (D35, [steps](experiments/submitting.md)). | |
 | Jan 24 | Skill library and thinker (brain 3) playing locally. The skill library is the base (2026-12-26, D21). A first thinker plays (2026-12-27, D28), and scores no differently from the skill library in 42 games of 10 minutes (2026-12-28, D32). The submission notebook is made and checked here, not uploaded (D31). | |
 | Jan 31 | Thinker on Kaggle. **Go/no-go.** | best version without sample-game scripts scores less than 0.05 above the no-model base |
 | Feb 14 | Watchers playing. All four compared, with replays. | |

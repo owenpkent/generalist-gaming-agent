@@ -18,6 +18,26 @@ overturn.
 
 ## 2026-12-28
 
+### D35. The first submission is brain 2 as it is, before brain 4 is built
+
+- **Owen, 2026-12-28,** on Claude's advice.
+- **What:** the notebook made from commit `0dcb24a` (D31) is submitted once, with no model. Brain 4 is started while that
+  run plays. The steps are in [experiments/submitting.md](experiments/submitting.md), and what is expected of the score is
+  in the [log](experiments/log.md), written before it.
+- **Why now:**
+  - Our 0.12 is three sample games through our own readers. Kaggle plays 16 public games through the official ones.
+  - The notebook has never run on Kaggle, and an agent that breaks there only shows as a low score. Better found with
+    a brain that has no model.
+  - One submission a day, and repeats of one notebook vary by about 0.02, so a later brain needs this number first.
+  - Brain 4 needs a model too large for our card, so Kaggle has to be learned in any case.
+- **What it costs:** a low score on the public board under Owen's name (about 0.1 expected), and the forum question
+  under Open has to be settled first.
+- **Where the gain is then looked for:** nothing in `gga_agent/` reads a game's description, which the contest hands
+  over for every game. A model that reads it and says what to go for is the untried step, and it is brain 4's job. Not
+  tested: this is a direction, not a result.
+- **Turned down:** brain 4 first and the submission later (reasons above), and tuning brain 2 on the sample games
+  (they do not count in the final ranking).
+
 ### D34. The game's description does not fix it: pointing at a goal is not built, and not tuned further by itself
 
 - **Decided by a rule written before the test** ([log](experiments/log.md)). The rule and the choice of test are Claude's,

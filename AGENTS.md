@@ -28,7 +28,8 @@ Update this section when the layout changes.
   result. `make_notebook.py` writes the Kaggle notebook and `play_notebook.py` plays a game into it through the
   contest's gateway, on this machine (D31). Neither submits anything.
 - `tests/`: one check per row of the table below. `made_up.py` holds the made-up games that the brain tests play.
-- `experiments/`: `README.md` (how we compare), `log.md` (what happened), `games.md` (our own games).
+- `experiments/`: `README.md` (how we compare), `log.md` (what happened), `games.md` (our own games),
+  `submitting.md` (how a version gets to Kaggle).
 - `data/`, `runs/` and the papers in `references/` are gitignored.
 
 ## Rules that must not break
