@@ -13,10 +13,29 @@ overturn.
 |---|---|
 | Is a public GitHub repo enough for sharing code during the contest? The rules allow public sharing "if made available to all Participants on the forums", and this repo has no forum post. Outside data and models are allowed if free and public (rules read 2026-12-27, [plan](PLAN.md)) | first submission |
 | When can the 5090 machine be used? Owen names the time windows | January 24 |
-| May a brain run its model beside the play, in a thread of its own, inside the contest's runner? Brain 3 does so in the local runner (D28); the contest's own is not tried | brain 3's first submission |
-| How is a model served inside a Kaggle submission, with no internet? Here we timed it through Ollama | January 31 |
+| May a brain run its model beside the play, in a thread of its own, inside the contest's runner? Brain 3 does so in the local runner (D28); the contest's own is not tried. Its files, read 2026-12-27, do not forbid it (D31) | brain 3's first submission |
+| How is a model served inside a Kaggle submission, with no internet? Here we timed it through Ollama. Its files allow a server on localhost (D31); none is tried there | January 31 |
 
 ## 2026-12-27
+
+### D31. A submission is one notebook that carries our code, made from the repo by a script
+
+**Default.** [scripts/make_notebook.py](scripts/make_notebook.py) writes a notebook with every file of ours in it, unchanged:
+`agents/skills.py` becomes `agent.py`, with `gga_agent/` beside it. Only the contest's own data has to be attached.
+Nothing has been uploaded or submitted.
+- **Why:** there is no second thing to upload that could be a version behind, and the notebook names the commit it came from.
+- **It checks itself first:** 600 made-up decisions, before a version is saved. The contest's server turns an error in the
+  agent into "skip", so without this a broken agent would only show as a bad score, at one submission a day. The scored
+  run leaves this check out.
+- **Checked here** ([tests/test_notebook.py](tests/test_notebook.py)): the cells run in order, the contest's own server
+  class loads the agent and gets 200 moves from it, and the placeholder file that Kaggle asks for is written. A missing
+  file and a failing brain, both planted, stop it.
+- **Not checked:** anything on Kaggle itself, including the packages there and the folder the data is mounted in.
+- **Turned down:** a private dataset holding our code (a second upload to keep in step).
+- **For a brain with a model** the notebook is not enough: the model has to be attached and served (open, above). From
+  reading the contest's files on 2026-12-27: no ban on threads, subprocesses or a server on localhost was found, its
+  server's text names a local model server as allowed, and an agent has 15 minutes to load. Ollama would need no
+  change to brain 3, and has not been tried there.
 
 ### D30. Brain 3 does not point: the small model finds the player's own thing roughly, and not what to go for
 
