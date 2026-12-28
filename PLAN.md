@@ -112,7 +112,7 @@ alone (a participant's report).
 
 ## From the Kaggle rules and overview pages
 
-Read in full on 2026-12-27. Before that, these points came from participants' reports, and two of them were wrong.
+Read in full on 2026-12-27. Before that, these points came from participants' reports: one was wrong (5 submissions a day) and one was split (the licence).
 
 - **Submissions: 1 a day,** not the 5 a participant mentioned. Two final submissions are picked for judging.
 - **Ranking:** every submission plays all 32 games. The public board is the mean over 16 of them, with the four

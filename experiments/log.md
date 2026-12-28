@@ -6,7 +6,8 @@ Newest first. Replays and raw runs stay on the machine that made them (`runs/` i
 
 Read in full in a browser (a plain fetch returns only the page title). The points are in the [plan](../PLAN.md).
 
-- **Two reports we had relied on were wrong:** the limit is 1 submission a day, not 5, and the licence is MIT.
+- **One report we had relied on was wrong:** the limit is 1 submission a day, not 5. The licence, on which two
+  reports disagreed, is MIT.
 - **Confirmed:** the private board, 16 hidden games, alone decides the ranking. Outside data and pretrained models
   are allowed if free and public, so step 2 of the training plan is met.
 - **What 1 a day means:** about 64 submissions are left before 2027-03-01. Each one should be a whole version.
