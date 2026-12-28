@@ -14,15 +14,18 @@ Update this section when the layout changes.
 - `gga_agent/sight.py`: small pictures, moving things, and what moved along with a key. Used by the skills.
 - `gga_agent/brains/`: one file per brain, all with the methods of `Brain` in `__init__.py`.
 - `agents/`: small entry files for the runner, one per brain, plus `probe.py` and `nothing.py` for checking the set-up.
-- `readers/`: our score readers for the sample games. Local runs only, never part of a submission.
+- `readers/`: our score readers for the sample games and for our own, and `pause.py`, a stand-in for the organisers'
+  pause policy. Local runs only, never part of a submission.
 - `games/`: our own practice games. `kit.js` holds menus, endings, input, look and score; each HTML file holds one game.
-- `scripts/`: `run_local.sh` plays games, `summarize.py` prints the table, `add_our_games.py` puts `games/` into the
+- `scripts/`: `wsl_setup.sh` sets up the runner in `~/gga` (once), `run_local.sh` plays games, `summarize.py` prints
+  the table, `add_our_games.py` puts `games/` into the
   runner (called by the others), `play_ours.sh` runs `scripted_play.py`, which plays our own games with sight of their
   inner state, for reference scores (D10, D18). `time_model.py` times a local vision model on saved frames, and
   `read_test.py` marks what it reads on them against our readers' log (D25). `point_test.py` marks where it points,
   on pictures recorded from our own games (`play_ours.sh GAME MINUTES --record DIR`, with `--rest N` for a player
   that pauses between moves). `model_server.sh` installs, starts and stops the model server that brain 3 asks,
   inside WSL (D29).
+- `tests/`: one check per row of the table below. `made_up.py` holds the made-up games that the brain tests play.
 - `experiments/`: `README.md` (how we compare), `log.md` (what happened), `games.md` (our own games).
 - `data/`, `runs/` and the papers in `references/` are gitignored.
 

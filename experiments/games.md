@@ -9,7 +9,8 @@ Why four and not twelve: D11 to D13 in [DECISIONS.md](../DECISIONS.md).
 - **We own them:** no licence question, and they can be published with the project.
 - **Scoring is built in:** no reader to reverse-engineer for each game.
 - **Free examples of good play:** each game gets a scripted player that can see the game's inner state. It gives
-  a high reference score and, if we ever train a model, any number of good recordings.
+  a high reference score and, if we ever train a model, any number of good recordings. The recordings also
+  hold the true place of every thing in each picture, which is what the pointing test marks a model against (D30).
 - **Variety:** colours, font and layout of play change with the seed, so an agent cannot memorise one look.
 
 ## The main risk
@@ -58,4 +59,6 @@ The first faults (wrong menu button, slow restarts) are fixed and rerun: see [lo
 3. Make Rooftop Run's restart line readable.
 
 Play one with `scripts/run_local.sh agents/tryout.py NAME 4 gem_swap`, or watch the scripted player score with
-`scripts/play_ours.sh gem_swap 1`.
+`scripts/play_ours.sh gem_swap 1`. Add `--record DIR` to save each picture with the game's inner state, and
+`--rest N` to make the player wait N decisions after each move, so that the recording also shows the game
+standing still. A run with `--rest` gives no reference score.

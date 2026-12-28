@@ -50,6 +50,9 @@ at 640 pixels and 300 ms at 1600 ([log](experiments/log.md)), so a model can loo
 asks (every 200 ms) only on small pictures. How well it plays is not measured. Brain 3 does not depend on that speed:
 its thought runs beside the play (D25). In a first test the model read the score well enough at 640 pixels, in the two games
 that could be marked, and could not tell play from a waiting screen in one of them ([log](experiments/log.md)).
+In a second test, on pictures of our own games, it did not point well enough to build on: it finds the player's own
+thing roughly, and not a thing to go for (D30). Picture size mattered there: in one game the answers sat on the
+thing at full size and 30 pixels beside it at 640.
 
 ## If a model is trained
 
@@ -57,7 +60,7 @@ Not now (D8). The plan is on record so that the choice, when it comes, is betwee
 
 | Step | Stop if |
 |---|---|
-| 1. Brain 3 passes the reading test ([log](experiments/log.md)) and still scores no higher than the skill library on Kaggle | it scores higher (it picks well enough as it is), or it fails the reading test (training the keys would not help it see) |
+| 1. Brain 3 passes the reading test ([log](experiments/log.md): passed for the score, 2026-12-27) and still scores no higher than the skill library on Kaggle (not submitted yet) | it scores higher (it picks well enough as it is), or it fails the reading test (training the keys would not help it see) |
 | 2. The rules page allows outside training data | it does not |
 | 3. Open models already trained to press keys (Lumine 2, NitroGen), tried as they are on our frames | one plays our kind of game: use it, train nothing |
 | 4. One hour recorded from the scripted players (`play_ours.sh GAME MINUTES --record DIR`), and one training pass timed on the 5090 | a useful amount would take longer than the weeks left |
@@ -97,7 +100,7 @@ Carried over from earlier research projects. None has been tested on these games
 |---|---|---|
 | Jan 4 | Rules page read. Body starts and restarts all four sample games (done 2026-12-25). | the rules block our approach |
 | Jan 11 | Four practice games built and played. Experimenter beats Tryout. First Kaggle submission. | |
-| Jan 24 | Skill library and thinker (brain 3) playing locally. | |
+| Jan 24 | Skill library and thinker (brain 3) playing locally. The skill library is the base (2026-12-26, D21). A first thinker plays (2026-12-27, D28), so far no differently from the skill library. | |
 | Jan 31 | Thinker on Kaggle. **Go/no-go.** | best version without sample-game scripts scores less than 0.05 above the no-model base |
 | Feb 14 | Watchers playing. All four compared, with replays. | |
 | Feb 22 | Entry confirmed. Best two versions picked. | |

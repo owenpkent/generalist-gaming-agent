@@ -67,6 +67,21 @@ The best version with memory kept, and with memory cleared between games. Same c
 Two submissions can be selected and the better private score counts. Pick the best version, and the strongest
 one that works differently from it.
 
+## Tests of a model on saved pictures (note, 2026-12-27)
+
+These are not among E0 to E4 and rank no brain. They ask what a model can see, on pictures where we know the
+answer, before anything is built on it. The same discipline holds: the prediction and the rule go in the
+[log](log.md) before the run, the pictures are fixed before the model is asked (for pointing, from seeds not used
+while building), the marking script is tested with planted mistakes, and a reviewer who did not write it checks
+the result from the saved answers.
+
+| Test | Truth comes from | Result for `qwen3.5:4b`, 2026-12-27 |
+|---|---|---|
+| Reading ([read_test.py](../scripts/read_test.py)) | our readers' log of the sample games | the score is read at 640 pixels in both games that counted; play is taken for a menu in Off Line |
+| Pointing ([point_test.py](../scripts/point_test.py)) | the inner state of our own games, recorded with each picture | its own thing found roughly, a target not; no pointing is built (D30) |
+
+A larger or a trained model takes the pointing test again, on new seeds, before any pointing is built on it (D30).
+
 ## Practice games
 
 The four sample games, plus four of our own for finding crashes and stuck states ([games.md](games.md)). Our own are

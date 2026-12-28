@@ -13,7 +13,7 @@ overturn.
 |---|---|
 | Do Kaggle's rules allow outside training data and reused agents? Rules page not read yet | first submission |
 | When can the 5090 machine be used? Owen names the time windows | January 24 |
-| May a brain run its model beside the play, in a thread of its own, inside the contest's runner? | brain 3 is built |
+| May a brain run its model beside the play, in a thread of its own, inside the contest's runner? Brain 3 does so in the local runner (D28); the contest's own is not tried | brain 3's first submission |
 | How is a model served inside a Kaggle submission, with no internet? Here we timed it through Ollama | January 31 |
 
 ## 2026-12-27
@@ -161,13 +161,16 @@ at it with `GGA_MODEL_HOST`.
   with training (D26). And 20 frames of memory: the paper did best with 10, a model trained with none scored 69.6%
   against 71.7% on short tasks, and here every extra frame costs reading time.
 - **First, before it is built:** does the small model read a screen at all? Its timing run judged no answers, and it
-  said NONE on every Off Line frame shown. The test and its rule are in the [log](experiments/log.md); not run yet.
+  said NONE on every Off Line frame shown. The test and its rule are in the [log](experiments/log.md). Run since: see the last point.
 - **Not decided:** how often it thinks (in the paper, about every 3 to 6 s), which model, and how it is served.
+  Settled since for local runs: every 2 s, `qwen3.5:4b` (D28), served by Ollama inside WSL (D29). How it is served
+  on Kaggle is open (above).
 - **How it is ranked:** with the 4B model it runs fully here, so local runs can filter it first (D4). Kaggle decides.
 - **After the reading test, 2026-12-27:** by the rule written before the run, brain 3 is built on `qwen3.5:4b` with
   pictures of 640 pixels. The score was in range in 36 of 40 frames of Asteroid Capitalist and 22 of 25 of Off Line
-  (one run, [log](experiments/log.md)). It took most of Off Line's play for a waiting screen, so brain 3 never asks
-  it whether the game is on: the body decides that (D14).
+  (one run, [log](experiments/log.md)). It took most of Off Line's play for a waiting screen, so brain 3 uses only
+  the number in its answer: the body decides whether the game is on (D14). The question still asks for both words,
+  because that is the wording the test measured.
 
 ### D24. One brain 2: the version built around finding the player is dropped
 **Owen,** after a review of both. Two versions of brain 2 were built on 2026-12-26 in separate sessions, neither aware

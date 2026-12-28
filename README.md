@@ -27,8 +27,16 @@ One body that starts and restarts any game ([gga_agent/body.py](gga_agent/body.p
 play it ([gga_agent/brains/](gga_agent/brains/)). Entry points are in [agents/](agents/), results in
 [experiments/log.md](experiments/log.md), and what was decided and why in [DECISIONS.md](DECISIONS.md).
 
-Checks: `python3 tests/test_controls.py`, `~/gga/venv/bin/python tests/test_body.py` and, for our own practice
-games in [games/](games/), `node tests/test_games.mjs`.
+| Entry | Brain | State, 2026-12-27 |
+|---|---|---|
+| [agents/tryout.py](agents/tryout.py) | Presses the listed controls at random | the floor to beat |
+| [agents/experimenter.py](agents/experimenter.py) | 1. Tests what each control does, then plays from that | built |
+| [agents/skills.py](agents/skills.py) | 2. Skill library: aim, explore, repeat | the base (D21) |
+| [agents/thinker.py](agents/thinker.py) | 3. Thinker: the skill library, and a small vision model that reads the score for it | a first version (D28). In 2 minutes on each sample game it played exactly as brain 2 does |
+
+Brain 4 (Watchers) is not built. What each brain is for is in [PLAN.md](PLAN.md).
+
+Checks: one for each kind of change, listed in [AGENTS.md](AGENTS.md). They run one at a time.
 
 ## Running games locally
 
@@ -49,6 +57,30 @@ Results go to `runs/RUN_NAME/` (gitignored), with a summary table at the end.
 0.73. Alone, Cavebots ran at 1.00. Use `JOBS=1` when a score will be compared with another; the summary
 exits with an error below 0.95. Blarglike also stalls for about a second when it starts or changes floor,
 so very short runs understate its speed.
+
+On the 5090 machine a game needs 8 cores to reach full speed (D22), one game at a time:
+`JOBS=1 LP_NUM_THREADS=8 nice -n 5 taskset -c 0-7 bash scripts/run_local.sh ...`
+
+## Brain 3 and its model
+
+Brain 3 asks a local vision model (`qwen3.5:4b`, through Ollama) for the score every 2 seconds, beside the play.
+With no model server it plays as brain 2 does. For local games the server runs inside WSL, beside the games
+(D29), and needs no sudo:
+
+1. Once: `bash scripts/model_server.sh install` (about 5 GB to fetch, into `~/ollama`).
+2. Per session: `bash scripts/model_server.sh start`, then
+   `GGA_MODEL_HOST=http://127.0.0.1:11435 bash scripts/run_local.sh agents/thinker.py RUN_NAME MINUTES`.
+3. Afterwards: `bash scripts/model_server.sh stop`, which gives the graphics card back.
+
+## What the small model can see
+
+Two tests on saved pictures, each with its prediction and its rule written before the run
+([log](experiments/log.md)). They test the model, and rank no brain.
+
+| Test | Pictures | Result, 2026-12-27 |
+|---|---|---|
+| Reading ([scripts/read_test.py](scripts/read_test.py)): the score, and play or menu | 95 frames of the sample games, marked against our readers | It reads the score at 640 pixels in the two games that could be marked. In Off Line it takes play for a menu, so brain 3 uses only the number (D28) |
+| Pointing ([scripts/point_test.py](scripts/point_test.py)): the player's own thing, and a thing to go for | 200 pictures recorded from our own games, where the scripted players know the true places | It finds its own thing roughly and not a target: at best 16 of 40, where the bar was 32. Brain 3 does not point (D30) |
 
 ## Local scores
 
