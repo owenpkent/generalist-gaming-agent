@@ -95,7 +95,7 @@ cores, the 27B model on the GPU. Raw values.
 | Off Line | 2 | 53 | 1.00 | 11.6 s into play (decision 67, play from 9) | none |
 | Blarglike | 2 | 2 | 0.96 | first decision of play | none |
 | Asteroid Capitalist | 2 | 1,180 | 1.00 | first decision of play | none |
-| Cavebots | 2 | no value | 0.94 | first decision of play | Q, W, E, R |
+| Cavebots | 2 | no value | 0.94 | first decision of play | none (corrected, see below) |
 | Zero Volt X (building half) | 4 | 1,105 | 0.99 | first decision of play | Z, W, Q, A, D, S |
 
 - **The check AGENTS.md asks for is done for the code as it is.** No errors, no action refused, and `heard` is in
@@ -105,7 +105,11 @@ cores, the 27B model on the GPU. Raw values.
 - **In Off Line the reading came late.** It was the first game after the server started, so the model was probably
   still loading (not checked). Brain 4 played as brain 2 until then, which is what it is meant to do with no answer.
   On Kaggle the first game would meet the same wait unless the model is loaded before play.
-- **Not looked at:** what Q, W, E and R did in Cavebots, which has no reader here, so it shows no value either way.
+- **Corrected the same evening:** the table first said the reading added Q, W, E and R in Cavebots. It added
+  none: brain 2 reads those four keys from that brief itself. The mistake was Claude's, who listed the model's
+  whole key list as what it added. It was found by a review Owen brought, which also counted the decisions (its count, not recounted here): in
+  the four sample games all 2,396 are the ones brain 4's first stage makes. So the sample games show that the stage
+  does no harm there, and nothing of what it adds.
 - **Not run:** the other five building games with the final code, `scripts/brief_test.py` after the last fixes, and
   the comparison on the reserved half, which is still unplayed.
 
