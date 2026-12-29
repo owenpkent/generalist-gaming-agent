@@ -41,6 +41,68 @@ Kaggle's machines, and what this contest's entrants and like contests have made 
 - **Licences, before any code is taken:** the report names repos with no licence, and ones for research use only. Those
   are read for ideas at most (D37).
 
+## Predictive coding networks, searched 2026-12-28
+
+Owen asked whether predictive coding networks could be used. Three searches of the open web, by helpers: how well such
+networks work and what they cost, their use in games and control, and learning during play.
+
+- **The report:** [reports/Predictive coding networks.md](reports/Predictive%20coding%20networks.md). Its answer: not
+  as a part of the agent before the deadline. One side experiment off line is feasible. Whether to run it is Owen's
+  choice, not made yet.
+- **The notes behind it:** [research_notes/Predictive coding networks/](research_notes/Predictive%20coding%20networks/),
+  one file a theme.
+- **How far to trust it:** nothing was read in full, and each line of the notes says how it was seen. The numbers the
+  report leans on were then checked against the pages by a fourth helper (40 checks, 2 corrected).
+- **Nothing was downloaded** into the repo.
+
+## Behavior-based robotics, searched 2026-12-28
+
+Owen asked for a deep dive, by the method of his zeta-function research program: the question and its possible answers
+fixed before the search, every source marked by how it was seen, a control on every claim, and a separate helper set
+to attack the result.
+
+- **The report:** [reports/Behavior-based robotics.md](reports/Behavior-based%20robotics.md). Its answer: the agent
+  already has the field's shape. The field shows no better architecture. It gives a short list of known faults with
+  their builders' cures. One is open in the agent, and our own review of 2026-12-26 had already found it (skills are
+  not dropped for lack of effect). What our records can and cannot show about it is in its section 9.
+- **The attack changed it:** 11 of the first draft's claims were wrong or unsupported, six of them about our own code
+  and records. Its section 12 lists each.
+- **The question and the method, written first:**
+  [00_question_and_method.md](research_notes/Behavior-based%20robotics/00_question_and_method.md).
+- **The notes:** [research_notes/Behavior-based robotics/](research_notes/Behavior-based%20robotics/), one file a
+  theme, each ending in a table of its sources with links, and the attack in `adversary_report.md`.
+- **Nothing was downloaded** into the repo, and nothing was tested on a game.
+
+## A world model such as Cosmos3-Nano, searched 2026-12-28
+
+Owen asked "what about using a world model like Cosmos3-Nano". One search, six questions fixed first, then an attack.
+
+- **The report:** [reports/World models and Cosmos3-Nano.md](reports/World%20models%20and%20Cosmos3-Nano.md). Its
+  answer: not as released. It takes robot and vehicle actions, not keys, it needs seconds for each look ahead, and
+  nothing shows it on a 2D game.
+- **The notes:** [research_notes/World models and Cosmos3-Nano/](research_notes/World%20models%20and%20Cosmos3-Nano/).
+- **Nothing was downloaded or run.**
+
+## Active inference, searched 2026-12-28
+
+Owen asked to "research feasibility of active inference" and supplied four papers. Seven clauses and four look-alikes
+fixed first, three searches, the four papers read in full, then an attack.
+
+- **The report:** [reports/Active inference.md](reports/Active%20inference.md). Its answer: no. The framework chooses
+  by what the agent prefers to see plus what it would learn, and in every working system found the preferences were
+  typed in by the builder or were the reward. So it names the step the three earlier reports stopped at (with no
+  score, what is good?) and does not fill it. Nothing to build now. Its section 6 has a fact from our own log worth
+  knowing by itself: choosing by survival and newness about doubles the score in Off Line and costs about a quarter
+  of it in Asteroid Capitalist, so no sign we have goes with the score in both.
+- **The attack changed it:** 12 of the first draft's claims were wrong or unsupported, among them the check on saved
+  runs it proposed, which cannot be done with the runs on this machine. Its section 10 lists each.
+- **The question, written first:**
+  [00_question_and_clauses.md](research_notes/Active%20inference/00_question_and_clauses.md).
+- **The notes:** [research_notes/Active inference/](research_notes/Active%20inference/), one file a theme, each ending
+  in a table of its sources with links. `papers_supplied_by_owen.md` covers the four papers, with a line number for
+  every quotation. The papers themselves are not in the repo. The attack is in `adversary_report.md`.
+- **Nothing was downloaded** into the repo, and nothing was tested on a game.
+
 ## Other teams' public notebooks
 
 Read for ideas, which are written again as our own and credited (D37). Read on 2026-12-28, from the pages' own
