@@ -24,8 +24,8 @@ overturn.
   third, a comparison on the reserved games fourth. He asked for an independent review, and when it said "fix first"
   he chose a redesign in which the model reads the controls text. **What the stage became after the reviews is a
   default,** Claude's. It is on main after a review from the files that said "ready to merge"; the 2 minutes on
-  the sample games were played one round of small fixes earlier and are owed again (the [log](experiments/log.md)
-  has every review and run).
+  the sample games were played with that code the same evening, with the same four values as before and the
+  reading in every game (the [log](experiments/log.md) has every review and run).
 - **What it is.** At the start of a game a local model is sent the controls text, with no picture, and asked for the
   keys that move, the other keys of play, the keys to keep away from, and what the mouse is for. Brain 4 adds keys
   from that answer to brain 2's reading (`controls.learned`):

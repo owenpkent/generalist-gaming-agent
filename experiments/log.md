@@ -2,6 +2,31 @@
 
 Newest first. Replays and raw runs stay on the machine that made them (`runs/` is gitignored).
 
+## 2026-12-28: The owed check, on the code as it is: the four sample games play as before, and the reading arrives
+
+**For building, not a comparison.** Owen gave about 15 minutes of the machine for this (18:37 to 18:51, the model
+server started and stopped inside it). Brain 4 as committed, one run each, default seed, one game at a time on 8
+cores, the 27B model on the GPU. Raw values.
+
+| Game | Minutes | Raw | Speed | The reading arrived | Keys it added |
+|---|---|---|---|---|---|
+| Off Line | 2 | 53 | 1.00 | 11.6 s into play (decision 67, play from 9) | none |
+| Blarglike | 2 | 2 | 0.96 | first decision of play | none |
+| Asteroid Capitalist | 2 | 1,180 | 1.00 | first decision of play | none |
+| Cavebots | 2 | no value | 0.94 | first decision of play | Q, W, E, R |
+| Zero Volt X (building half) | 4 | 1,105 | 0.99 | first decision of play | Z, W, Q, A, D, S |
+
+- **The check AGENTS.md asks for is done for the code as it is.** No errors, no action refused, and `heard` is in
+  every game's `steps.jsonl`. The four sample values are the ones every version of this stage gave today.
+- **Zero Volt X gives 1,105 again,** the value of the run before the last small fixes, where brain 2 has 0. Still
+  one run on one seed, on a game used for building: it says the stage does what it was built for, and ranks nothing.
+- **In Off Line the reading came late.** It was the first game after the server started, so the model was probably
+  still loading (not checked). Brain 4 played as brain 2 until then, which is what it is meant to do with no answer.
+  On Kaggle the first game would meet the same wait unless the model is loaded before play.
+- **Not looked at:** what Q, W, E and R did in Cavebots, which has no reader here, so it shows no value either way.
+- **Not run:** the other five building games with the final code, `scripts/brief_test.py` after the last fixes, and
+  the comparison on the reserved half, which is still unplayed.
+
 ## 2026-12-28: Cut twice more: the rule for the mouse fails review too, and the keys alone remain
 
 **For building, not a comparison.** Each review of the redesign (the entry below) was answered by taking out what it
