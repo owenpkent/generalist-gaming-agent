@@ -63,7 +63,8 @@ overturn.
   is lost is not known.
 - **What is left open, for Owen:**
   - **Getting out of a menu or a game over with the model's help,** through the body (his second point). That
-    changes the body, which brain 2 shares, so it needs its own decision and its own tests.
+    changes the body, which brain 2 shares, so it needs its own decision and its own tests. Owen chose it as the
+    next work on 2026-12-28, ahead of running the comparison below. How it is built is not decided yet.
   - **Whether to trust the model's list of keys to avoid enough to take keys away.** Brain 2 presses Escape in play
     in three of the 22 briefs here, and the model names it as a key to avoid in each. Taking a key away on the
     model's word would undo the rule above, so it is not done.
@@ -72,7 +73,8 @@ overturn.
   version, which says what a version does, not which is better. The comparison half is unplayed. The
   comparison for it is written down, prediction and rule, in the [log](experiments/log.md) (2026-12-28), and waits
   for a window: about five and a quarter hours, one game at a time. Owen chose a redesign of it after two reviews
-  said "fix first"; the design itself is a default, Claude's.
+  said "fix first"; the design itself is a default, Claude's. With the redesign before him he chose not to run it
+  yet (2026-12-28): it would most likely show no difference, and cannot show what the reading earns.
 - **Three of the five reserved briefs were used as test texts while this stage was built,** a mistake of Claude's
   that a review found. The games are unplayed, but for the reading those briefs are no longer new. So whether the
   reading holds on texts it was not built with is asked apart, on 40 fresh texts written by a model that saw none

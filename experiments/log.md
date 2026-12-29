@@ -2,6 +2,21 @@
 
 Newest first. Replays and raw runs stay on the machine that made them (`runs/` is gitignored).
 
+## 2026-12-28: The comparison on the reserved half is written and not run: Owen's choice
+
+Owen chose this in the evening, with the entry below and its four reviews before him: push what is written, and
+do not give the five and a half hours now.
+
+- **Why not now:** with the briefs that were seen left out, the likely line is "no difference shown", and the batch
+  cannot show whether the model's reading earns points in a game that is new to it. That needs games nobody here
+  has seen, or Kaggle.
+- **The entry below stays as it is,** and can be run as it stands in a later window. None of the five games has
+  been played, and the fresh texts have not been put to the model.
+- **Next:** getting out of menus and game overs, in the body that every brain shares. Owen's review of the saved
+  runs had it second in order (D38).
+- **Still owed:** 2 minutes on the four sample games with the model server, since what brain 4 writes into its
+  record changed today. Its tests pass. No window was asked for that alone.
+
 ## 2026-12-28: Brain 4 against brain 2 on the pack's comparison half. Written, not run
 
 **No result yet.** When the runs are done, the result goes above this text, and this text stays as it is.
