@@ -66,7 +66,7 @@ overturn.
     changes the body, which brain 2 shares, so it needs its own decision and its own tests. Owen chose it as the
     next work on 2026-12-28, ahead of running the comparison below. How it is built is not decided yet. The saved
     runs were read for it first ([log](experiments/log.md)): where the body knows it is not playing it loses 1 to 9%
-    of its decisions, and the larger loss is play that is none. One game has its button out of reach of clicks down
+    of its decisions in nine of twelve rows (12, 15 and 22% in the others), and the larger loss is play that is none. One game has its button out of reach of clicks down
     the middle, one asks for a swipe, one game over is noticed late, one has false alarms. Reach needs no model,
     seeing does. **A default, Claude's, not built yet:** whatever changes in the body goes behind a switch that
     brain 2 leaves off, with a test that brain 2's decisions stay the same, so that what was submitted stays the
@@ -164,11 +164,14 @@ overturn.
 - **The score: 0.041** (public board, read 2026-12-28 in the evening, one run). Under the 0.05 to 0.15 that was
   expected, above the 0.03 under which it was to be read as a fault ([log](experiments/log.md)). The go/no-go
   therefore asks later versions for 0.091.
-- **That score is from a slow machine.** It was sent with no accelerator. By one participant's timing, read on
-  Kaggle the same evening and not repeated here, three of the four sample games run at about half speed there and
-  at full speed on the GPU RTX Pro 6000 machine ([log](experiments/log.md)). Later versions are sent from that
-  machine ([steps](experiments/submitting.md)). **Open, Owen's:** whether brain 2 is sent again unchanged from
-  it, so that later brains have a number from the same machine to be compared with.
+- **What it is made of** ([log](experiments/log.md), from Kaggle's pages and saved runs, after a review): the four
+  sample games are 4 of the 16 public games, and what they pay brain 2 here, Cavebots included, comes to about
+  0.049. So the twelve hidden games paid it little or nothing, and the private board, which has no sample games,
+  would pay it close to nothing. Not shown: Kaggle gives one number.
+- **The machine:** it was sent with no accelerator, where by one participant's timing three sample games run at
+  about half speed. The body counts game time, and our records put the cost at about 0.002. **Claude's default,
+  not yet put to Owen:** later versions go from the GPU RTX Pro 6000 machine
+  ([steps](experiments/submitting.md)), and brain 2 is not sent again. Sending it again is Owen's to decide.
 - **The forum question is settled** (2026-12-28): the rules page says "It's okay to share code if made available to all
   Participants on the forums", so the repo was posted there before the submission
   ([topic 773819](https://www.kaggle.com/competitions/generalist-gaming-agent/discussion/773819)). Owen asked Claude to

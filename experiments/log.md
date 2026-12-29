@@ -2,62 +2,95 @@
 
 Newest first. Replays and raw runs stay on the machine that made them (`runs/` is gitignored).
 
-## 2026-12-28: The 0.041 was played on a machine where three sample games run at about half speed
+## 2026-12-28: What the 0.041 is made of: the four sample games account for it, the machine's speed for little
 
-**Read on Kaggle's pages. Nothing was played, submitted or downloaded.** Owen asked for the 0.041 to be looked at
-before anything is built on it. What follows is other participants' measure and word, read on their pages by
-Claude on 2026-12-28 in the evening. None of it was measured here.
+**From Kaggle's pages and from runs already saved. Nothing was played, submitted or downloaded.** Owen asked for
+the 0.041 to be looked at before anything is built on it. A first version of this entry, written the same evening
+and never pushed, blamed a slow machine. A review from the files alone answered "Fix first", its findings were
+checked against the code and the records, and this entry replaces that version. What changed is listed at the end.
 
-- **Kaggle does not show the scored run.** The notebook's Logs tab holds the 30 seconds of the saved version only.
-  There are no values game by game and no speeds. The question "which games went well" cannot be answered there.
-- **The machine decides the speed of the games.** One participant's notebook
-  ([section 2](https://www.kaggle.com/code/dariushafshar/gga-cpu-only-0-196-public-lb-sample-games-alone), version 27) timed the four sample
-  games on Kaggle's machines, in game seconds per second of the clock:
+- **Kaggle does not show the scored run.** The notebook's Logs tab holds the 30 seconds of the saved version only:
+  no values game by game, no speeds.
+- **The four sample games are 4 of the 16 public games,** each a sixteenth of the score, and the private 16 hold
+  none of them (participants, citing the rules: [topic](https://www.kaggle.com/competitions/generalist-gaming-agent/discussion/761698)).
+- **Cavebots has a score after all,** in the contest's own `games.json`, which we had: `survival_seconds` against
+  600, read from the battle clock. We have no reader for it, so it was left out of every count here until now.
+- **What the sample games pay brain 2 here,** at full speed, in 10 minutes:
+
+  | Game | Runs | Score | From |
+  |---|---|---|---|
+  | Asteroid Capitalist | 6 | 0.238 | `long_20261227`, seeds 21 to 26, the contest's reader |
+  | Off Line | 6 | 0.111 | the same |
+  | Blarglike | 6 | 0.003 | the same |
+  | Cavebots | 3 | 0.30, 0.52, 0.50 | see below |
+
+  - **Cavebots was read from the saved videos,** one frame every 20 s, seeds 21 to 23. Brain 2 is defeated after
+    2 to 5 minutes and starts again: defeat screens read 2:02 and about 1:52 (seed 21) and 4:35 (seed 23). The
+    longest battle lasted about 180, 310 and 300 s, taken from the body's record of when play began again, to
+    within 20 s. The scores above hold if the longest battle counts. The contest's file does not say which counts.
+  - Together about 0.79 game points, which is 0.049 on the board. **The submission scored 0.041, which is 0.66.**
+- **So the sample games alone can account for the whole score, and the twelve hidden public games paid brain 2
+  little or nothing.** That is the reading the numbers support best. It is not shown: the sample games may have
+  paid less on Kaggle than here, and then the hidden ones paid something.
+  - It fits one participant's figure: his agent with no model got 0.004 from the twelve hidden games together
+    ([notebook](https://www.kaggle.com/code/dariushafshar/gga-cpu-only-0-196-public-lb-sample-games-alone)).
+  - It does not fit the pack's building games, which paid brain 2 a mean of 0.046 here (0, 0, 0.172, 0.085, 0.016
+    and 0; one run of 4 minutes each, references guessed by the pack's author). Twelve games at that rate would
+    add 0.03 to the board. Either Kaggle's hidden games are harder for it, or their references are.
+  - On the private board, which has no sample games, brain 2 would then score close to nothing.
+- **Why the guess before the submission (about 0.10) was wrong:** it took the hidden games to be worth what the
+  sample games are worth here, and it left Cavebots out.
+- **The machine's speed, by other people's measure.** One participant's notebook (section 2, version 27) timed
+  the sample games on Kaggle's machines, in game seconds per second of the clock:
 
   | Machine | CPUs | Sessions | Off Line | Asteroid Capitalist | Blarglike | Cavebots |
   |---|---|---|---|---|---|---|
-  | No accelerator | 4 | 5 | 1.00 | 0.40 to 0.59 | 0.36 to 0.51 | 0.41 to 0.61 |
+  | No accelerator, as ours was sent | 4 | 5 | 1.00 | 0.40 to 0.59 | 0.36 to 0.51 | 0.41 to 0.61 |
   | GPU RTX Pro 6000 | 46 | 1 | 1.00 | 1.00 | 1.00 | 1.00 |
 
-  - Its author gives the reason from the harness's own comments: the browser draws each game in software, on the
-    CPU, and each game gets a fixed slice of the clock.
-  - The same agent file, scripts for the four sample games with no model, scored 0.198 sent from the first machine
-    and 0.254 from the second. One pair. Two runs of one version from one machine moved by 0.002.
-  - A second participant says the same of his own scripts: they need "RTX 6000 instance with 48 CPUs to solve, even
-    though it does not use LLMs".
-- **Ours was sent with no accelerator** ([steps](submitting.md), as they stood). This settles, by other people's
-  measure, the point left open when it was sent: the games are drawn on the notebook's own machine. It was
-  to be "checked for this first" on a low score, and it holds.
-- **So 0.041 is not what brain 2 scores at full speed.** In three of the four games we know, it had about half the
-  game. What the twelve hidden games ran at is not known. Here a pair under 0.85 of full speed does not count in a
-  comparison at all.
-- **The body counts wall time.** Its waits (1.6 s still, 4 s stuck, 0.8 s a try) were set at full speed. At half
-  speed a game looks still for twice as long. What that did on Kaggle is not known, and it was never tried here
-  under 0.63.
-- **Also read there:**
-  - The four sample games are 4 of the 16 public games, each a sixteenth of the score. The private 16 hold none.
-  - Cavebots is said to score the time survived in play, full marks at 10 minutes (one participant, who reached
-    0.248 of 0.250 with scripts). We have no reader for it, so its share of our 0.041 is unknown, and it may be
-    the largest.
-  - Agents with no scripts for the sample games, with a large model on a GPU: 0.102, 0.115, 0.13 to 0.15, about
-    0.16 on average with one draw at 0.196 (four participants, [topic](https://www.kaggle.com/competitions/generalist-gaming-agent/discussion/772997)).
+  - Four of the five rows on the first machine are 60 game seconds with an agent that does nothing, and the row
+    on the second is 30. His scripts for the sample games scored 0.198 from the first machine and 0.254 from the
+    second, one pair. He calls the clock "the candidate reason" and says the scoring machine "is not visible".
+  - The contest's harness agrees as far as it goes: the browser draws in software on the CPU, and a game gets a
+    fixed slice of the clock (`gga/browser.py`, `gga/game.py`). Here a 10-minute game gets 840 s. If Kaggle gives
+    the same, a game at 0.45 gets about 370 of its 600 seconds. What Kaggle gives is not visible.
+  - For slowness in our own run: it took between 6.5 and 8.25 hours. 32 games at full speed need about 5.6, and
+    32 full slices about 7.5.
+- **What a slow machine cost brain 2: about 0.002 on the board, if that.**
+  - The body counts game time, not the clock: every wait in `gga_agent/body.py` is measured in `obs.elapsed_s`,
+    which the contest defines as game seconds. At half speed it plays the same game, and less of it.
+  - Asteroid Capitalist had 91% of its final score by 300 s (the six runs above). Off Line runs at full speed on
+    both machines. Blarglike pays nothing either way.
+  - Cavebots: the longest battle begins inside the first 370 s in all three runs, so about the same.
+- **So brain 2 is not sent again.** From the fast machine it is expected to score about the same, and a
+  difference under about 0.06 could not be told from the spread between repeats, which is unmeasured for this
+  agent. That is Claude's advice against Claude's own first advice. The decision is Owen's and is not made.
+- **Later versions go from the GPU RTX Pro 6000 machine** ([steps](submitting.md)). Claude's default, not yet
+  put to Owen. A brain with a model needs it in any case, and scores from one machine can be compared. The cost:
+  the same participant's notebook says saving a version there counts against the week's GPU allowance. Whether
+  the scored run of 6 to 8 hours counts too is not known, and it would limit how often brain 4 can be sent.
+- **Also read on the forum,** all of it participants' word:
+  - Agents with a large model on a GPU and no scripts for the sample games: 0.102, 0.115, 0.13 to 0.15, about
+    0.16 on average with one draw at 0.196, and 0.195 ([topic](https://www.kaggle.com/competitions/generalist-gaming-agent/discussion/772997)).
+    That is the measure of what brain 4 has to reach on games it has not seen.
   - Repeats of one notebook with a model: 0.319 and 0.389; 0.395, 0.367 and 0.332. With scripts only: 0.002 apart.
-    So the spread depends on the kind of agent, and ours has not been measured.
-  - A team that added a detector for game over with a restart fell from about 0.36 to 0.227 and 0.219. They blame
-    false alarms in slow and puzzle games and model calls taken from play. It is their word, one team, and it is
-    the very work chosen next here.
-  - The board: 0.041 is place 3,574 of about 3,900. About fifty teams sit between 0.037 and 0.043, most with one
-    entry. What they sent is not known.
-- **What it means:**
-  - The number that later brains are compared with should come from the machine they will be sent from. A brain
-    with a model needs the GPU machine in any case.
-  - Brain 2, unchanged, sent once from the GPU RTX Pro 6000 machine would give that number. It costs one day's
-    submission and time from Kaggle's GPU allowance. It is Owen's to say, and what is expected of it goes into
-    this log before it is sent.
-  - Until then the go/no-go's 0.091 ([PLAN.md](../PLAN.md)) rests on a number from the slow machine.
-- **Not checked:** the participant's timing was not repeated, and his "GGA Game Clock" notebook, which times games
-  on a machine, was not opened. Whether the GPU machine is free of charge for a notebook that uses no GPU, and how
-  many hours a week it allows, were not looked up.
+  - A team that added a detector for game over with a restart, one that asks a model, fell from about 0.36 to
+    0.227 and 0.219. Simple reflexes on the picture that overrode the model cost them 0.06
+    ([topic](https://www.kaggle.com/competitions/generalist-gaming-agent/discussion/766295)). Both are close to work planned here.
+  - The board: 0.041 is place 3,574 of about 3,900. About fifty teams sit between 0.037 and 0.043.
+- **Seen on the way, in Cavebots:** at 281 s of seed 23 the body called a real defeat a false alarm ("still
+  playing"). Play went on because a click of the brain's happened to press OK. And the picture is often far from
+  the base, over empty rock.
+- **What the review changed** (a reviewer that had not written the entry, from the files and the pages):
+  - "The body counts wall time" was wrong, and the worry built on it is withdrawn.
+  - "It settles that the games are drawn on the notebook's own machine" said more than the source. Now above as
+    the participant's own caution.
+  - "It had about half the game" was not shown. Now the slice, with its "if".
+  - The advice to send brain 2 again was not supported by our own records. Checking that led to the Cavebots
+    videos and to the table above.
+  - That the GPU allowance "was not looked up" was untrue in part: the cited notebook says it.
+- **Not checked:** the participant's timing was not repeated. His "GGA Game Clock" notebook was not opened. Which
+  battle counts in Cavebots. The corrected entry has not been reviewed again.
 
 ## 2026-12-28: The first submission scored 0.041 on the public board
 
@@ -100,8 +133,9 @@ recounted, except for the lines marked "looked at" below. The sample-game averag
 | `radius_raid` | 2 | 1 | 3% | 3 | 4.8 s, 5 s | 0% |
 | `zero_volt_x` | 2 | 1 | 6% | 5 | 5.2 s, 7 s | 100% |
 
-- **Where the body knows it is not playing, little is lost:** 1 to 9% of the decisions in nine of the twelve rows,
-  and play is back in a second or two.
+- **Where the body knows it is not playing, little is lost:** 1 to 9% of the decisions in nine of the twelve rows.
+  Play is back in a second or two in the sample games and `g2048`, and in 5 to 6 s in three games of the pack
+  (corrected after a review, 2026-12-28: this said "a second or two" of all).
 - **The larger loss is time the body takes for play.** Four kinds, each seen in one game:
   - **The button is out of reach.** `canvas_td`, brain 2 (looked at): 261 of 1,199 decisions spent starting, and
     all 47 clicks made while starting are at x = 800 of 1,600. The last picture shows the game in the top left
@@ -121,8 +155,8 @@ recounted, except for the lines marked "looked at" below. The sample-game averag
   while things still move, and reading what a screen asks for. The second is the kind of thing that failed review
   three times today when a brain did it on a model's word (D38).
 - **Not decided:** which comes first. That is Owen's choice, since the body is shared with brain 2.
-- **What it cannot show:** how often each kind happens in the hidden games. Three of the four kinds rest on one
-  game each, and the pack rows on 1 to 5 runs of 4 minutes. The last column is a rough sign only: in a 2-minute run
+- **What it cannot show:** how often each kind happens in the hidden games. Each of the four kinds rests on one
+  game, and the pack rows on 1 to 5 runs of 4 minutes. The last column is a rough sign only: in a 2-minute run
   the final minute inflates it.
 
 ## 2026-12-28: The comparison on the reserved half is written and not run: Owen's choice

@@ -20,9 +20,11 @@ One submission a day, and a run that fails still uses it up. Pushing and submitt
 2. **File, Import Notebook, the File tab:** choose `skills.ipynb`, then Import. It replaces the cells that were there.
 3. **In the panel on the right, under Session options:**
    - Internet: off. A new notebook starts with it on, and the Submit button needs it off.
-   - Accelerator: GPU RTX Pro 6000, for a brain without a model too. The first submission went with None, and
-     by one participant's timing three of the four sample games run at about half speed on that machine
-     ([log](log.md), 2026-12-28). The others are GPU T4 x2 and TPU v5e-8, not timed by anyone we read.
+   - Accelerator: GPU RTX Pro 6000 (Claude's default, 2026-12-28, not yet put to Owen). The first submission
+     went with None. By one participant's timing three of the four sample games run at about half speed on that
+     machine, which is reckoned to have cost brain 2 little ([log](log.md), 2026-12-28). Scores from one machine
+     can be compared, and a brain with a model needs this one. Saving a version on it is said to count against
+     the week's GPU allowance. The others are GPU T4 x2 and TPU v5e-8, not timed by anyone we read.
    - Input, further up, lists the contest's data.
 4. **Save Version, with "Save & Run All (Commit)".** Name the version after the commit. This run is not scored. With
    brain 2 it took 30 seconds.
@@ -44,8 +46,8 @@ One submission a day, and a run that fails still uses it up. Pushing and submitt
 
 ## Not known yet
 
-- How fast the games run on each machine, by our own measure. By one participant's they are drawn on the
-  notebook's own machine: at about half speed with no accelerator, at full speed on GPU RTX Pro 6000
-  ([log](log.md), 2026-12-28).
-- Whether a notebook that uses no GPU is charged for the GPU machine, and how many hours a week it allows.
+- How fast the games run on each machine, by our own measure, and on which machine the scored run is played.
+  One participant timed them at about half speed with no accelerator and at full speed on GPU RTX Pro 6000, and
+  says himself that the scoring machine is not visible ([log](log.md), 2026-12-28).
+- Whether the scored run of 6 to 8 hours counts against the week's GPU allowance, and how many hours that allows.
 - How a model is attached and served there (open in [DECISIONS.md](../DECISIONS.md)). Brain 2 needs none.
