@@ -164,6 +164,11 @@ overturn.
 - **The score: 0.041** (public board, read 2026-12-28 in the evening, one run). Under the 0.05 to 0.15 that was
   expected, above the 0.03 under which it was to be read as a fault ([log](experiments/log.md)). The go/no-go
   therefore asks later versions for 0.091.
+- **That score is from a slow machine.** It was sent with no accelerator. By one participant's timing, read on
+  Kaggle the same evening and not repeated here, three of the four sample games run at about half speed there and
+  at full speed on the GPU RTX Pro 6000 machine ([log](experiments/log.md)). Later versions are sent from that
+  machine ([steps](experiments/submitting.md)). **Open, Owen's:** whether brain 2 is sent again unchanged from
+  it, so that later brains have a number from the same machine to be compared with.
 - **The forum question is settled** (2026-12-28): the rules page says "It's okay to share code if made available to all
   Participants on the forums", so the repo was posted there before the submission
   ([topic 773819](https://www.kaggle.com/competitions/generalist-gaming-agent/discussion/773819)). Owen asked Claude to

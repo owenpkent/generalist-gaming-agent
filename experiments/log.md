@@ -2,6 +2,63 @@
 
 Newest first. Replays and raw runs stay on the machine that made them (`runs/` is gitignored).
 
+## 2026-12-28: The 0.041 was played on a machine where three sample games run at about half speed
+
+**Read on Kaggle's pages. Nothing was played, submitted or downloaded.** Owen asked for the 0.041 to be looked at
+before anything is built on it. What follows is other participants' measure and word, read on their pages by
+Claude on 2026-12-28 in the evening. None of it was measured here.
+
+- **Kaggle does not show the scored run.** The notebook's Logs tab holds the 30 seconds of the saved version only.
+  There are no values game by game and no speeds. The question "which games went well" cannot be answered there.
+- **The machine decides the speed of the games.** One participant's notebook
+  ([section 2](https://www.kaggle.com/code/dariushafshar/gga-cpu-only-0-196-public-lb-sample-games-alone), version 27) timed the four sample
+  games on Kaggle's machines, in game seconds per second of the clock:
+
+  | Machine | CPUs | Sessions | Off Line | Asteroid Capitalist | Blarglike | Cavebots |
+  |---|---|---|---|---|---|---|
+  | No accelerator | 4 | 5 | 1.00 | 0.40 to 0.59 | 0.36 to 0.51 | 0.41 to 0.61 |
+  | GPU RTX Pro 6000 | 46 | 1 | 1.00 | 1.00 | 1.00 | 1.00 |
+
+  - Its author gives the reason from the harness's own comments: the browser draws each game in software, on the
+    CPU, and each game gets a fixed slice of the clock.
+  - The same agent file, scripts for the four sample games with no model, scored 0.198 sent from the first machine
+    and 0.254 from the second. One pair. Two runs of one version from one machine moved by 0.002.
+  - A second participant says the same of his own scripts: they need "RTX 6000 instance with 48 CPUs to solve, even
+    though it does not use LLMs".
+- **Ours was sent with no accelerator** ([steps](submitting.md), as they stood). This settles, by other people's
+  measure, the point left open when it was sent: the games are drawn on the notebook's own machine. It was
+  to be "checked for this first" on a low score, and it holds.
+- **So 0.041 is not what brain 2 scores at full speed.** In three of the four games we know, it had about half the
+  game. What the twelve hidden games ran at is not known. Here a pair under 0.85 of full speed does not count in a
+  comparison at all.
+- **The body counts wall time.** Its waits (1.6 s still, 4 s stuck, 0.8 s a try) were set at full speed. At half
+  speed a game looks still for twice as long. What that did on Kaggle is not known, and it was never tried here
+  under 0.63.
+- **Also read there:**
+  - The four sample games are 4 of the 16 public games, each a sixteenth of the score. The private 16 hold none.
+  - Cavebots is said to score the time survived in play, full marks at 10 minutes (one participant, who reached
+    0.248 of 0.250 with scripts). We have no reader for it, so its share of our 0.041 is unknown, and it may be
+    the largest.
+  - Agents with no scripts for the sample games, with a large model on a GPU: 0.102, 0.115, 0.13 to 0.15, about
+    0.16 on average with one draw at 0.196 (four participants, [topic](https://www.kaggle.com/competitions/generalist-gaming-agent/discussion/772997)).
+  - Repeats of one notebook with a model: 0.319 and 0.389; 0.395, 0.367 and 0.332. With scripts only: 0.002 apart.
+    So the spread depends on the kind of agent, and ours has not been measured.
+  - A team that added a detector for game over with a restart fell from about 0.36 to 0.227 and 0.219. They blame
+    false alarms in slow and puzzle games and model calls taken from play. It is their word, one team, and it is
+    the very work chosen next here.
+  - The board: 0.041 is place 3,574 of about 3,900. About fifty teams sit between 0.037 and 0.043, most with one
+    entry. What they sent is not known.
+- **What it means:**
+  - The number that later brains are compared with should come from the machine they will be sent from. A brain
+    with a model needs the GPU machine in any case.
+  - Brain 2, unchanged, sent once from the GPU RTX Pro 6000 machine would give that number. It costs one day's
+    submission and time from Kaggle's GPU allowance. It is Owen's to say, and what is expected of it goes into
+    this log before it is sent.
+  - Until then the go/no-go's 0.091 ([PLAN.md](../PLAN.md)) rests on a number from the slow machine.
+- **Not checked:** the participant's timing was not repeated, and his "GGA Game Clock" notebook, which times games
+  on a machine, was not opened. Whether the GPU machine is free of charge for a notebook that uses no GPU, and how
+  many hours a week it allows, were not looked up.
+
 ## 2026-12-28: The first submission scored 0.041 on the public board
 
 Brain 2 from commit `0dcb24a`, no model (D35). Kaggle shows the run as "Succeeded" with a public score of 0.041.

@@ -20,7 +20,9 @@ One submission a day, and a run that fails still uses it up. Pushing and submitt
 2. **File, Import Notebook, the File tab:** choose `skills.ipynb`, then Import. It replaces the cells that were there.
 3. **In the panel on the right, under Session options:**
    - Internet: off. A new notebook starts with it on, and the Submit button needs it off.
-   - Accelerator: None for a brain without a model. The others are GPU T4 x2, TPU v5e-8 and GPU RTX Pro 6000.
+   - Accelerator: GPU RTX Pro 6000, for a brain without a model too. The first submission went with None, and
+     by one participant's timing three of the four sample games run at about half speed on that machine
+     ([log](log.md), 2026-12-28). The others are GPU T4 x2 and TPU v5e-8, not timed by anyone we read.
    - Input, further up, lists the contest's data.
 4. **Save Version, with "Save & Run All (Commit)".** Name the version after the commit. This run is not scored. With
    brain 2 it took 30 seconds.
@@ -42,6 +44,8 @@ One submission a day, and a run that fails still uses it up. Pushing and submitt
 
 ## Not known yet
 
-- Whether the games of the scored run are drawn on the notebook's own machine, and so whether the choice of
-  accelerator changes their speed.
+- How fast the games run on each machine, by our own measure. By one participant's they are drawn on the
+  notebook's own machine: at about half speed with no accelerator, at full speed on GPU RTX Pro 6000
+  ([log](log.md), 2026-12-28).
+- Whether a notebook that uses no GPU is charged for the GPU machine, and how many hours a week it allows.
 - How a model is attached and served there (open in [DECISIONS.md](../DECISIONS.md)). Brain 2 needs none.
