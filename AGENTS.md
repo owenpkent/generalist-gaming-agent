@@ -29,7 +29,7 @@ Update this section when the layout changes.
   on pictures recorded from our own games (`play_ours.sh GAME MINUTES --record DIR`, with `--rest N` for a player
   that pauses between moves). `model_server.sh` installs, starts and stops the model server that brain 3 asks,
   inside WSL (D29). `compare.sh` plays two brains side by side on the same seeds, and `compare_table.py` prints the
-  result. `make_notebook.py` writes the Kaggle notebook and `play_notebook.py` plays a game into it through the
+  result (`--games` for games whose values cannot be averaged, as in the pack). `make_notebook.py` writes the Kaggle notebook and `play_notebook.py` plays a game into it through the
   contest's gateway, on this machine (D31). Neither submits anything.
 - `tests/`: one check per row of the table below. `made_up.py` holds the made-up games that the brain tests play.
 - `experiments/`: `README.md` (how we compare), `log.md` (what happened), `games.md` (our own games),

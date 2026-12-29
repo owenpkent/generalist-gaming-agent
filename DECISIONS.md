@@ -69,8 +69,9 @@ overturn.
     model's word would undo the rule above, so it is not done.
   - **Larger models on Kaggle** (D37) and the Kaggle notebook's model server are not built.
 - **Not measured:** whether this stage scores better than brain 2. The building half was played once a game per
-  version, which says what a version does, not which is better. The comparison half is unplayed and waits for a
-  comparison written down beforehand.
+  version, which says what a version does, not which is better. The comparison half is unplayed. The
+  comparison for it is written down, prediction and rule, in the [log](experiments/log.md) (2026-12-28), and waits
+  for a window: about five and a quarter hours, one game at a time. Its design is a default, Claude's.
 - **Brain 2 and the body are not touched.** `parse` gives the same reading as before for every text.
 
 ### D37. Brain 4's next stage: a model picks the play style, on the 27B model, tested on games others have shared
