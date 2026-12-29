@@ -2,6 +2,7 @@
 
     python3 scripts/brief_test.py
     python3 scripts/brief_test.py --games ~/gga/comp/games.json     the real briefs, printed beside brain 2's reading
+    python3 scripts/brief_test.py --texts experiments/briefs_fresh.json     texts the reading was not built with
 
 Text only, no picture. Each made-up controls text below is sent with the question that brain 4 sends
 (gga_agent/controls.py, BRIEF): which keys move, which other keys are for play, which must be kept away from in a
@@ -9,6 +10,10 @@ running game, and whether the mouse is used in play. Marked twice against what a
 as it stands, and the keys that brain 4 then plays with (controls.learned, which takes nothing away from brain 2's
 reading). The wordings are the ones on which a word-list reading was shown to go wrong by four reviews on 2026-12-28,
 with plain ones beside them. Needs the model server: scripts/model_server.sh start.
+
+--texts marks another set, written by someone who had not seen this code, against a bar fixed beforehand
+(experiments/log.md, 2026-12-28): does the reading hold on texts it was not built with? The last line says whether the
+bar was met, and so does the exit code: 0 met, 3 not met. A set is fresh once: after it has been looked at, write another.
 """
 import argparse
 import json
@@ -77,6 +82,52 @@ CASES = [
 ]
 
 
+LACK_MIN = 4               # --texts: with fewer texts in which brain 2 lacks a key of play, nothing is shown
+FIX_SHARE = 0.5            # the bar: in this share of those texts brain 4 has every key of play,
+WORSE_MAX = 2              # and in at most so many texts it plays a key not for play that brain 2 leaves alone
+
+
+def judge(text, need, either, never, said):
+    """One text and one answer of the model (None: no answer that could be read). `lacks`: brain 2 has not every key of
+    play. `fixed`: it lacks one and brain 4 has them all. `worse`: brain 4 plays a key that is not for play and that
+    brain 2 leaves alone. `either` holds sets of keys that do the same: any one whole set will do. It is a list of
+    such sets, or a list of such lists where a text has two choices of that kind."""
+    choices = [either] if either and isinstance(either[0][0], str) else list(either)
+    c = parse(text)
+    new = learned(c, text, said)[0]
+    was, now = set(c.move + c.act), set(new.move + new.act)
+    whole = lambda keys: all(k in keys for k in need) and all(any(set(one) <= keys for one in sets) for sets in choices)
+    return {"lacks": not whole(was), "fixed": not whole(was) and whole(now),
+            "worse": any(k in now and k not in was for k in never), "was": sorted(was), "now": sorted(now)}
+
+
+def bar(marks):
+    """(met, texts where brain 2 lacks a key, of which brain 4 has them all, texts where brain 4 is worse)."""
+    lacks, fixed, worse = (sum(m[k] for m in marks) for k in ("lacks", "fixed", "worse"))
+    return lacks >= LACK_MIN and fixed >= FIX_SHARE * lacks and worse <= WORSE_MAX, lacks, fixed, worse
+
+
+def fresh(host, model, path):
+    """Mark the texts of a file against the bar. Returns whether it was met."""
+    marks = []
+    for case in json.loads(Path(path).read_text(encoding="utf-8")):
+        try:
+            said = ask(host, model, case["text"])
+        except ValueError:                              # an answer that is no JSON: brain 4 then plays as brain 2
+            said = None
+        marks.append(judge(case["text"], case["need"], case["either"], case["never"], said))
+        m = marks[-1]
+        if m["lacks"] or m["worse"]:
+            print(f"{case['text'][:90]!r}\n    brain 2 plays {m['was']}\n    brain 4 plays {m['now']}"
+                  f"{'  FIXED' if m['fixed'] else '  STILL LACKS A KEY' if m['lacks'] else ''}{'  WORSE' * m['worse']}", flush=True)
+    met, lacks, fixed, worse = bar(marks)
+    print(f"{len(marks)} texts. Brain 2 lacks a key of play in {lacks}; brain 4 with this model has them all in {fixed} of "
+          f"those. Brain 4 plays a key not for play that brain 2 leaves alone in {worse}.")
+    print(f"the bar: {'met' if met else 'not met'} (at least {LACK_MIN} texts lacking, at least {FIX_SHARE:.0%} of them "
+          f"fixed, at most {WORSE_MAX} worse)")
+    return met
+
+
 def ask(host, model, text):
     body = {"model": model, "stream": False, "think": False, "format": BRIEF_FORM,
             "options": {"temperature": 0, "num_predict": 200},
@@ -91,7 +142,10 @@ if __name__ == "__main__":
     ap.add_argument("--model", default="qwen3.5:27b")
     ap.add_argument("--host", default="http://127.0.0.1:11435")
     ap.add_argument("--games", type=Path)
+    ap.add_argument("--texts", type=Path)
     args = ap.parse_args()
+    if args.texts:
+        sys.exit(0 if fresh(args.host, args.model, args.texts.expanduser()) else 3)
     if args.games:                                      # nothing to mark against: a person reads the two side by side
         for name, game in json.loads(args.games.expanduser().read_text())["games"].items():
             said, c = ask(args.host, args.model, game["controls"]), parse(game["controls"])

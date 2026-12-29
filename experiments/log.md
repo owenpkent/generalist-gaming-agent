@@ -7,68 +7,106 @@ Newest first. Replays and raw runs stay on the machine that made them (`runs/` i
 **No result yet.** When the runs are done, the result goes above this text, and this text stays as it is.
 
 **Written before the runs,** and before any of the five games has been played here. Owen asked for the prediction
-and the rule to be written now, for a window he has yet to give. The design and the rule are Claude's. What is
-known of the five games: their briefs, read when the pack was unpacked, and how the model read those briefs as text
-on 2026-12-28, with an earlier wording of the question. No screen of them has been seen.
+and the rule to be written before a window is given, and after two reviews said "fix first" he chose a redesign over
+more patches. The design and the rule are Claude's. No screen of the five games has been seen.
 
-- **The question:** does brain 4 as it is on main, with both stages (the rest of the mouse, D36, and the model's
-  reading of the keys, D38), reach higher values than brain 2 in games that neither was built on?
+- **Three of the five briefs are not new to brain 4's second stage,** and the fault is Claude's. While the model's
+  reading was built, real briefs from the pack went into its test texts, the comparison half among them:
+  `canvas_cruiser` word for word into [tests/test_controls.py](../tests/test_controls.py), as the case for the
+  rule that lets arrow keys read as starting keys become keys to steer with, and `space_huggers`, `klondike` and
+  part of `canvas_cruiser` into [scripts/brief_test.py](../scripts/brief_test.py). The games were not played. The
+  first stage, the rest of the mouse, was built before the pack came, so all five are new to it. `elematter` and
+  `puttlab` are new to both. The split's own entry says of the briefs "nothing was tuned on that": true when it was
+  written, and no longer true for the reading.
+- **So there are two questions, and each gets its own test.**
+  1. Does brain 4 as it is on main, both stages, reach higher values than brain 2 in these five games?
+  2. Does the model's reading hold on texts it was not built with? The five games cannot say: in the two where the
+     reading is expected to add keys, the brief was seen.
+- **The fresh texts, for the second question.** 40 controls texts in
+  [experiments/briefs_fresh.json](briefs_fresh.json), each with the keys a player needs and the keys that are not
+  for play. They were written and marked by a model that was shown no code, no test and no brief of ours beyond two
+  examples of the form, and none of its markings was changed. `scripts/brief_test.py --texts` puts each text to the
+  model as brain 4 does, and counts three things:
+  - **Lacking:** the texts in which brain 2's own reading has not every key of play. That needs no model: 16 of 40.
+  - **Mended:** of those, the texts in which brain 4 then has every key.
+  - **Worse:** the texts in which brain 4 plays a key that is not for play and that brain 2 leaves alone.
+  - **The bar:** at least half of the lacking texts mended, so 8 of 16, and at most 2 texts worse. The set is fresh
+    once: after this it has been seen.
 - **The runs:** 10 minutes each, as in the contest. New seeds 31, 32 and 33 (salts `cmp-31` to `cmp-33`, agent
-  seeds the same). The five games of the comparison half: `canvas_cruiser`, `elematter`, `klondike`, `puttlab`,
-  `space_huggers`. Brain 2 (`skills`) and brain 4 (`watchers`, with `qwen3.5:27b` on the GPU). 30 runs, `cmp_pack`,
-  played by [scripts/compare.sh](../scripts/compare.sh) with `SOLO=1`: one game at a time on 8 cores, the two brains
-  one after the other, the order swapped on the even seed. About 5 hours 15 minutes.
-- **The model is loaded before each seed,** by one question sent to it. The server lets go of a model after 30
-  minutes unused, and a reading that arrives late makes brain 4 play as brain 2 until then (the entry below). The
-  table gives the decision at which each reading arrived.
-- **Which keys the reading adds** is taken before the batch from
-  [scripts/brief_test.py](../scripts/brief_test.py) `--games`, which prints brain 2's and brain 4's keys for the
-  five briefs. No game is played for that. A game is one "where the reading adds a key" if the two differ there, or
-  if a reading in the batch gives brain 4 other keys than that list.
-- **A pair counts** when both runs ended "ok", neither ran under 0.85 of full speed, the two speeds are within 0.03
-  of each other, and brain 4 had its model's reading: without one it was not brain 4 that played. The usual bar of
-  0.95 is not asked for: two building games ran at 0.91 and 0.92 here, alone on 8 cores. A pair that does not count
-  is played again once, both runs, after the batch, and takes the first one's place. If it does not count then
-  either, that seed is left out for that game.
+  seeds the same). The five games of the comparison half. Brain 2 (`skills`) and brain 4 (`watchers`, with
+  `qwen3.5:27b` on the GPU). 30 runs, `cmp_pack`, one game at a time on 8 cores, the two brains one after the
+  other, the order swapped on the even seed. About 5 hours 15 minutes, and 21 minutes for every pair played again.
+- **Nothing is done by hand.** One command plays all of it, [scripts/compare_games.sh](../scripts/compare_games.sh):
+
+      scripts/model_server.sh start
+      scripts/compare_games.sh cmp_pack 10 "31 32 33" "canvas_cruiser elematter klondike puttlab space_huggers" \
+          skills watchers "canvas_cruiser klondike space_huggers"
+      scripts/model_server.sh stop
+
+  It marks the fresh texts first and keeps what was printed. Before every pair it asks the model one word, so that
+  the model is loaded, and stops everything if no answer comes. It plays again, once, exactly the pairs that the
+  table says do not count. Then it prints the table and the rule's line. Started again after a stop, it plays only
+  what is missing.
+- **A pair counts only when all of this is shown:** both runs are there and ended "ok", neither ran under 0.85 of
+  full speed, the two speeds are within 0.03 of each other, and brain 4's record holds a reading of its model that
+  could be used. A run that is missing, cannot be read, or holds an answer that could not be read does not count.
+  The usual bar of 0.95 is not asked for: two building games ran at 0.91 and 0.92 here, alone on 8 cores. A second
+  playing takes the place of the first only where the first did not count. If the second does not count either,
+  that seed is left out for that game.
 - **The measure:** raw values, game by game. They are never averaged over games, and the scores from 0 to 1 are
   not used: the pack's references are guesses (D37).
-- **A run with no value** has not reached the scored part of its game: it is under any number, 0 included. A pair
-  in which neither run has a value shows nothing and does not count.
+- **A run with no value** has not reached the scored part of its game: it is under any number, 0 included. Two
+  runs with no value are a tie.
 - **What a game says,** with all three seeds counted: "higher" if brain 4's value is above brain 2's on every seed,
   "lower" if it is below on every seed, and otherwise "the same". With fewer counted seeds it says nothing. Any
   margin counts, since the games have no common scale: the table gives the values beside the word.
 - **The rule.** With fewer than four games saying anything, nothing is said. Otherwise the first line that applies:
-  1. **Higher in at least two games, and lower in none:** brain 4 is the next version prepared for Kaggle. If the
-     reading adds no key in any game that said "higher", the first stage alone is prepared: there the model changed
-     nothing, and that version needs no model and no server. Otherwise it is prepared with the model, and the
-     notebook's model server is the next thing built. In both cases Kaggle then decides
+  1. **Higher in at least two games, and lower in none:** brain 4 is the next version prepared for Kaggle. In which
+     form, with the model or its first stage alone, is not decided here. Kaggle then decides
      ([how we compare](README.md)), a system review comes first, and a submission needs Owen's yes.
   2. **Lower in at least two games, and higher in none:** brain 4 is not submitted as it is. The games it lost are
      looked at first.
   3. **Otherwise:** no difference is shown, and brain 2 stays the base. A game in which brain 4 was lower on every
      seed is looked at before anything else is built on brain 4.
-- **A brain that fails is not put forward.** If a run of brain 4 still has not ended "ok" after its second playing,
-  line 1 is not taken, whatever the games say: it is line 3, and the fault comes first.
+- **A seen brief counts for line 1 only if the reading met its bar.** Where brain 4's record says that the reading
+  added a key, in one of the three games whose briefs were seen, "higher" counts towards line 1 only if the bar on
+  the fresh texts was met. It stands against line 2 either way. Which keys a reading added is in the record of each
+  run, and the table prints it.
+- **A brain that fails is not put forward.** If any of brain 4's 15 runs is not shown to have ended "ok" after its
+  second playing, line 1 is not taken, whatever the games say: it is line 3, and the fault comes first.
 - **How often luck passes line 1:** with two equal brains whose values never tie, about 1 time in 13 (0.078: a game
-  says "higher" 1 time in 8 and "lower" 1 time in 8). Ties make it rarer.
+  says "higher" 1 time in 8 and "lower" 1 time in 8). Ties make it rarer. If one game is truly higher, a second one
+  joins it by luck about 1 time in 4, with none lower: two games of five is a low bar, and the result says how many
+  there were.
 - **Reported with the result, whatever the line** (D9): the share of decisions made in play, for each brain and
   game, the keys each reading added, errors and speeds. A reviewer who did not write this recounts the table from
   the run files before the result is relied on.
-- **The marking:** `scripts/compare_table.py cmp_pack skills watchers --games "..." --heard`, with `--again` for
-  the pairs played again. It got this rule today, before any run. 46 mistakes planted in it one at a time: 46
-  caught by `tests/test_compare_table.py`.
-- **Reviewed before any run,** from the files alone, by a reviewer who had not written it: "fix first". It found
-  the script's counting to agree with the rule as then written, and the luck figure right. Changed on its findings:
-  a run of brain 4 with no reading no longer counts as brain 4; a run with no value is now a result and not a gap,
-  so a brain that never starts a game loses that game; a brain that fails cannot have line 1; values with fractions
-  are no longer printed as 0; five mistakes its reading showed the test would miss are now caught. A third arm, brain 4
-  without its model, had no rule for its own runs and was taken out, not mended: where the reading adds no key the
-  batch already shows the first stage alone. Left as it is: any margin counts (above).
-- **Prediction** (Claude, from the briefs and the model's readings of them alone): line 3, with brain 4 higher in
-  one game.
+- **The marking** is [scripts/compare_table.py](../scripts/compare_table.py) with `--games`, called by the command
+  above. Mistakes planted one at a time, all caught: 68 of 68 in the table script, 19 of 19 in the marking of the
+  fresh texts, 17 of 17 in the batch script, 3 of 3 in what brain 4 records. Getting there took seven test cases
+  added for mistakes that first got through. The batch script was played from end to end by
+  `tests/test_compare_games.py`, with a made-up player and a made-up model server.
+- **Three reviews before any run,** each from the files alone, each "fix first".
+  - **The first** (a fresh reviewer): a run of brain 4 with no reading counted as brain 4, a run with no value was a
+    gap and not a result, a brain that failed could still have line 1.
+  - **The second** (a fresh reviewer on a stronger model, asked for by Owen) found the seen briefs, and that pairs
+    played again could replace pairs that had counted, with the grouping chosen after the numbers were seen. It
+    found that nothing loaded the model before each seed though the entry said so, and that the table did not name
+    the pairs that do not count.
+  - **The third** (brought by Owen) found that a second playing with no result did not stop line 1, and that an
+    answer of the model that could not be read was recorded as a reading.
+  - **What changed.** A pair now counts by what is shown, where before it counted unless a check caught it. The
+    batch and its second playings are one script. The seen briefs are named and bounded as above. A third arm,
+    brain 4 without its model, had no rule for its own runs and was taken out. A pair with no value on either side
+    is a tie, where the first version left it out.
+  - **Left as it is:** any margin counts, and two games of five carry line 1.
+- **Prediction** (Claude, from the briefs and the model's earlier readings of them alone):
+  - **The fresh texts:** the bar is met. Brain 4 has every key in 10 or more of the 16 lacking texts, and is worse
+    in at most 1.
+  - **The games:** line 3, with brain 4 higher in one game.
   - `canvas_cruiser`: higher. Brain 2 reads the arrow keys there only as ways to start, so it has no key to drive
     with, and the model's reading gives it the arrows. Brain 2 at its lowest value on every seed. The doubt: both
-    brains press Escape in play, which the brief says pauses.
+    brains press Escape in play, which the brief says pauses. This is the brief the reading was fitted to.
   - `space_huggers`: the same. Brain 2 already shoots with the left button. Z, X and C add a roll and a grenade,
     and more keys mean more rounds before the library settles on its best.
   - `klondike` and `puttlab`: the same by the rule, with brain 4 above brain 2 on one or two seeds of each. Both
@@ -77,12 +115,17 @@ on 2026-12-28, with an earlier wording of the question. No screen of them has be
   - `elematter`: the same. Its brief names only clicks and the reading adds no key, so brain 4 plays it as brain 2
     does until a late tick parts the two games.
   - The reading adds a key in `canvas_cruiser` and `space_huggers`, and in no other game.
+  - No pair has to be played again.
   - Line 1 would not be a surprise: it takes `klondike` or `puttlab` going brain 4's way on all three seeds.
 - **What it cannot show:** anything sure about the hidden games. These are five games picked by one participant,
-  with briefs from the pack and not from the organisers. Three seeds a game: a brain that is far ahead on two seeds
-  of three counts as "the same", and one that is a hair ahead on all three as "higher". Where the reading adds a
-  key, it does not tell the two stages apart. The model here is not the one a submission would carry, and this
-  machine is not Kaggle's. The public agent that D37 wants as a yardstick is not in it.
+  with briefs from the pack and not from the organisers, and the fresh texts are a model's idea of what developers
+  write. Three seeds a game: a brain that is far ahead on two seeds of three counts as "the same", and one that is
+  a hair ahead on all three as "higher". Where the reading adds a key, the games do not tell the two stages apart.
+  The model here is not the one a submission would carry, and this machine is not Kaggle's. The public agent that
+  D37 wants as a yardstick is not in it.
+- **Not run yet, and owed before the batch:** 2 minutes on the four sample games with the model server, since what
+  brain 4 writes into its record changed today (AGENTS.md). The batch script's first real game and its first real
+  question to the model come with the window: until then it has only met made-up ones.
 
 ## 2026-12-28: The owed check, on the code as it is: the four sample games play as before, and the reading arrives
 

@@ -156,7 +156,10 @@ class Watchers(Skills):
         text = self.reader.brief()
         if text:
             wider, mouse, avoid = learned(self.c, self.info.get("controls") or "", text)
-            self.heard = {"brief": {"move": wider.move, "act": wider.act, "mouse": mouse, "avoid": sorted(avoid)}}
+            added = [k for k in wider.move + wider.act if k not in self.c.move + self.c.act]
+            # for the record of the run: None is an answer that could not be read, from which nothing was taken
+            self.heard = {"brief": None if mouse is None else {
+                "move": wider.move, "act": wider.act, "mouse": mouse, "avoid": sorted(avoid), "added": added}}
             if (wider.move, wider.act) != (self.c.move, self.c.act):
                 # Once a game, and mostly before the first decision. The library begins afresh: what it found out
                 # so far is gone, and with keys and no mouse it first watches for up to 3 s (skills.WATCH_S).

@@ -71,7 +71,14 @@ overturn.
 - **Not measured:** whether this stage scores better than brain 2. The building half was played once a game per
   version, which says what a version does, not which is better. The comparison half is unplayed. The
   comparison for it is written down, prediction and rule, in the [log](experiments/log.md) (2026-12-28), and waits
-  for a window: about five and a quarter hours, one game at a time. Its design is a default, Claude's.
+  for a window: about five and a quarter hours, one game at a time. Owen chose a redesign of it after two reviews
+  said "fix first"; the design itself is a default, Claude's.
+- **Three of the five reserved briefs were used as test texts while this stage was built,** a mistake of Claude's
+  that a review found. The games are unplayed, but for the reading those briefs are no longer new. So whether the
+  reading holds on texts it was not built with is asked apart, on 40 fresh texts written by a model that saw none
+  of this code ([experiments/briefs_fresh.json](experiments/briefs_fresh.json)), against a bar written beforehand.
+- **The record of a run now says what the reading did:** the keys it added to brain 2's, and whether the model's
+  answer could be read at all. Play is unchanged by that.
 - **Brain 2 and the body are not touched.** `parse` gives the same reading as before for every text.
 
 ### D37. Brain 4's next stage: a model picks the play style, on the 27B model, tested on games others have shared

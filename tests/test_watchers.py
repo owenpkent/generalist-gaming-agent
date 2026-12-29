@@ -214,6 +214,7 @@ check(scores["Watchers, a model"] >= 10, "Keys: the firing keys that the model r
 heard = [a.meta["heard"] for a, _ in log if "heard" in a.meta]
 check(len(heard) == 1 and heard[0]["brief"]["act"] == ["z", "w"] and heard[0]["brief"]["mouse"] == "focus",
       "the model's reading of the brief is not in the record, once")
+check(heard[0]["brief"]["added"] == ["z", "w"], f"the record names other added keys than Z and W: {heard[0]['brief']['added']}")
 mouse = sum(any("x" in s for s in a.params.get("steps", [])) for a, _ in log[150:])
 check(mouse >= 100, f"the mouse was put down on the model's word ({mouse} of 150 decisions with it)")
 
@@ -283,15 +284,18 @@ brain.new_game(info, parse(info["controls"]), random.Random(0))
 lib = brain.repeat
 tools = [decide(brain, round(0.2 * i, 1), moved=True) for i in range(5)]
 check(brain.repeat is lib and any("heard" in a.meta for a in tools), "a reading that adds nothing made the library begin afresh")
+check([a.meta["heard"]["brief"]["added"] for a in tools if "heard" in a.meta] == [[]], "a reading that adds nothing is recorded as adding keys")
 
 # 10. Readings that are not in the form asked for change nothing and raise nothing. Nor does a game with no brief.
 for name, bad in (("no JSON", "the arrow keys"), ("a list", [1, 2]), ("no mouse", {"move": [], "act": ["z"], "avoid": []}),
                   ("keys that are no list", {"move": "wasd", "act": "z", "avoid": [], "mouse": "none"})):
     game = Keys()
     reader = Says(bad)
-    run(game, Watchers, 20, reader)
+    log = run(game, Watchers, 20, reader)
     print(f"the model's reading is {name}: score {game.score}")
     check(game.score == 0, f"the model's reading is {name}: handled wrongly")
+    check([a.meta["heard"] for a, _ in log if "heard" in a.meta] == [{"brief": None}],
+          f"the model's reading is {name}: the record does not say that it could not be read")
 for controls in (None, ""):
     brain = Watchers(Reader(host="http://127.0.0.1:9", name="made-up"))
     info = {"width": 400, "height": 250, "controls": controls}
