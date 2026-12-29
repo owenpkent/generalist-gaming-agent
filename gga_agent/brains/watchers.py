@@ -1,20 +1,73 @@
-"""Brain 4, first stage: the skill library, and the rest of what a mouse can do when the brief names it. No model yet.
+"""Brain 4: the skill library, the rest of what a mouse can do, and a model that reads the brief for more keys.
 
+First stage (D36), no model:
 - Aim as before, with the right button now and then when the brief names it.
 - Hover: rest the pointer on something drawn and press a key the brief names for that.
 - Drag: from something drawn to something else drawn, or anywhere.
-A game whose brief names none of these is played exactly as by brain 2.
+Second stage (D38): a model reads the controls text once a game, with no picture, for keys of play that brain 2's
+reading did not find. Nothing brain 2 plays with is taken away on its word (controls.learned), and nothing else is done
+on it: the mouse stays in hand, and no screen is shown to it. Both were built and reviewed, and are not in here.
+With no model answering, a game is played exactly as in the first stage, and one whose brief names none of the first
+stage's moves exactly as by brain 2.
 """
+import os
+import threading
+import time
 from dataclasses import replace
 
 from gga.protocol import Action
 
+from ..controls import BRIEF, BRIEF_FORM, learned
 from ..sight import small
 from .skills import Aim, Skills
+from .thinker import HOST, Model
 
+NAME = os.environ.get("GGA_STYLE_MODEL", "qwen3.5:27b")
+BRIEF_WAITS = (0, 10, 30)  # the brief is asked about at most this often in a game, after waits of so many seconds:
+                           # the first question of a run also loads the model. Never answered: the first stage's play
 HOVER_S = 0.3              # after a hover: let its key press finish
 DRAG_S = 4.0               # after a drag: wait for the button to come up, at most this long. Corner to corner of a
-                           # 1600 pixel screen takes 3.8 s at the harness's 20 pixels a frame
+                           # big frame takes about 3 s
+
+
+class Reader(Model):
+    """Asks a model server what a game's controls text says, once a game. The answer is JSON text, as BRIEF_FORM says."""
+
+    answer_s = 30.0                                     # the first answer also loads the model
+
+    def __init__(self, host=HOST, name=NAME):
+        super().__init__(host, name)
+        self.nth, self.keys = 0, None
+
+    def new_game(self, controls=""):
+        super().new_game()
+        with self.lock:
+            self.nth, self.keys = self.nth + 1, None
+            nth = self.nth
+        if controls.strip():
+            threading.Thread(target=self.study, args=(controls, nth), daemon=True).start()
+
+    def study(self, controls, nth):
+        """The model's reading of the controls text, kept for brief(). Given up when the next game has begun."""
+        for wait in BRIEF_WAITS:
+            time.sleep(wait)
+            if nth != self.nth:
+                return
+            try:
+                text = self.chat(None, BRIEF, f"Controls: {controls}", 0,
+                                 {"format": BRIEF_FORM, "options": {"temperature": 0, "num_predict": 200}})
+            except Exception:                           # no server, a slow one: asked again later, or not at all
+                continue
+            with self.lock:
+                if nth == self.nth:
+                    self.keys = text
+            return
+
+    def brief(self):
+        """The reading of this game's controls text, once, when it has come in. Else None."""
+        with self.lock:
+            text, self.keys = self.keys, None
+        return text
 
 
 class Reach(Aim):
@@ -85,7 +138,36 @@ class Reach(Aim):
 
 
 class Watchers(Skills):
+    def __init__(self, reader=None):
+        self.reader = reader or Reader()
+
     def new_game(self, info, controls, rng):
-        controls = replace(controls, pointer=bool(controls.buttons))     # a mouse named only by a hover or a drag counts
-        super().new_game(info, controls, rng)
-        self.aim = Reach(controls, rng, (info["width"], info["height"]))
+        self.info = info
+        self.set_up(replace(controls, pointer=bool(controls.buttons)), rng)     # a mouse named only by a hover or a drag counts
+        self.reader.new_game(info.get("controls") or "")
+        self.let_go = False                             # the library has just begun afresh in the middle of play
+        self.heard = None                               # what the model said, for the record of the run
+
+    def set_up(self, controls, rng):
+        Skills.new_game(self, self.info, controls, rng)
+        self.aim = Reach(controls, rng, (self.info["width"], self.info["height"]))
+
+    def act(self, obs, now, changed):
+        text = self.reader.brief()
+        if text:
+            wider, mouse, avoid = learned(self.c, self.info.get("controls") or "", text)
+            self.heard = {"brief": {"move": wider.move, "act": wider.act, "mouse": mouse, "avoid": sorted(avoid)}}
+            if (wider.move, wider.act) != (self.c.move, self.c.act):
+                # Once a game, and mostly before the first decision. The library begins afresh: what it found out
+                # so far is gone, and with keys and no mouse it first watches for up to 3 s (skills.WATCH_S).
+                self.set_up(wider, self.rng)
+                self.let_go = True
+        action = super().act(obs, now, changed)
+        if self.let_go:
+            self.let_go = False
+            held = any(p.get("keys") or p.get("buttons") for p in obs.program[-1:])
+            if held and action.tool == "skip":          # the last state of the play before stays held under a skip,
+                action = Action("sequence", {"steps": [{"duration_ms": 0}]}, meta=action.meta)      # for seconds: let go
+        if self.heard:
+            action.meta["heard"], self.heard = self.heard, None
+        return action

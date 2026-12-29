@@ -49,6 +49,8 @@ def number_in(text):
 class Model:
     """Asks a model server about one picture at a time, in a thread of its own."""
 
+    answer_s = ANSWER_S
+
     def __init__(self, host=HOST, name=NAME):
         self.host, self.name, self.lock = host, name, threading.Lock()
         self.out, self.done, self.game = False, [], 0       # a question is out; answers not yet taken; which game
@@ -71,19 +73,7 @@ class Model:
     def ask(self, jpeg, at, game):
         text = None
         try:
-            im = Image.open(io.BytesIO(jpeg)).convert("RGB")
-            im.thumbnail((SIDE, SIDE))
-            buf = io.BytesIO()
-            im.save(buf, "JPEG", quality=85)
-            body = {"model": self.name, "stream": False, "think": False,
-                    "options": {"temperature": 0, "num_predict": 12},
-                    "messages": [{"role": "system", "content": QUESTION},
-                                 {"role": "user", "content": "The screenshot:",
-                                  "images": [base64.b64encode(buf.getvalue()).decode()]}]}
-            req = urllib.request.Request(self.host + "/api/chat", json.dumps(body).encode(),
-                                         {"Content-Type": "application/json"})
-            with urllib.request.urlopen(req, timeout=ANSWER_S) as r:
-                text = json.load(r)["message"]["content"]
+            text = self.read(jpeg)
         except Exception:                               # no server, a slow one, a broken answer: whatever it is, this
             pass                                        # thread must end by saying that no question is out any more
         with self.lock:
@@ -95,6 +85,26 @@ class Model:
                 self.failed, self.quiet_until = 0, at + RETRY_S
             if text is not None:
                 self.done.append(text)
+
+    def read(self, jpeg):
+        """The model's words about one picture. Any failure is an exception."""
+        return self.chat(jpeg, QUESTION, "The screenshot:", SIDE, {"options": {"temperature": 0, "num_predict": 12}})
+
+    def chat(self, jpeg, question, about, side, more):
+        """One question and its answer. With no picture (None) it is about the words alone."""
+        ours = {"role": "user", "content": about}
+        if jpeg is not None:
+            im = Image.open(io.BytesIO(jpeg)).convert("RGB")
+            im.thumbnail((side, side))
+            buf = io.BytesIO()
+            im.save(buf, "JPEG", quality=85)
+            ours["images"] = [base64.b64encode(buf.getvalue()).decode()]
+        body = {"model": self.name, "stream": False, "think": False, **more,
+                "messages": [{"role": "system", "content": question}, ours]}
+        req = urllib.request.Request(self.host + "/api/chat", json.dumps(body).encode(),
+                                     {"Content-Type": "application/json"})
+        with urllib.request.urlopen(req, timeout=self.answer_s) as r:
+            return json.load(r)["message"]["content"]
 
     def answers(self):
         """The answers that came in since the last call."""

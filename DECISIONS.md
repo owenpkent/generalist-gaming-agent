@@ -17,52 +17,61 @@ overturn.
 
 ## 2026-12-28
 
-### D38. Brain 4's second stage is not adopted as built: the brief will be read by the model, not by word lists
+### D38. Brain 4's second stage: a model reads the brief and may only add keys. Nothing else is done on its word
 
-- **Owen chose the stage** (2026-12-28): the play style, on the 27B model, tried on the building games. His review of
-  the saved runs the same day set the order: the reading of the controls first, getting out of a game over second, the
-  model third, a comparison on the reserved games fourth. Later he asked for an independent review. **The design, and
-  the choice not to adopt it, are defaults,** Claude's.
-- **What was built,** on the local branch `brain4-stage2-draft` (commit `358e28d`), not on main:
-  - **A wider reading of the controls text by word lists,** in new fields that only brain 4 reads: keys named without
-    a word such as "press" ("Z or W fires"), number keys, keys to keep away from, a mouse named only to give the game
-    the keyboard ("Click the game to focus it"), a drag that only skips or resets.
-  - **A vision model shown the screen every 3 s, beside the play,** with the description and controls text. It answers
-    in a fixed form: what the screen is, an instruction written on it, the hands, and the one input to make now. Used
-    for two things: three answers in a row that say keys alone put the mouse down, and what the screen asks for is
-    carried out once per answer.
-- **What it did on the building half** is in the [log](experiments/log.md): two of the three games at 0 now score, two
-  games are played to the same number as by brain 2, one stays at 0. One run a game.
-- **Why it is not adopted: four reviews from the files alone, and each said "fix first".** Three rounds by one
-  reviewer, then one by a reviewer who had seen none of it.
-  - **The guarantee that kept breaking:** brain 4 must never play worse than brain 2 because of how it reads the
-    brief. It must lose no key and no mouse that brain 2 plays with, and gain no key that restarts, pauses or leaves.
-  - **The cause:** a word list reads free text. Each rule held for the wordings it was written for and failed on the
-    next ordinary one: "Press Z to shoot and P to pause" lost Z, "R to play again" made R a key of play, "LMB to fire"
-    lost the mouse, "Q drops out to the title" made Q a key of play. Fixing one round opened the next.
-  - **Brain 2's own fields never changed,** in any round (60,000 random texts in the last review).
-- **The measurement that sets the direction:** 37 made-up controls texts, most of them the reviews' own, each read for
-  keys of play, keys that are not for play, and the mouse ([scripts/brief_test.py](scripts/brief_test.py)).
-  - The 27B model, text only: 33 wholly right, 1.0 s an answer.
-  - Brain 2's reading: 22. The draft's word lists: 19.
-  - The texts were picked where word lists fail, so the two lower numbers are lower than they would be on real briefs.
-    On the 22 real briefs here the model's reading looks right to Claude in all but two doubtful keys (not marked).
-- **So the controls text will be read by the model,** once per game, with no picture. That is D37 as Owen chose it
-  ("which keys matter"). The word-list fields are dropped. With no model, brain 4 stays its first stage (D36).
-- **Kept from the draft for that build:** the model asked beside the play, answers forgotten when a round ends or the
-  body had the game, a told input kept short enough that the library does not start afresh, and their tests.
-- **To design in, from the independent review of the model stage:**
-  - In play the bar on restart and pause keys knew only the brief, not the screen: "Press R to restart" on the screen
-    was obeyed. The model should say what an instruction is for, and only a move of play is carried out in a running game.
-  - Every guard hung on the model calling the screen "playing".
-  - The mouse was put down for good after three like answers, which are not three opinions. It should need two kinds
-    of evidence, the brief and the screen, and be picked up again.
-  - A button label ("Skip") was taken for an instruction in one building game.
-- **Not solved: getting out of a game over without a model** (the review's second point). The body's ways to start a
-  game are clicks down the middle of the window and keys, and it does not ask the model. In one building game the
-  model's click on a map did what those could not.
-- **Not run: the comparison on the reserved half.** It stays unplayed until a version passes review.
-- **Brain 2 and the body are not touched.**
+- **Owen chose the stage** (2026-12-28): the play style, on the 27B model, tried on the building games. His review
+  of the saved runs set the order: the reading of the controls first, getting out of a game over second, the model
+  third, a comparison on the reserved games fourth. He asked for an independent review, and when it said "fix first"
+  he chose a redesign in which the model reads the controls text. **What the stage became after the reviews is a
+  default,** Claude's. It is on main after a review from the files that said "ready to merge"; the 2 minutes on
+  the sample games were played one round of small fixes earlier and are owed again (the [log](experiments/log.md)
+  has every review and run).
+- **What it is.** At the start of a game a local model is sent the controls text, with no picture, and asked for the
+  keys that move, the other keys of play, the keys to keep away from, and what the mouse is for. Brain 4 adds keys
+  from that answer to brain 2's reading (`controls.learned`):
+  - **Nothing brain 2 plays with is taken away,** whatever the model says. A wrong answer can only add.
+  - **A key is not added** if the model also says to avoid it, if brain 2 read it as a key that starts the game
+    (direction keys excepted, unless they only start it again), if it is Escape, if the text does not name it as a
+    word of its own, or if it is not plain ASCII.
+  - **Direction keys** become the keys to move with only where brain 2 found none, and only as a set of four. A
+    second set for the same thing is left out.
+  - **What still rests on the model alone:** a key that the text names, that is not for play, and that the model
+    lists as a key of play without also listing it to avoid, is played all game. Where brain 2's reading did not see
+    that key ("R: restart"), brain 2 does not press it. On the 37 marked texts this did not happen once.
+  - **With no model,** a late one or an answer that is not in the form asked for, the game is played as by the first
+    stage (D36). The answer is used once a game. If it adds keys after play has begun, the library begins afresh and
+    lets go of what the play before still held.
+- **Why the model and not word lists.** A first draft read the brief with wider word lists. Four reviews from the
+  files alone each said "fix first": every rule held for the wordings it was written for and failed on the next
+  ordinary one ("Press Z to shoot and P to pause" lost Z, "R to play again" made R a key of play). On 37 made-up
+  controls texts, most of them the reviews' own, the 27B model read 33 wholly right at about 1 s each. Brain 2's
+  reading gets the keys right in 23, brain 4 with the model in 28, and in none does brain 4 play a key that is not
+  for play and that brain 2 does not also play ([scripts/brief_test.py](scripts/brief_test.py)).
+- **Why nothing else.** Three more things were built on the model's word the same day, and each was taken out when a
+  review showed it could make a game worse than brain 2 plays it. They are kept on the local branch
+  `brain4-stage2-draft`:
+  - **Making the input a screen asks for** ("Swipe left to start", a click on a map). A screen that the model keeps
+    calling "over" is restarted every few seconds, and nothing in the picture tells a game that waits from a page
+    that stands. The body is what knows that a game has stopped, and the brain is only asked while the body believes
+    the game runs. An input that starts a game belongs in the body.
+  - **Pressing a key that the screen names in play.** It rests on the model calling a pause or restart key by its name.
+  - **Putting the mouse down** when the brief and the screens both say keys alone. A key and a button stay held
+    while the library begins afresh, a page that needs a click can stop the game, and both kinds of evidence are the
+    same model reading the same text.
+- **What that costs.** In one building game a click on the model's word chose a map that the body's own ways of
+  starting do not reach; without it that game stays at 0. Single runs of that game gave 43, 268 and 62, so how much
+  is lost is not known.
+- **What is left open, for Owen:**
+  - **Getting out of a menu or a game over with the model's help,** through the body (his second point). That
+    changes the body, which brain 2 shares, so it needs its own decision and its own tests.
+  - **Whether to trust the model's list of keys to avoid enough to take keys away.** Brain 2 presses Escape in play
+    in three of the 22 briefs here, and the model names it as a key to avoid in each. Taking a key away on the
+    model's word would undo the rule above, so it is not done.
+  - **Larger models on Kaggle** (D37) and the Kaggle notebook's model server are not built.
+- **Not measured:** whether this stage scores better than brain 2. The building half was played once a game per
+  version, which says what a version does, not which is better. The comparison half is unplayed and waits for a
+  comparison written down beforehand.
+- **Brain 2 and the body are not touched.** `parse` gives the same reading as before for every text.
 
 ### D37. Brain 4's next stage: a model picks the play style, on the 27B model, tested on games others have shared
 

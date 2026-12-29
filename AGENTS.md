@@ -10,7 +10,9 @@ Update this section when the layout changes.
 
 - `gga_agent/body.py`: starts a game, notices when it has stopped, starts it again (D6, D14). Its thresholds are
   the constants at the top of the file, never literals in the code.
-- `gga_agent/controls.py`: turns a game's controls text into keys. The only place that reads that text.
+- `gga_agent/controls.py`: turns a game's controls text into keys. The only place that reads that text. `parse` is
+  brain 2's reading and does not change; `learned` puts a model's reading of the same text beside it, for brain 4, and
+  takes nothing away (D38).
 - `gga_agent/sight.py`: small pictures, moving things, and what moved along with a key. Used by the skills.
 - `gga_agent/brains/`: one file per brain, all with the methods of `Brain` in `__init__.py`.
 - `agents/`: small entry files for the runner, one per brain, plus `probe.py` and `nothing.py` for checking the set-up.
@@ -23,7 +25,7 @@ Update this section when the layout changes.
   runner (called by the others), `play_ours.sh` runs `scripted_play.py`, which plays our own games with sight of their
   inner state, for reference scores (D10, D18). `time_model.py` times a local vision model on saved frames, and
   `read_test.py` marks what it reads on them against our readers' log (D25). `brief_test.py` marks how it
-  reads made-up controls texts for the keys, with no picture (D38). `point_test.py` marks where it points,
+  reads made-up controls texts for the keys, with no picture: it sends brain 4's own question (D38). `point_test.py` marks where it points,
   on pictures recorded from our own games (`play_ours.sh GAME MINUTES --record DIR`, with `--rest N` for a player
   that pauses between moves). `model_server.sh` installs, starts and stops the model server that brain 3 asks,
   inside WSL (D29). `compare.sh` plays two brains side by side on the same seeds, and `compare_table.py` prints the
@@ -53,11 +55,11 @@ Run one at a time, and only the one that covers the change until the end.
 
 | Changed | Run |
 |---|---|
-| `controls.py` | `python3 tests/test_controls.py` |
+| `controls.py` | `python3 tests/test_controls.py`. If the question `BRIEF` changed: `python3 scripts/brief_test.py` with the model server |
 | `body.py`, a brain | `~/gga/venv/bin/python tests/test_body.py`, then 2 minutes on all four sample games |
 | `sight.py`, `skills.py` | `~/gga/venv/bin/python tests/test_skills.py`, then the line above |
 | `brains/thinker.py` | `~/gga/venv/bin/python tests/test_thinker.py` (about 100 s), then 2 minutes on all four sample games with `scripts/model_server.sh start` and `GGA_MODEL_HOST=http://127.0.0.1:11435` |
-| `brains/watchers.py` | `~/gga/venv/bin/python tests/test_watchers.py` (about 20 s), then 2 minutes on all four sample games |
+| `brains/watchers.py` | `~/gga/venv/bin/python tests/test_watchers.py` (about 20 s), then 2 minutes on all four sample games with `scripts/model_server.sh start` and `GGA_MODEL_HOST=http://127.0.0.1:11435`. Look for `heard` in a game's `steps.jsonl`: with no model answering (`GGA_STYLE_MODEL`, default `qwen3.5:27b`, must be on the server) brain 4 plays its first stage and says nothing |
 | `games/` | `node tests/test_games.mjs` |
 | `scripts/read_test.py` | `python3 tests/test_read_test.py` |
 | `scripts/point_test.py` | `python3 tests/test_point_test.py` |

@@ -2,6 +2,133 @@
 
 Newest first. Replays and raw runs stay on the machine that made them (`runs/` is gitignored).
 
+## 2026-12-28: Cut twice more: the rule for the mouse fails review too, and the keys alone remain
+
+**For building, not a comparison.** Each review of the redesign (the entry below) was answered by taking out what it
+showed to be unsafe, not by patching it. One run of 4 minutes a game, default seed, one at a time on 8 cores, the 27B
+model on the GPU. Raw values. No errors.
+
+| What the model's word does | Review, from the files alone | Where it is |
+|---|---|---|
+| Adds keys, puts the mouse down, makes the input a screen asks for | fix first | branch `brain4-stage2-draft`, commit `064abe4` |
+| Adds keys, puts the mouse down | fix first | the same branch, commit `28c2195` |
+| Adds keys | fix first, for two small faults in how keys are added; then, by another reviewer, ready to merge | main |
+
+**The version with the mouse rule** (`pack_brief_watchers_20261228`, `samples_brief_watchers_20261228`):
+
+| Building game | Brain 2, first look | With the mouse rule | From the record of the run |
+|---|---|---|---|
+| `zero_volt_x` | 0 | 695 | Six keys added. The mouse was put down at decision 125 of 1,199, after the reading of the brief and three answers about screens of play |
+| `canvas_td` | 0 | 0 | Keys 1 to 4 added. No click on a map any more, so no game began, as for brain 2 |
+| `black_hole_square` | 0 | 0 | Nothing added |
+| `g2048` | 1,376 | 1,376 | Nothing added |
+| `radius_raid` | 645 | 645 | Nothing added |
+| `progress_knight` | 34 | 34 | Nothing added. Speed 0.91: not a measurement |
+
+- **Sample games, 2 minutes each:** `asteroid_capitalist` 1,180, `off_line` 53, `blarglike` 2, `cavebots` no value
+  (speed 0.95). The same four values as in the redesign's run. In none of them was the mouse in question, so the model
+  was shown no screen.
+- **In all ten games the reading of the brief came in at the first decision of play,** so the library never began
+  afresh in the middle of a game.
+- **Its review: "fix first".** That nothing of brain 2's is lost in the list of keys held again. What did not hold
+  was the rule for the mouse:
+  - When the mouse is put down the library begins afresh and at first only watches. The key and the button of its last
+    move stay held meanwhile, for up to 3 s. (The finding Claude had wrongly set aside in the review before.)
+  - With the mouse down, a page that needs a click and whose background moves can stop the rest of the game.
+  - The two kinds of evidence are one model reading the same controls text twice.
+
+**The keys alone** (`pack_keys_watchers_20261228`): `zero_volt_x` 1,105, with the mouse in hand all game.
+
+- **So the mouse rule did not make that score.** Four single runs of four versions gave 1,090, 1,015, 695 and 1,105;
+  what they share is the six keys that brain 2's reading does not find.
+- **Its review: "fix first", for two faults in how keys are added,** both checked with the reviewer's own texts and real:
+  - Direction keys ended up among the other keys: "Press W, A, S or D to move" gave WASD to move with and three of
+    them again as other keys, and "WASD or arrow keys move", with WASD listed as other keys, added WASD beside the
+    arrows, which is worse than brain 2.
+  - A key's name inside a longer word named it: "spaceship", "center", "table", "100", "ship's".
+  - Fixed: keys to move with are not other keys as well, WASD named as a set beside the arrows is left out wherever
+    the model lists it, and a name counts only as a word of its own. 40,000 random texts and answers: no key lost,
+    none added that the rules bar.
+  - **Known and kept, and it rests on the model alone:** a key that the text names, that is not for play, and that
+    the model lists as a key of play without also listing it to avoid, is played for the whole game. With
+    "Arrow keys: move. Z: fire. R: restart." and a model that lists R as a key of play, brain 4 presses R all game and
+    brain 2 never does. Measured on the 37 marked texts: brain 2's own reading plays a key that is not for play in 7,
+    the model lists one in 1, and in none does brain 4 play one that brain 2 does not. That is 37 texts and one model.
+  - Also from that review, not changed: the body tries keys on a still screen from brain 2's reading only, so it
+    does not know the added ones. More keys mean more rounds before the library repeats its best one.
+- **A second review of the keys alone, by a reviewer who had seen none of it: "ready to merge",** with findings it
+  rated low. It showed that the limit above was worded too kindly (corrected here and in D38), and named mistakes
+  that no test would catch. Changed after it: "left-click" names no arrow key; W, A, S, D spelled out beside the
+  arrows is a second set too; a release is sent only when something is still held, since the body takes any input
+  for a move; test cases added for each mistake it named.
+- **A short third check, of those changes alone, found one of them wrong.** A rule that "left-click" names no arrow
+  key lost the Right key in "Up, Down, Left and Right buttons to move": the fault of the word lists again, in a
+  patch for a small thing. The rule was taken out, not mended. What it was for stays as it was: a model that answers
+  "left" for the left mouse button adds one arrow key that does nothing. The other changes it found sound, and in
+  300,000 random texts and answers of its own no key was lost and none added that the rules bar.
+- **Tests:** `test_controls`, `test_watchers` (about 20 s) and `test_thinker` passed. 46 mistakes planted, one at a
+  time, in the final code: 46 caught. Getting there took four checks added and two rules that no test could see
+  taken out.
+- **Not run again after the last fixes:** any game, and `scripts/brief_test.py` (28 of 37 texts right for brain 4's
+  keys against 23 for brain 2, measured before them). The window was over. The 2 minutes on the four sample games
+  were played with the version that had the mouse rule; there the two versions do the same. **The check that
+  AGENTS.md asks for after a change to brain 4 is therefore owed for the code as it now is,** in the next window.
+- **Not run at all:** the comparison on the reserved half, which is still unplayed.
+- **The window Owen gave (until 18:00):** games from 16:24 to 17:47, the model server from 16:13 to 17:48, when it
+  was stopped.
+
+## 2026-12-28: The redesign, with the model reading the brief: the reading holds in review, acting on a screen does not
+
+**For building, not a comparison.** Owen chose the redesign (D38). The same afternoon, the same way of playing: one
+run of 4 minutes a game, default seed, one at a time on 8 cores, the 27B model on the GPU
+(`pack_style3_watchers_20261228`, then 2 minutes on the four sample games, `samples_style3_watchers_20261228`).
+The code is on the local branch `brain4-stage2-draft` (commit `064abe4`). Raw values. No errors.
+
+| Building game | Brain 2, first look | First draft | Redesign | What the redesign did, from the record of the run |
+|---|---|---|---|---|
+| `zero_volt_x` | 0 | 1,090 | 1,015 | The model read the brief: arrows, six more keys, the mouse only for focus. After three answers of "keys" from play the mouse was put down. 4 keys pressed that the screen asked for in words |
+| `canvas_td` | 0 | 268 | 62 | 15 clicks to start, on menus. Speed 0.91: not a measurement |
+| `black_hole_square` | 0 | 0 | 0 | Nothing done on the model's word: it read "Swipe left to start" but the start was not made. Why (the screen moved, or two answers did not agree) was not looked into |
+| `g2048` | 1,376 | 1,376 | 1,376 | Nothing done on the model's word |
+| `radius_raid` | 645 | 645 | 795 | Nothing done on the model's word, and the reading added no key. The same actions as in the first draft's run for 797 of 1,199 decisions; then the game went another way (one reply came late). So a game that is not turn-based can differ by this much between two runs of the same play |
+| `progress_knight` | 34 | 30 | 29 | Nothing done on the model's word. Speed 0.91: not a measurement |
+
+- **Three single runs of `canvas_td` gave 43, 268 and 62.** One run a game does not tell versions apart.
+- **Sample games, 2 minutes each:** `asteroid_capitalist` 1,180, `off_line` 53, `blarglike` 2 (speed 0.93), `cavebots`
+  no value (speed 0.94). In `cavebots` 12 clicks were made in play on words that are a tooltip, not an instruction
+  ("Order: move here").
+- **Reading the brief, with the question the brain sends** (`scripts/brief_test.py`, 37 made-up texts, one answer each):
+
+  | Keys alone | Right | A key of play missing | A key not for play played |
+  |---|---|---|---|
+  | Brain 2's reading | 23 | 10 | 7 |
+  | Brain 4: brain 2's reading and what the model adds | 28 | 2 | 7, none that brain 2 does not also play |
+
+  The model's own answer was wholly right, mouse included, in 33 of the 37. It called the mouse focus-only in two
+  texts where it plays, so that answer alone must never put the mouse down. A first wording of the question made it
+  give arrow keys for a text that names only WASD (32 of 37); the wording was changed and the brain now takes arrow
+  keys only if the text names them.
+- **Tests:** `test_controls`, `test_thinker`, `test_watchers` passed. 13 mistakes planted, one at a time: 12 caught, and
+  a case was added that catches the thirteenth.
+- **Review from the files alone, by a reviewer who had seen none of it: "fix first".**
+  - **Holds:** brain 2 is unchanged. The reading of the brief takes nothing away and adds no key to avoid, in 40,000
+    random texts. Old answers do not reach a new game or round.
+  - **Does not hold: that nothing is done in a running game that restarts or pauses it.** A screen that the model
+    keeps calling "over" is restarted every few seconds, because a game where little moves, or one that waits for
+    the player, looks like a page that stands. A restart made on the model's word is written into the library's
+    record of the round and played again in later rounds. A starting key is tapped twice. A pause or restart key that
+    neither reading of the brief names is pressed if the model calls it a move of play.
+  - **Smaller, each checked in the code and real:** a glyph such as an arrow sign, given back by the model, became
+    a key the contest refuses. The mouse could be put down with only a mute key left. A question the server answers
+    slowly was not counted as a failure once the round had ended.
+  - **One finding Claude first took to be wrong, and it was right:** that a key and a button stay held when the
+    library begins afresh in the middle of play and then only watches. The contest's input code keeps a finished
+    program's last state until the next program, for some seconds, and a skip is no program. Claude had read half a
+    line of that code. The next review found the same thing again.
+- **This is the second design in which acting on the model's word about a screen broke the same promise,** so it was
+  not patched again. It is the body that knows when a game has stopped, and the brain is only called while the body
+  believes the game runs: an input that starts a game belongs there. That is a change to the body, and Owen's to choose.
+
 ## 2026-12-28: Brain 4's second stage on the building half: two zeros now score, and four reviews say "fix first"
 
 **For building, not a comparison.** One run of 4 minutes a game, default seed, one at a time on 8 cores, with the

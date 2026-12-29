@@ -1,4 +1,4 @@
-"""Entry point: the shared body with the first stage of brain 4."""
+"""Entry point: the shared body with brain 4."""
 import sys
 from pathlib import Path
 
