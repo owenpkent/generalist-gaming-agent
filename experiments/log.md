@@ -2,6 +2,72 @@
 
 Newest first. Replays and raw runs stay on the machine that made them (`runs/` is gitignored).
 
+## 2026-12-28: The first submission scored 0.041 on the public board
+
+Brain 2 from commit `0dcb24a`, no model (D35). Kaggle shows the run as "Succeeded" with a public score of 0.041.
+Read at about 21:10; at 19:30, six and a half hours after it was sent, it was still running.
+
+- **Against what was written before it** (two entries further down): expected about 0.10, between 0.05 and 0.15.
+  Wrong: it is under the range. It is above 0.03, the line under which the number was to be taken as a fault, so by
+  that rule it stands as weak play. It is close to that line.
+- **Why the guess was too high,** as far as one number can say: it took the unknown games to be worth about what
+  the sample games are worth here. 0.041 is 0.66 points over 16 games. The three sample games with a reader gave
+  0.35 together here. If they gave that on Kaggle too, the other 13 games gave 0.30 together, or 0.023 each. Whether
+  they did is not known: Kaggle shows one average, not the games.
+- **Not checked:** the log of the scored run on Kaggle, whether it gives values game by game, and whether the games
+  ran at full speed there (the open question in the entry on sending it).
+- **What follows from rules written earlier:** the go/no-go asks the best later version for 0.05 above this, so
+  0.091 ([PLAN.md](../PLAN.md)). One participant reported 0.02 for an entry with no model.
+- **One score, one run.** The same notebook sent again typically moves by 0.001 to 0.01 (the contest's Data page).
+
+## 2026-12-28: Where the saved runs lose time: less in menus than in play that is none
+
+**From the records of runs already made. No game was played.** Owen chose getting out of menus and game overs as
+the next work, so the saved runs were read first for where time is lost. Every run of 2 minutes or more that ended
+"ok" was used: the four sample games (brains 2, 3 and 4; up to 12 runs a game and brain, 2 and 10 minutes) and the
+six building games of the pack (1 to 5 runs of 4 minutes). Counted by a helper with a script of its own, and not
+recounted, except for the lines marked "looked at" below. The sample-game averages mix versions of the body.
+
+| Game | Brain | Runs | Decisions spent starting | Stops in 10 min | Until play again, median and longest | Play in which the score stood still for 60 s |
+|---|---|---|---|---|---|---|
+| Asteroid Capitalist | 2 | 9 | 2% | 7 | 0.8 s, 5 s | 0% |
+| Blarglike | 2 | 12 | 7% | 29 | 1.6 s, 5 s | 4% |
+| Cavebots | 2 | 6 | 2% | 4 | 0.8 s, 7 s | no reader |
+| Off Line | 2 | 9 | 9% | 54 | 0.8 s, 7 s | 0% |
+| Off Line | 4 | 4 | 15% | 75 | 0.8 s, 6 s | 1% |
+| `black_hole_square` | 2 and 4 | 1 and 4 | 1% | 0 | none | 100% |
+| `canvas_td` | 2 | 1 | 22% | 23 | 6.4 s, 7 s | 100% |
+| `canvas_td` | 4 | 3 | 12% | 8 | 6.4 s, 7 s | 35% |
+| `g2048` | 2 | 1 | 4% | 5 | 1.6 s, 2 s | 1% |
+| `progress_knight` | 2 | 1 | 3% | 0 | none | 2% |
+| `radius_raid` | 2 | 1 | 3% | 3 | 4.8 s, 5 s | 0% |
+| `zero_volt_x` | 2 | 1 | 6% | 5 | 5.2 s, 7 s | 100% |
+
+- **Where the body knows it is not playing, little is lost:** 1 to 9% of the decisions in nine of the twelve rows,
+  and play is back in a second or two.
+- **The larger loss is time the body takes for play.** Four kinds, each seen in one game:
+  - **The button is out of reach.** `canvas_td`, brain 2 (looked at): 261 of 1,199 decisions spent starting, and
+    all 47 clicks made while starting are at x = 800 of 1,600. The last picture shows the game in the top left
+    quarter of the window, about 800 by 560, with "Game over! You scored 0" and a small "Play again" link at about
+    (45, 541). The middle of the window is the right edge of the game. Enemies still move, so the screen is never
+    still. Our reader says game over for 185 of the 240 s, and for 158 of those the body believed it was playing.
+  - **The screen asks for something the body never does.** `black_hole_square` (looked at): the body is "started
+    by Space" after 8 decisions and then plays for 1,191 on a page that says "Swipe left to start".
+  - **A game over is noticed late.** Off Line, brain 2: about 73% of the time our reader says the game is over
+    (405 of 558 s) has passed before the body notices. Space then restarts it every time, 356 times of 356.
+  - **False alarms.** Blarglike, brain 2: 109 of 207 stops are a start screen that was none, and they cost 177 of
+    the 298 s lost.
+- **`zero_volt_x` at 100% is not a menu:** the game runs, and brain 2 has no key to fire with. Brain 4's reading
+  mends that (the entry on the owed check, below).
+- **What it means for the work:** two kinds of mending. Reach needs no model: find where the game is in the
+  window, and click what is drawn when the middle does nothing. Seeing needs one: telling a game over from play
+  while things still move, and reading what a screen asks for. The second is the kind of thing that failed review
+  three times today when a brain did it on a model's word (D38).
+- **Not decided:** which comes first. That is Owen's choice, since the body is shared with brain 2.
+- **What it cannot show:** how often each kind happens in the hidden games. Three of the four kinds rest on one
+  game each, and the pack rows on 1 to 5 runs of 4 minutes. The last column is a rough sign only: in a 2-minute run
+  the final minute inflates it.
+
 ## 2026-12-28: The comparison on the reserved half is written and not run: Owen's choice
 
 Owen chose this in the evening, with the entry below and its four reviews before him: push what is written, and

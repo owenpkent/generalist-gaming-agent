@@ -64,7 +64,13 @@ overturn.
 - **What is left open, for Owen:**
   - **Getting out of a menu or a game over with the model's help,** through the body (his second point). That
     changes the body, which brain 2 shares, so it needs its own decision and its own tests. Owen chose it as the
-    next work on 2026-12-28, ahead of running the comparison below. How it is built is not decided yet.
+    next work on 2026-12-28, ahead of running the comparison below. How it is built is not decided yet. The saved
+    runs were read for it first ([log](experiments/log.md)): where the body knows it is not playing it loses 1 to 9%
+    of its decisions, and the larger loss is play that is none. One game has its button out of reach of clicks down
+    the middle, one asks for a swipe, one game over is noticed late, one has false alarms. Reach needs no model,
+    seeing does. **A default, Claude's, not built yet:** whatever changes in the body goes behind a switch that
+    brain 2 leaves off, with a test that brain 2's decisions stay the same, so that what was submitted stays the
+    thing later brains are compared with. That costs two paths through the body to keep tested.
   - **Whether to trust the model's list of keys to avoid enough to take keys away.** Brain 2 presses Escape in play
     in three of the 22 briefs here, and the model names it as a key to avoid in each. Taking a key away on the
     model's word would undo the rule above, so it is not done.
@@ -155,6 +161,9 @@ overturn.
   - Brain 4 needs a model too large for our card, so Kaggle has to be learned in any case.
 - **What it costs:** a low score on the public board under Owen's name (about 0.1 expected), and the forum question
   that stood under Open had to be settled first.
+- **The score: 0.041** (public board, read 2026-12-28 in the evening, one run). Under the 0.05 to 0.15 that was
+  expected, above the 0.03 under which it was to be read as a fault ([log](experiments/log.md)). The go/no-go
+  therefore asks later versions for 0.091.
 - **The forum question is settled** (2026-12-28): the rules page says "It's okay to share code if made available to all
   Participants on the forums", so the repo was posted there before the submission
   ([topic 773819](https://www.kaggle.com/competitions/generalist-gaming-agent/discussion/773819)). Owen asked Claude to

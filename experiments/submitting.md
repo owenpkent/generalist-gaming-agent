@@ -30,7 +30,8 @@ One submission a day, and a run that fails still uses it up. Pushing and submitt
 6. **The version's Output tab: click `submission.parquet` in the file list, then "Submit to Competition".** With
    another file selected, the dialog says it cannot find the output file. Add a description with the commit, then Submit.
 7. **The contest's Submissions tab** shows the run and, later, the score. Kaggle runs the notebook again by itself and
-   plays all 32 games into it. The contest's Data page says about 6 hours.
+   plays all 32 games into it. The contest's Data page says about 6 hours. The first one took between six and a half
+   and eight and a quarter hours.
 
 ## After
 
