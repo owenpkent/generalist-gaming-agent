@@ -33,8 +33,8 @@ more patches. The design and the rule are Claude's. No screen of the five games 
   - **Worse:** the texts in which brain 4 plays a key that is not for play and that brain 2 leaves alone. Only 5 of
     the 40 can show that: in the others no such key is named, brain 2 presses it itself, or it is Escape, which
     brain 4 never adds. A reader who plays every key named is worse in all 5.
-  - **The bar:** at least half of the lacking texts mended, so 8 of 16, and at most 1 text worse. The set is fresh
-    once: after this it has been seen.
+  - **The bar:** at least half of the lacking texts mended, so 8 of 16, and at most 1 text worse. (With fewer than
+    4 lacking texts nothing would be shown; there are 16.) The set is fresh once: after this it has been seen.
   - **What the bar decides:** met, the reading stays as it is built. Not met, it goes back to building, and a
     version prepared for Kaggle carries the first stage alone. The table of the games does not depend on it.
   - **What it does not test:** the rule fitted to `canvas_cruiser`. One fresh text is of that kind, a snake game
@@ -91,8 +91,8 @@ more patches. The design and the rule are Claude's. No screen of the five games 
   to a stop is such a run.
 - **How often luck passes line 1:** with two equal brains whose values never tie, at most about 1 time in 13
   (0.078: a game says "higher" 1 time in 8 and "lower" 1 time in 8). With two games not new, as predicted below,
-  about 1 time in 35. If one game that is new is truly higher, a second joins it by luck about 1 time in 6, with
-  none lower: two games is a low bar, and the result says how many there were.
+  about 1 time in 35. If then one game that is new is truly higher, a second joins it by luck about 1 time in 6,
+  with none lower: two games is a low bar, and the result says how many there were.
 - **Reported with the result, whatever the line** (D9): the share of decisions made in play, for each brain and
   game, the keys each reading added, errors and speeds. A reviewer who did not write this recounts the table from
   the run files before the result is relied on.
