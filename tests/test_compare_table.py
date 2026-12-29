@@ -90,7 +90,8 @@ def games():
         three("lost_start", ((0, None), (-1, None), (7, None)))
         three("never", ((None, None),) * 3)                               # neither got anywhere: a tie
         three("slow_alike", ((0, 3),) * 3, speeds=((0.91, 0.93), (1.0, 0.97), (0.85, 0.88)))
-        three("apart", ((0, 3),) * 3, speeds=((1.0, 0.96), (0.96, 1.0), (1.0, 1.0)))
+        three("apart", ((0, 3),) * 3, speeds=((1.0, 0.86), (0.86, 1.0), (1.0, 1.0)))      # the play made one run slower
+        pair(34, "up", 9, 0), pair(34, "level", 0, 9)                     # a seed that was not to be played
         three("crawl", ((0, 3),) * 3, speeds=((0.84, 0.86), (0.86, 0.84), (0.86, 0.86)))
         three("failed_a", ((0, 3),) * 3, status=(("ok", "ok"), ("ok", "ok"), ("error", "ok")))
         three("failed_b", ((0, 3),) * 3, status=(("ok", "ok"), ("ok", "action_error"), ("ok", "error")))
@@ -110,7 +111,7 @@ def games():
         pairs = collect("pk", brains, root)
         reason = lambda seed, game, heard=True: why(pairs[seed, game], brains, heard)
         assert reason(31, "up") is None and reason(32, "slow_alike") is None and reason(31, "never") is None
-        assert reason(31, "apart") == reason(32, "apart") == "speeds apart" and reason(33, "apart") is None
+        assert reason(31, "apart") is None and reason(32, "apart") is None             # speeds apart are no reason
         assert reason(31, "crawl") == "skills under 0.85" and reason(32, "crawl") == "watchers under 0.85"
         assert reason(33, "failed_a") == "skills error" and reason(32, "failed_b") == "watchers action_error"
         assert reason(32, "unheard") == "watchers no reading" and reason(32, "unheard", False) is None
@@ -120,17 +121,18 @@ def games():
         assert pairs[31, "up"]["watchers"]["heard"] == 1 and pairs[31, "up"]["skills"]["heard"] is None
 
         found = per_game(pairs, brains, names, heard=True)
-        assert found["up"] == [(0, 10), (0, 1), (5, 6)] and found["started"][0] == (None, 0), found
-        assert [len(found[g]) for g in names] == [3, 3, 3, 3, 3, 3, 3, 3, 3, 1, 1, 2, 1, 2, 2, 2, 3, 3, 1, 0], found
+        assert found["up"] == [(0, 10), (0, 1), (5, 6), (9, 0)] and found["started"][0] == (None, 0), found
+        found = per_game({k: p for k, p in pairs.items() if k[0] != 34}, brains, names, heard=True)
+        assert [len(found[g]) for g in names] == [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1, 2, 1, 2, 2, 2, 3, 3, 1, 0], found
         assert len(per_game(pairs, brains, names)["unheard"]) == 3        # without --heard it is not asked for
         line, said = verdict_games(found)
         assert said == dict.fromkeys(names) | {"up": "higher", "level": "same", "down": "lower", "mixed": "same",
                                                "fraction": "higher", "started": "higher", "lost_start": "lower",
-                                               "never": "same", "slow_alike": "higher", "keys": "higher",
-                                               "seen_plain": "higher"}, said
-        assert line == 3                                                  # six higher, and two lower
-        assert again_list(pairs, brains, keys("up", "apart", "unheard", "unplayed"), True) == [
-            (31, "apart"), (32, "apart"), (32, "unheard"), (31, "unplayed"), (32, "unplayed"), (33, "unplayed")]
+                                               "never": "same", "slow_alike": "higher", "apart": "higher",
+                                               "keys": "higher", "seen_plain": "higher"}, said
+        assert line == 3                                                  # seven higher, and two lower
+        assert again_list(pairs, brains, keys("up", "crawl", "unheard", "unplayed"), True) == [
+            (31, "crawl"), (32, "crawl"), (32, "unheard"), (31, "unplayed"), (32, "unplayed"), (33, "unplayed")]
         assert again_list(pairs, brains, keys("up", "unheard")) == []
         assert failures(pairs, "watchers", keys("failed_b")) == 2 and failures(pairs, "skills", keys("failed_a")) == 1
         assert failures(pairs, "watchers", keys("up", "failed_a")) == 0 and failures(pairs, "watchers", keys("gone_b")) == 1
@@ -150,14 +152,14 @@ def games():
         assert out[-5].split()[:3] == ["fraction", "higher", "0.052/0.183"], out[-5]
         assert out[-4].split()[:4] == ["started", "higher", "none/0", "none/0"], out[-4]
         assert out[-3].split()[:3] == ["unheard", "not", "counted"], out
-        assert sum("watchers heard at 1" in row for row in out) == 52, out               # every run but three
+        assert sum("watchers heard at 1" in row for row in out) == 54, out               # every run but three
         assert [row.split()[:2] for row in out if "DOES NOT COUNT" in row] == [["unheard", "32"]], out
         assert any(row.endswith("DOES NOT COUNT: watchers no reading") for row in out) and "skills slow" not in "".join(out), out
         assert any(row.split()[:4] == ["fraction", "31", "0.052", "0.5000"] and "0.183" in row for row in out), out
         out = printed("--games", "up level fraction started unheard")
         assert out[-1] == "the rule's line: 1" and out[-2].endswith("higher in 4 games, lower in 0, of 5 counted"), out
-        assert printed("--games", "up apart unheard unplayed", "--heard", "--replay") == [
-            "31 apart", "32 apart", "32 unheard", "31 unplayed", "32 unplayed", "33 unplayed"]
+        assert printed("--games", "up crawl unheard unplayed", "--heard", "--replay") == [
+            "31 crawl", "32 crawl", "32 unheard", "31 unplayed", "32 unplayed", "33 unplayed"]
         assert printed("--games", "up level", "--heard", "--replay") == []
         out = printed("--games", "up level fraction started unheard", "--heard", "--again", "pk2")
         assert out[-1] == "the rule's line: 1" and out[-2].endswith("higher in 4 games, lower in 0, of 5 counted"), out
@@ -177,10 +179,10 @@ def games():
         out = printed("--games", "keys up level never mixed", "--heard", "--seen", "keys level")
         assert out[-1] == "the rule's line: 3" and out[-2].endswith("(keys): higher there does not count for line 1"), out
         assert out[-8].split()[-7:] == ["added", "x", "z", "its", "brief", "was", "seen"] and "seen" not in out[-6], out
-        out = printed("--games", "keys up level never mixed", "--heard", "--seen", "keys level", "--reading-holds")
-        assert out[-1] == "the rule's line: 1" and out[-2].endswith("it met its bar on fresh texts, so they count"), out
+        out = printed("--games", "keys up level never mixed", "--heard")                 # the same games, none of them seen
+        assert out[-1] == "the rule's line: 1" and "built with" not in out[-2], out
         out = printed("--games", "seen_plain up level never mixed", "--heard", "--seen", "seen_plain")
-        assert out[-1] == "the rule's line: 1" and "bar" not in out[-2], out             # seen, but the reading added nothing
+        assert out[-1] == "the rule's line: 1" and "built with" not in out[-2], out      # seen, but the reading added nothing
         assert printed()[-1] == "the rule's line: none, too few whole seeds"                # the other rule, without --games
         try:
             printed("--games", "up level", seeds=())
@@ -189,7 +191,7 @@ def games():
             pass
 
     up, down, level, short = [(0, 1)] * 3, [(1, 0)] * 3, [(1, 1)] * 3, [(0, 1)] * 2
-    line = lambda *rows, failed=False, unproven=(): verdict_games(dict(enumerate(rows)), failed, unproven)[0]
+    line = lambda *rows, failed=False, seen=(): verdict_games(dict(enumerate(rows)), failed, seen)[0]
     assert line(up, up, level, level, level) == 1 and line(up, up, up, up, up) == 1
     assert line(up, level, level, level, level) == 3 and line(down, level, level, level, level) == 3   # one game is not enough
     assert line(up, up, down, level, level) == 3 and line(down, down, up, level, level) == 3
@@ -199,10 +201,10 @@ def games():
     assert line(up, up, short, short, short) == 0                         # two higher, of two counted: nothing said
     assert line(up, up, level, level, level, failed=True) == 3            # a brain that failed is not put forward
     assert line(down, down, level, level, level, failed=True) == 2 and line(up, up, short, short, failed=True) == 0
-    assert line(up, up, level, level, level, unproven={1}) == 3 and line(up, up, up, level, level, unproven={1}) == 1
-    assert line(up, up, level, level, unproven={0, 1}) == 3 and line(up, up, level, level, unproven={3}) == 1
-    assert line(down, down, level, level, unproven={0, 1}) == 2           # lower counts wherever it is
-    assert line(down, down, up, level, level, unproven={2}) == 3          # and a higher that does not count still is no lower
+    assert line(up, up, level, level, level, seen={1}) == 3 and line(up, up, up, level, level, seen={1}) == 1
+    assert line(up, up, level, level, seen={0, 1}) == 3 and line(up, up, level, level, seen={3}) == 1
+    assert line(down, down, level, level, seen={0, 1}) == 2               # lower counts wherever it is
+    assert line(down, down, up, level, level, seen={2}) == 3              # and a higher that does not count still is no lower
 
 
 if __name__ == "__main__":

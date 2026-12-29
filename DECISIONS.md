@@ -77,6 +77,9 @@ overturn.
   that a review found. The games are unplayed, but for the reading those briefs are no longer new. So whether the
   reading holds on texts it was not built with is asked apart, on 40 fresh texts written by a model that saw none
   of this code ([experiments/briefs_fresh.json](experiments/briefs_fresh.json)), against a bar written beforehand.
+  And a game whose brief was seen, and to which the reading adds a key, cannot count in brain 4's favour. Whether
+  the reading earns points in a game that is new to it can then not be shown here at all: that needs games nobody
+  here has seen, or Kaggle.
 - **The record of a run now says what the reading did:** the keys it added to brain 2's, and whether the model's
   answer could be read at all. Play is unchanged by that.
 - **Brain 2 and the body are not touched.** `parse` gives the same reading as before for every text.

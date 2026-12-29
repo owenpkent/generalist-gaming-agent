@@ -1,6 +1,6 @@
 """compare_table.py NAME AGENT_A AGENT_B [--again NAME2] [--minutes N]: the runs of compare.sh side by side.
 compare_table.py NAME AGENT_A AGENT_B --games "G1 G2 ..." --seeds "S1 S2 ..." [--heard] [--seen "G1 ..."]
-                 [--reading-holds] [--again NAME2] [--replay]: the same for games that each speak for themselves.
+                 [--again NAME2] [--replay]: the same for games that each speak for themselves.
 
 Only GAMES count; any other game (Cavebots has no reader) is shown. `free` is the share of the play in which brain 3 gave
 the game to free play, and `reads` how many numbers its model read: with none, no model answered and brain 3 was brain 2.
@@ -10,11 +10,11 @@ pairs take the place of the same pairs in the first. The last line is the rule i
 --games names games whose values cannot be averaged, as in the practice pack, where the references are guesses (D37).
 Each game then speaks for itself, from its raw values, and the last line is the rule in experiments/log.md
 (2026-12-28, brain 4 against brain 2). There a pair counts only when everything it needs is shown (`why`), and the
-table says of every other pair what is missing. --seeds names the seeds that were to be played, so that a pair never
-played is missed. --heard: B's run needs a reading of its model that could be used. --again: only a pair that did not
-count is replaced, and --replay prints those pairs, one "seed game" a line, for scripts/compare_games.sh. --seen names
-the games whose briefs B's reading was built with: where the reading added a key in one of them, "higher" counts for
-line 1 only with --reading-holds, which compare_games.sh gives when scripts/brief_test.py met its bar on fresh texts.
+table says of every other pair what is missing. --seeds names the seeds that were to be played: a pair never played
+is missed, and any other seed is left out. --heard: B's run needs a reading of its model that could be used. --again:
+only a pair that did not count is replaced, and --replay prints those pairs, one "seed game" a line, for
+scripts/compare_games.sh. --seen names the games whose briefs B's reading was built with: where the reading added a
+key in one of them, the game is not new to B, and "higher" there does not count for line 1.
 """
 import argparse
 import json
@@ -30,8 +30,7 @@ FREE_LITTLE = 0.05         # free play under this share in every counted game: t
 SEEDS_GAME = 3             # --games: a game says higher or lower only with this many counted seeds, all of them alike
 GAMES_MIN = 4              # --games: with fewer games counted nothing is said
 GAMES_NEED = 2             # --games: so many games one way, and none the other
-SPEED_APART = 0.03         # --games: a pair counts when its two runs were this close in speed,
-SPEED_LEAST = 0.85         #          and neither was slower than this
+SPEED_LEAST = 0.85         # --games: a pair counts when neither run was slower than this
 
 
 def load(folder, game):
@@ -119,8 +118,9 @@ def num(value):
 
 def why(pair, agents, heard=False):
     """Why a pair does not count, or None if it does. It counts when both runs are there and ended "ok", neither too
-    slow, at nearly the same speed, and, with `heard`, B had a reading of its model that could be used. MIN_SPEED is
-    not asked for: some pack games stay under it here for every brain."""
+    slow, and, with `heard`, B had a reading of its model that could be used. MIN_SPEED is not asked for: some pack
+    games stay under it here for every brain. Nor that the two speeds be alike: played one after the other on the same
+    cores, a difference comes from the play, and leaving such pairs out would leave out the pairs that differ."""
     for a in agents:
         r = pair.get(a)
         if not r:
@@ -129,8 +129,6 @@ def why(pair, agents, heard=False):
             return f"{a} {r['status']}"
         if r["speed"] < SPEED_LEAST:
             return f"{a} under {SPEED_LEAST}"
-    if round(abs(pair[agents[0]]["speed"] - pair[agents[1]]["speed"]), 4) > SPEED_APART:
-        return "speeds apart"
     if heard and pair[agents[1]]["heard"] is None:
         return f"{agents[1]} {'answer not read' if pair[agents[1]]['unread'] else 'no reading'}"
     return None
@@ -158,27 +156,28 @@ def fitted(pairs, agent, games, seen):
     return {g for g in games if g in seen and any(p[agent] and p[agent]["added"] for (_, game), p in pairs.items() if game == g)}
 
 
-def verdict_games(found, failed=False, unproven=()):
+def verdict_games(found, failed=False, seen=()):
     """The rule's line for --games, and what each game says of B: "higher" or "lower" (on every counted seed), "same",
     or None with too few counted seeds. 1: B is higher in GAMES_NEED games and lower in none. 2: the reverse.
     3: no difference shown. 0: too few games counted to say anything. A B with a failed run cannot have line 1, and
-    "higher" in a game of `unproven` does not count towards it, though it still stands against line 2."""
+    "higher" in a game of `seen` does not count towards it, though it still stands against line 2."""
     said = {game: None if len(rows) < SEEDS_GAME else "higher" if all(rank(b) > rank(a) for a, b in rows)
             else "lower" if all(rank(b) < rank(a) for a, b in rows) else "same" for game, rows in found.items()}
     if sum(v is not None for v in said.values()) < GAMES_MIN:
         return 0, said
     up, down = (sum(v == way for v in said.values()) for way in ("higher", "lower"))
-    shown = sum(v == "higher" and game not in unproven for game, v in said.items())
+    shown = sum(v == "higher" and game not in seen for game, v in said.items())
     line = 1 if shown >= GAMES_NEED and not down else 2 if down >= GAMES_NEED and not up else 3
     return (3 if line == 1 and failed else line), said
 
 
-def show_games(pairs, agents, games, keys, heard=False, seen=(), holds=False):
-    """The part of the table that --games adds."""
+def show_games(pairs, agents, games, keys, heard=False, seen=()):
+    """The part of the table that --games adds. Only the pairs of `keys` are looked at."""
+    pairs = {k: pairs[k] for k in keys if k in pairs}
     found = per_game(pairs, agents, games, heard)
     failed = failures(pairs, agents[1], keys)
     fit = fitted(pairs, agents[1], games, seen)
-    line, said = verdict_games(found, bool(failed), () if holds else fit)
+    line, said = verdict_games(found, bool(failed), fit)
     print(f"\nraw values of the pairs that count, {agents[0]}/{agents[1]}, and the share of decisions made in play")
     for game in games:
         runs = [p for (_, g), p in sorted(pairs.items()) if g == game]
@@ -191,7 +190,7 @@ def show_games(pairs, agents, games, keys, heard=False, seen=(), holds=False):
           f"lower in {sum(v == 'lower' for v in said.values())}, of {sum(v is not None for v in said.values())} counted")
     if fit:
         print(f"the reading added keys in games whose briefs it was built with ({' '.join(sorted(fit))}): "
-              + ("it met its bar on fresh texts, so they count" if holds else "higher there does not count for line 1"))
+              "higher there does not count for line 1")
     if failed:
         print(f"{agents[1]} is not shown to have ended ok in {failed} runs: line 1 is not taken while that stands")
     print(f"the rule's line: {line or 'none, too few games counted'}")
@@ -207,7 +206,6 @@ def main(argv=None, runs=RUNS):
     ap.add_argument("--seeds", help="with --games: the seeds that were to be played")
     ap.add_argument("--heard", action="store_true", help="with --games: B's run counts only with its model's reading")
     ap.add_argument("--seen", default="", help="with --games: the games whose briefs B's reading was built with")
-    ap.add_argument("--reading-holds", action="store_true", help="with --seen: the reading met its bar on fresh texts")
     ap.add_argument("--replay", action="store_true", help="with --games: print only the pairs to play again")
     args = ap.parse_args(argv)
     agents = (args.a, args.b)
@@ -249,7 +247,7 @@ def main(argv=None, runs=RUNS):
                 print(f"{game:<21}{seed:>5}  DOES NOT COUNT: never played")
         if left:
             print("played again though the first pair counted, and left out: " + ", ".join(f"{g} {s}" for s, g in left))
-        return show_games(pairs, agents, games, keys, args.heard, args.seen.split(), args.reading_holds)
+        return show_games(pairs, agents, games, keys, args.heard, args.seen.split())
     seeds = per_seed(pairs, agents)
     print(f"\naverage score over the games with a reader\n{'seed':>5}" + "".join(f"{a:>12}" for a in agents))
     for seed, (a, b) in seeds.items():

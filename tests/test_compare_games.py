@@ -23,6 +23,7 @@ PLAYER = r'''
 import json, os, sys
 from pathlib import Path
 name, minutes, seed, game, a, b = sys.argv[1:7]
+assert os.environ.get("SOLO") == "1", "two games would be played at once"
 for agent in (a, b):
     top = Path(os.environ["STUB_RUNS"]) / f"{name}_s{seed}_{game}_{agent}"
     if top.exists():                                    # as run_local.sh does: a run that is there is not played again
@@ -100,7 +101,7 @@ def main():
             table = (RUNS / f"{name}_table.txt").read_text().splitlines()
             assert table == out[-len(table) - 1:-1], "the table that is kept is not the one that was printed"
             assert table[-1] == "the rule's line: 1" and "higher in 4 games, lower in 0, of 4 counted" in table[-3], table[-4:]
-            assert table[-2].endswith("so they count" if met else "does not count for line 1"), table[-2]
+            assert table[-2].endswith("(alpha): higher there does not count for line 1"), table[-2]
             assert sum("played again" in row for row in table) == 2 and not any("DOES NOT COUNT" in row for row in table), table
 
             asked, before = len(Model.asked), played()                    # the same command once more: nothing is played twice
@@ -119,13 +120,20 @@ def main():
             assert done.returncode == 1 and "does not end with the bar" in done.stdout and played() == before, done.stdout
             done = start(name + "h", seen="", model="missing")                        # a server without the model
             assert done.returncode == 1 and "the model does not answer" in done.stdout and played() == before, done.stdout
-            for run, last, said in ((name + "f", "the bar: met (made up)", "so they count"),      # the kept answer decides
-                                    (name + "g", "the bar: not met (made up)", "does not count for line 1")):
-                (RUNS / f"{run}_briefs.txt").write_text(f"40 texts.\n{last}\n")
-                done = start(run, games="alpha beta gamma")
+            for run, last in ((name + "f", "the bar: met (made up)"), (name + "g", "the bar: not met (made up)")):
+                (RUNS / f"{run}_briefs.txt").write_text(f"40 texts.\n{last}\n")        # a kept answer is not asked for again,
+                done = start(run, games="alpha beta gamma")                             # and the table is the same either way
                 table = (RUNS / f"{run}_table.txt").read_text().splitlines()
-                assert done.returncode == 0 and table[-2].endswith(said), (done.stdout[-400:], table[-3:])
+                assert done.returncode == 0 and f"fresh texts, {last}" in done.stdout, done.stdout[-400:]
+                assert table[-2].endswith("(alpha): higher there does not count for line 1"), table[-3:]
             before = played()
+            game = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)", "gga.runner"])   # a game still running
+            try:
+                done = start(name + "i", seen="")
+                assert done.returncode == 1 and "a game is still running" in done.stdout and played() == before, done.stdout
+            finally:
+                game.kill()
+                game.wait()
             done = start(name + "e", seen="", games="alpha beta")                     # no seventh word: no fresh texts
             assert done.returncode == 0 and not (RUNS / f"{name}e_briefs.txt").exists(), done.stdout[-600:]
             assert done.stdout.splitlines()[-2] == "the rule's line: none, too few games counted", done.stdout[-300:]

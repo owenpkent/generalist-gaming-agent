@@ -3,6 +3,7 @@ import contextlib
 import io
 import json
 import sys
+import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
@@ -56,7 +57,7 @@ def main():
     assert bar([yes, yes, no, no] + [fine] * 6) == (True, 4, 2, 0)       # half of four mended
     assert bar([yes, no, no, no] + [fine] * 6)[0] is False               # a quarter is too few
     assert bar([yes, yes, yes] + [fine] * 6)[0] is False                 # three texts lacking: nothing is shown
-    assert bar([yes] * 4 + [bad] * 2) == (True, 4, 4, 2) and bar([yes] * 4 + [bad] * 3)[0] is False
+    assert bar([yes] * 4 + [bad]) == (True, 4, 4, 1) and bar([yes] * 4 + [bad] * 2)[0] is False
     assert bar([fine] * 10) == (False, 0, 0, 0)
 
     # The file of fresh texts as it stands: its form, and that the marking runs over all of it with made-up answers.
@@ -68,16 +69,40 @@ def main():
     for c in cases:
         assert all(k in known or len(k) == 1 and k == k.lower() for k in c["need"] + c["never"] + flat(c["either"])), c
         assert not set(c["need"]) & set(c["never"]) and c["mouse"] in ("play", "focus", "none"), c
-    answers = iter([says(ARROWS, ["z"])] * 20 + [None] * 20)
-    brief_test.ask, real = (lambda *asked: next(answers) or json.loads("not JSON")), brief_test.ask
-    try:
-        out = io.StringIO()
-        with contextlib.redirect_stdout(out):
-            met = fresh("no host", "no model", path)
-    finally:
-        brief_test.ask = real
-    last = out.getvalue().splitlines()[-1]
-    assert last.startswith("the bar: met" if met else "the bar: not met") and "40 texts." in out.getvalue(), last
+    # What the entry in experiments/log.md says of this set, with no model: 16 texts lacking, 5 that can show "worse".
+    marks = [judge(c["text"], c["need"], c["either"], c["never"], None) for c in cases]
+    assert bar(marks) == (False, 16, 0, 0) and sum(m["open"] for m in marks) == 5, (bar(marks), sum(m["open"] for m in marks))
+    open_text = next(c for c, m in zip(cases, marks) if m["open"])
+    assert judge(open_text["text"], open_text["need"], open_text["either"], open_text["never"],
+                 says([], open_text["never"]))["worse"]
+
+    def told(answer, path=path, cases=cases):           # the whole file, with a made-up model
+        texts = {c["text"]: c for c in cases}
+        brief_test.ask, real = (lambda host, model, text: answer(texts[text])), brief_test.ask
+        try:
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                met = fresh("no host", "no model", path)
+        finally:
+            brief_test.ask = real
+        return met, out.getvalue().splitlines()
+
+    first = lambda c: [k for sets in ([c["either"]] if c["either"] and isinstance(c["either"][0][0], str) else c["either"])
+                       for k in sets[0]]
+    met, out = told(lambda c: says([], c["need"] + first(c), c["never"]))               # a reader who gets it all right
+    assert met and out[-1].startswith("the bar: met") and "of the 5 texts where that can happen" in out[-2], out[-2:]
+    mended = int(out[-2].split("has them all in ")[1].split()[0])
+    assert 8 <= mended <= 16 and "leaves alone in 0," in out[-2], out[-2]
+    met, out = told(lambda c: says([], c["need"] + first(c) + c["never"]))              # one who plays every key named
+    assert not met and out[-1].startswith("the bar: not met") and "leaves alone in 5," in out[-2], out[-2:]
+    assert mended == 16, mended                                                         # the bar can be met in full
+    with tempfile.TemporaryDirectory() as tmp:          # a set to move with is asked for, where a text offers two
+        one = [{"genre": "made up", "text": "Z fires.", "need": ["z"], "either": [WASD, ARROWS], "never": [], "mouse": "none"}]
+        (Path(tmp) / "one.json").write_text(json.dumps(one), encoding="utf-8")
+        met, out = told(lambda c: says([], ["z"]), Path(tmp) / "one.json", one)
+        assert not met and "lacks a key of play in 1; brain 4 with this model has them all in 0 of" in out[-2], out[-2:]
+    met, out = told(lambda c: json.loads("not JSON"))                                   # one whose answers cannot be read
+    assert not met and "has them all in 0 of" in out[-2] and "Brain 2 lacks a key of play in 16;" in out[-2], out[-2:]
     print("ok")
 
 

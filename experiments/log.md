@@ -19,7 +19,7 @@ more patches. The design and the rule are Claude's. No screen of the five games 
   `puttlab` are new to both. The split's own entry says of the briefs "nothing was tuned on that": true when it was
   written, and no longer true for the reading.
 - **So there are two questions, and each gets its own test.**
-  1. Does brain 4 as it is on main, both stages, reach higher values than brain 2 in these five games?
+  1. Does brain 4 as it is on main, both stages, reach higher values than brain 2 in games that are new to it?
   2. Does the model's reading hold on texts it was not built with? The five games cannot say: in the two where the
      reading is expected to add keys, the brief was seen.
 - **The fresh texts, for the second question.** 40 controls texts in
@@ -28,15 +28,25 @@ more patches. The design and the rule are Claude's. No screen of the five games 
   examples of the form, and none of its markings was changed. `scripts/brief_test.py --texts` puts each text to the
   model as brain 4 does, and counts three things:
   - **Lacking:** the texts in which brain 2's own reading has not every key of play. That needs no model: 16 of 40.
-  - **Mended:** of those, the texts in which brain 4 then has every key.
-  - **Worse:** the texts in which brain 4 plays a key that is not for play and that brain 2 leaves alone.
-  - **The bar:** at least half of the lacking texts mended, so 8 of 16, and at most 2 texts worse. The set is fresh
+  - **Mended:** of those, the texts in which brain 4 then has every key. A reader who gets every text right mends
+    all 16 (checked with a made-up one).
+  - **Worse:** the texts in which brain 4 plays a key that is not for play and that brain 2 leaves alone. Only 5 of
+    the 40 can show that: in the others no such key is named, brain 2 presses it itself, or it is Escape, which
+    brain 4 never adds. A reader who plays every key named is worse in all 5.
+  - **The bar:** at least half of the lacking texts mended, so 8 of 16, and at most 1 text worse. The set is fresh
     once: after this it has been seen.
+  - **What the bar decides:** met, the reading stays as it is built. Not met, it goes back to building, and a
+    version prepared for Kaggle carries the first stage alone. The table of the games does not depend on it.
+  - **What it does not test:** the rule fitted to `canvas_cruiser`. One fresh text is of that kind, a snake game
+    that names the arrow keys only for starting, and by its marking, left as its writer made it, it counts neither
+    way.
 - **The runs:** 10 minutes each, as in the contest. New seeds 31, 32 and 33 (salts `cmp-31` to `cmp-33`, agent
   seeds the same). The five games of the comparison half. Brain 2 (`skills`) and brain 4 (`watchers`, with
   `qwen3.5:27b` on the GPU). 30 runs, `cmp_pack`, one game at a time on 8 cores, the two brains one after the
   other, the order swapped on the even seed. About 5 hours 15 minutes, and 21 minutes for every pair played again.
-- **Nothing is done by hand.** One command plays all of it, [scripts/compare_games.sh](../scripts/compare_games.sh):
+  Brain 4 has not played 10 minutes here before: its longest game was 4.
+- **Nothing is done by hand.** After the check that AGENTS.md asks for (2 minutes on the four sample games, about
+  10 minutes), one command plays all of it, [scripts/compare_games.sh](../scripts/compare_games.sh):
 
       scripts/model_server.sh start
       scripts/compare_games.sh cmp_pack 10 "31 32 33" "canvas_cruiser elematter klondike puttlab space_huggers" \
@@ -45,14 +55,18 @@ more patches. The design and the rule are Claude's. No screen of the five games 
 
   It marks the fresh texts first and keeps what was printed. Before every pair it asks the model one word, so that
   the model is loaded, and stops everything if no answer comes. It plays again, once, exactly the pairs that the
-  table says do not count. Then it prints the table and the rule's line. Started again after a stop, it plays only
-  what is missing.
+  table says do not count. Then it prints the table and the rule's line.
+- **It is meant to run in one go.** Started again, it plays the pairs that were never begun. A run that was stopped
+  inside stays without a result, since the runner refuses a name it has seen, and its pair goes to the second
+  playing like any other pair that does not count. A stop inside a second playing loses that seed. No folder is
+  removed by hand to mend that, and it does not start while a game is still running.
 - **A pair counts only when all of this is shown:** both runs are there and ended "ok", neither ran under 0.85 of
-  full speed, the two speeds are within 0.03 of each other, and brain 4's record holds a reading of its model that
-  could be used. A run that is missing, cannot be read, or holds an answer that could not be read does not count.
-  The usual bar of 0.95 is not asked for: two building games ran at 0.91 and 0.92 here, alone on 8 cores. A second
-  playing takes the place of the first only where the first did not count. If the second does not count either,
-  that seed is left out for that game.
+  full speed, and brain 4's record holds a reading of its model that could be used. A run that is missing, cannot
+  be read, or holds an answer that could not be read does not count. The usual bar of 0.95 is not asked for: two
+  building games ran at 0.91 and 0.92 here, alone on 8 cores. Nor must the two speeds be alike: the brains play one
+  after the other on the same cores, so a difference comes from the play, and leaving such pairs out would leave
+  out the pairs that differ. A second playing takes the place of the first only where the first did not count. If
+  the second does not count either, that seed is left out for that game.
 - **The measure:** raw values, game by game. They are never averaged over games, and the scores from 0 to 1 are
   not used: the pack's references are guesses (D37).
 - **A run with no value** has not reached the scored part of its game: it is under any number, 0 included. Two
@@ -61,32 +75,33 @@ more patches. The design and the rule are Claude's. No screen of the five games 
   "lower" if it is below on every seed, and otherwise "the same". With fewer counted seeds it says nothing. Any
   margin counts, since the games have no common scale: the table gives the values beside the word.
 - **The rule.** With fewer than four games saying anything, nothing is said. Otherwise the first line that applies:
-  1. **Higher in at least two games, and lower in none:** brain 4 is the next version prepared for Kaggle. In which
-     form, with the model or its first stage alone, is not decided here. Kaggle then decides
+  1. **Higher in at least two games that are new to it, and lower in none:** brain 4 is the next version prepared
+     for Kaggle, with the reading or without it as the bar on the fresh texts says. Kaggle then decides
      ([how we compare](README.md)), a system review comes first, and a submission needs Owen's yes.
   2. **Lower in at least two games, and higher in none:** brain 4 is not submitted as it is. The games it lost are
      looked at first.
   3. **Otherwise:** no difference is shown, and brain 2 stays the base. A game in which brain 4 was lower on every
      seed is looked at before anything else is built on brain 4.
-- **A seen brief counts for line 1 only if the reading met its bar.** Where brain 4's record says that the reading
-  added a key, in one of the three games whose briefs were seen, "higher" counts towards line 1 only if the bar on
-  the fresh texts was met. It stands against line 2 either way. Which keys a reading added is in the record of each
-  run, and the table prints it.
+- **A game is not new to brain 4** if its brief is one of the three that were seen and brain 4's record says that
+  the reading added a key there. "Higher" in such a game does not count towards line 1. It still stands against
+  line 2, and "lower" counts wherever it is. Which keys a reading added is in the record of each run, and the table
+  prints it.
 - **A brain that fails is not put forward.** If any of brain 4's 15 runs is not shown to have ended "ok" after its
-  second playing, line 1 is not taken, whatever the games say: it is line 3, and the fault comes first.
-- **How often luck passes line 1:** with two equal brains whose values never tie, about 1 time in 13 (0.078: a game
-  says "higher" 1 time in 8 and "lower" 1 time in 8). Ties make it rarer. If one game is truly higher, a second one
-  joins it by luck about 1 time in 4, with none lower: two games of five is a low bar, and the result says how many
-  there were.
+  second playing, line 1 is not taken, whatever the games say: it is line 3, and the fault comes first. A run lost
+  to a stop is such a run.
+- **How often luck passes line 1:** with two equal brains whose values never tie, at most about 1 time in 13
+  (0.078: a game says "higher" 1 time in 8 and "lower" 1 time in 8). With two games not new, as predicted below,
+  about 1 time in 35. If one game that is new is truly higher, a second joins it by luck about 1 time in 6, with
+  none lower: two games is a low bar, and the result says how many there were.
 - **Reported with the result, whatever the line** (D9): the share of decisions made in play, for each brain and
   game, the keys each reading added, errors and speeds. A reviewer who did not write this recounts the table from
   the run files before the result is relied on.
 - **The marking** is [scripts/compare_table.py](../scripts/compare_table.py) with `--games`, called by the command
-  above. Mistakes planted one at a time, all caught: 68 of 68 in the table script, 19 of 19 in the marking of the
-  fresh texts, 17 of 17 in the batch script, 3 of 3 in what brain 4 records. Getting there took seven test cases
+  above. Mistakes planted one at a time, all caught: 62 of 62 in the table script, 24 of 24 in the marking of the
+  fresh texts, 17 of 17 in the batch script, 3 of 3 in what brain 4 records. Getting there took nine test cases
   added for mistakes that first got through. The batch script was played from end to end by
   `tests/test_compare_games.py`, with a made-up player and a made-up model server.
-- **Three reviews before any run,** each from the files alone, each "fix first".
+- **Four reviews before any run,** each from the files alone, each "fix first".
   - **The first** (a fresh reviewer): a run of brain 4 with no reading counted as brain 4, a run with no value was a
     gap and not a result, a brain that failed could still have line 1.
   - **The second** (a fresh reviewer on a stronger model, asked for by Owen) found the seen briefs, and that pairs
@@ -95,15 +110,23 @@ more patches. The design and the rule are Claude's. No screen of the five games 
     the pairs that do not count.
   - **The third** (brought by Owen) found that a second playing with no result did not stop line 1, and that an
     answer of the model that could not be read was recorded as a reading.
+  - **The fourth** (a fresh reviewer, after the redesign) found the marking to agree with the rule clause by
+    clause, and the figures right. It found that a batch started again does not mend a run stopped inside, though
+    the entry said so; that "at most 2 worse" allowed 2 of the only 5 texts that can show it; that the fresh texts
+    do not test the rule fitted to `canvas_cruiser`, so that meeting the bar should not let that game count; that a
+    gate on the difference in speed could leave out the very pairs in which the brains differ; and that a seed
+    outside the three named ones would have been counted.
   - **What changed.** A pair now counts by what is shown, where before it counted unless a check caught it. The
-    batch and its second playings are one script. The seen briefs are named and bounded as above. A third arm,
-    brain 4 without its model, had no rule for its own runs and was taken out. A pair with no value on either side
-    is a tie, where the first version left it out.
-  - **Left as it is:** any margin counts, and two games of five carry line 1.
+    batch and its second playings are one script. A game whose brief was seen, and to which the reading adds a
+    key, never counts towards line 1, and the bar on the fresh texts decides only what it tests. Taken out, not
+    mended: a third arm, brain 4 without its model, which had no rule for its own runs; the gate on the difference
+    in speed; and the promise that a stopped batch can be taken up without loss. A pair with no value on either
+    side is a tie, where the first version left it out.
+  - **Left as it is:** any margin counts, and two games carry line 1.
 - **Prediction** (Claude, from the briefs and the model's earlier readings of them alone):
   - **The fresh texts:** the bar is met. Brain 4 has every key in 10 or more of the 16 lacking texts, and is worse
-    in at most 1.
-  - **The games:** line 3, with brain 4 higher in one game.
+    in none.
+  - **The games:** line 3. Brain 4 is higher in one game, `canvas_cruiser`, which does not count towards line 1.
   - `canvas_cruiser`: higher. Brain 2 reads the arrow keys there only as ways to start, so it has no key to drive
     with, and the model's reading gives it the arrows. Brain 2 at its lowest value on every seed. The doubt: both
     brains press Escape in play, which the brief says pauses. This is the brief the reading was fitted to.
@@ -116,16 +139,21 @@ more patches. The design and the rule are Claude's. No screen of the five games 
     does until a late tick parts the two games.
   - The reading adds a key in `canvas_cruiser` and `space_huggers`, and in no other game.
   - No pair has to be played again.
-  - Line 1 would not be a surprise: it takes `klondike` or `puttlab` going brain 4's way on all three seeds.
-- **What it cannot show:** anything sure about the hidden games. These are five games picked by one participant,
-  with briefs from the pack and not from the organisers, and the fresh texts are a model's idea of what developers
-  write. Three seeds a game: a brain that is far ahead on two seeds of three counts as "the same", and one that is
-  a hair ahead on all three as "higher". Where the reading adds a key, the games do not tell the two stages apart.
-  The model here is not the one a submission would carry, and this machine is not Kaggle's. The public agent that
-  D37 wants as a yardstick is not in it.
-- **Not run yet, and owed before the batch:** 2 minutes on the four sample games with the model server, since what
-  brain 4 writes into its record changed today (AGENTS.md). The batch script's first real game and its first real
-  question to the model come with the window: until then it has only met made-up ones.
+  - Line 1 would be a surprise now: it takes two of `klondike`, `puttlab` and `elematter` going brain 4's way on
+    all three seeds.
+- **What it cannot show:**
+  - **Whether the reading earns points in a game that is new to it.** Both games where it is expected to add keys
+    have briefs it was built with. The fresh texts can show that it reads well, not that reading well scores. That
+    needs games nobody here has seen, or Kaggle.
+  - **Anything sure about the hidden games.** These are five games picked by one participant, with briefs from the
+    pack and not from the organisers, and the fresh texts are a model's idea of what developers write.
+  - **Small differences.** Three seeds a game: a brain that is far ahead on two seeds of three counts as "the
+    same", and one that is a hair ahead on all three as "higher".
+  - The model here is not the one a submission would carry, and this machine is not Kaggle's. The public agent
+    that D37 wants as a yardstick is not in it.
+- **Not run yet:** the 2 minutes on the four sample games, owed since what brain 4 writes into its record changed
+  today. The batch script's first real game and its first real question to the model come with the window: until
+  then it has only met made-up ones.
 
 ## 2026-12-28: The owed check, on the code as it is: the four sample games play as before, and the reading arrives
 

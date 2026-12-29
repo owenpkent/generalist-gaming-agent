@@ -84,7 +84,7 @@ CASES = [
 
 LACK_MIN = 4               # --texts: with fewer texts in which brain 2 lacks a key of play, nothing is shown
 FIX_SHARE = 0.5            # the bar: in this share of those texts brain 4 has every key of play,
-WORSE_MAX = 2              # and in at most so many texts it plays a key not for play that brain 2 leaves alone
+WORSE_MAX = 1              # and in at most so many texts it plays a key not for play that brain 2 leaves alone
 
 
 def judge(text, need, either, never, said):
@@ -97,8 +97,11 @@ def judge(text, need, either, never, said):
     new = learned(c, text, said)[0]
     was, now = set(c.move + c.act), set(new.move + new.act)
     whole = lambda keys: all(k in keys for k in need) and all(any(set(one) <= keys for one in sets) for sets in choices)
+    all_play = {"move": [], "act": list(never), "avoid": [], "mouse": "none"}      # the worst reading there could be
+    worst = learned(c, text, all_play)[0]
     return {"lacks": not whole(was), "fixed": not whole(was) and whole(now),
-            "worse": any(k in now and k not in was for k in never), "was": sorted(was), "now": sorted(now)}
+            "worse": any(k in now and k not in was for k in never), "was": sorted(was), "now": sorted(now),
+            "open": any(k in worst.move + worst.act and k not in was for k in never)}     # "worse" can happen here
 
 
 def bar(marks):
@@ -122,7 +125,8 @@ def fresh(host, model, path):
                   f"{'  FIXED' if m['fixed'] else '  STILL LACKS A KEY' if m['lacks'] else ''}{'  WORSE' * m['worse']}", flush=True)
     met, lacks, fixed, worse = bar(marks)
     print(f"{len(marks)} texts. Brain 2 lacks a key of play in {lacks}; brain 4 with this model has them all in {fixed} of "
-          f"those. Brain 4 plays a key not for play that brain 2 leaves alone in {worse}.")
+          f"those. Brain 4 plays a key not for play that brain 2 leaves alone in {worse}, of the {sum(m['open'] for m in marks)} "
+          f"texts where that can happen.")
     print(f"the bar: {'met' if met else 'not met'} (at least {LACK_MIN} texts lacking, at least {FIX_SHARE:.0%} of them "
           f"fixed, at most {WORSE_MAX} worse)")
     return met
